@@ -39,8 +39,8 @@ export const API_DOCS_BASE_URL = 'https://api.foodbot.ng/api/v1';
 
 export const API_DOCS_HIGHLIGHTS = [
     {
-        title: 'Private client access',
-        description: 'API keys are issued manually after a discovery call, onboarding review, and approved use case.'
+        title: 'Private preview',
+        description: 'Access is by request while the API is in preview. We set up keys with each partner by hand.'
     },
     {
         title: 'Structured JSON',
@@ -53,9 +53,9 @@ export const API_DOCS_HIGHLIGHTS = [
 ];
 
 export const API_DOCS_AUTH_STEPS = [
-    'Book a short integration call with the FoodBot team.',
+    'Tell us what you want to build through the contact page.',
     'We agree the endpoints, scope, rate limit, and environment you need.',
-    'FoodBot generates an API key for your workspace and shares it once.',
+    'We create an API key for you and share it once.',
     'You send the key in the X-API-Key header for approved client-facing endpoints.'
 ];
 
@@ -119,7 +119,7 @@ export const API_DOCS_SECTIONS: ApiDocSection[] = [
                         language: 'bash',
                         code: `curl --request GET \\
   '${API_DOCS_BASE_URL}/recipes?page=1&pageSize=12&tags=high-protein&tags=quick' \\
-  --header 'X-API-Key: fb_live_your_key_here'`
+  --header 'X-API-Key: YOUR_API_KEY'`
                     },
                     {
                         label: 'JavaScript',
@@ -128,7 +128,7 @@ export const API_DOCS_SECTIONS: ApiDocSection[] = [
   '${API_DOCS_BASE_URL}/recipes?page=1&pageSize=12&tags=high-protein&tags=quick',
   {
     headers: {
-      'X-API-Key': 'fb_live_your_key_here'
+      'X-API-Key': 'YOUR_API_KEY'
     }
   }
 );
@@ -143,7 +143,7 @@ const payload = await response.json();`
 response = requests.get(
     '${API_DOCS_BASE_URL}/recipes',
     params={'page': 1, 'pageSize': 12, 'tags': ['high-protein', 'quick']},
-    headers={'X-API-Key': 'fb_live_your_key_here'}
+    headers={'X-API-Key': 'YOUR_API_KEY'}
 )
 
 payload = response.json()`
@@ -185,13 +185,13 @@ payload = response.json()`
                         language: 'bash',
                         code: `curl --request GET \\
   '${API_DOCS_BASE_URL}/recipes/search?q=jollof&limit=10' \\
-  --header 'X-API-Key: fb_live_your_key_here'`
+  --header 'X-API-Key: YOUR_API_KEY'`
                     },
                     {
                         label: 'C#',
                         language: 'csharp',
                         code: `using var client = new HttpClient();
-client.DefaultRequestHeaders.Add("X-API-Key", "fb_live_your_key_here");
+client.DefaultRequestHeaders.Add("X-API-Key", "YOUR_API_KEY");
 
 var payload = await client.GetStringAsync(
     "${API_DOCS_BASE_URL}/recipes/search?q=jollof&limit=10"
@@ -240,14 +240,14 @@ var payload = await client.GetStringAsync(
                         language: 'bash',
                         code: `curl --request GET \\
   '${API_DOCS_BASE_URL}/mealplans/current' \\
-  --header 'X-API-Key: fb_live_your_key_here'`
+  --header 'X-API-Key: YOUR_API_KEY'`
                     },
                     {
                         label: 'JavaScript',
                         language: 'javascript',
                         code: `const response = await fetch('${API_DOCS_BASE_URL}/mealplans/current', {
   headers: {
-    'X-API-Key': 'fb_live_your_key_here'
+    'X-API-Key': 'YOUR_API_KEY'
   }
 });
 
@@ -292,7 +292,7 @@ const payload = await response.json();`
                         label: 'cURL',
                         language: 'bash',
                         code: `curl --request POST '${API_DOCS_BASE_URL}/mealplans/generate' \\
-  --header 'X-API-Key: fb_live_your_key_here' \\
+  --header 'X-API-Key: YOUR_API_KEY' \\
   --header 'Content-Type: application/json' \\
   --data '{
     "goal": "maintenance",
@@ -308,7 +308,7 @@ const payload = await response.json();`
 response = requests.post(
     '${API_DOCS_BASE_URL}/mealplans/generate',
     headers={
-        'X-API-Key': 'fb_live_your_key_here',
+        'X-API-Key': 'YOUR_API_KEY',
         'Content-Type': 'application/json'
     },
     json={
@@ -369,7 +369,7 @@ payload = response.json()`
                         language: 'bash',
                         code: `curl --request GET \\
   '${API_DOCS_BASE_URL}/nutrition/today' \\
-  --header 'X-API-Key: fb_live_your_key_here'`
+  --header 'X-API-Key: YOUR_API_KEY'`
                     }
                 ]
             },
@@ -408,7 +408,7 @@ payload = response.json()`
                         label: 'cURL',
                         language: 'bash',
                         code: `curl --request POST '${API_DOCS_BASE_URL}/nutrition/log' \\
-  --header 'X-API-Key: fb_live_your_key_here' \\
+  --header 'X-API-Key: YOUR_API_KEY' \\
   --header 'Content-Type: application/json' \\
   --data '{
     "name": "Oats and eggs",
@@ -548,7 +548,7 @@ const payload = await response.json();`
                         language: 'bash',
                         code: `curl --request GET \\
   '${API_DOCS_BASE_URL}/shoppinglist/latest' \\
-  --header 'X-API-Key: fb_live_your_key_here'`
+  --header 'X-API-Key: YOUR_API_KEY'`
                     }
                 ]
             },
@@ -582,7 +582,7 @@ const payload = await response.json();`
                         label: 'cURL',
                         language: 'bash',
                         code: `curl --request PUT '${API_DOCS_BASE_URL}/shoppinglist/categories/check-state' \\
-  --header 'X-API-Key: fb_live_your_key_here' \\
+  --header 'X-API-Key: YOUR_API_KEY' \\
   --header 'Content-Type: application/json' \\
   --data '{
     "category": "Produce",

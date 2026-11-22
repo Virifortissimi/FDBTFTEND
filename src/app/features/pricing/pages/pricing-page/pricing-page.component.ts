@@ -235,14 +235,6 @@ export class PricingPageComponent implements OnInit {
     return 'Paystack';
   }
 
-  get activeRegionLabel(): string {
-    if (this.market?.regionGroup === 'nigeria') {
-      return 'Nigeria pricing';
-    }
-
-    return this.market?.regionGroup === 'global' ? 'International pricing' : 'Africa pricing';
-  }
-
   get annualToggleCopy(): string {
     return `Billed yearly in ${this.market?.currencySymbol ?? '₦'}`;
   }

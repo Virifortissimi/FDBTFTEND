@@ -10,7 +10,7 @@
                     style="font-style: normal; color: var(--green-600);">you</em> decide you're ready.
             </p>
             <p *ngIf="market" class="type-body-s" style="margin-top: 0.75rem; color: var(--ink-secondary);">
-                {{ activeRegionLabel }} · {{ activeProviderLabel }} checkout · {{ market.currencyCode }} billing
+                All plans are billed in Nigerian naira ({{ market.currencySymbol }}) through {{ activeProviderLabel }}. Paying with a card in another currency? Your bank converts it at its own rate.
             </p>
             <p *ngIf="isLoggedIn" class="type-body-s" style="margin-top: 0.75rem; color: var(--ink-secondary);">
                 You are currently on the <strong>{{ currentPlan | titlecase }}</strong> plan.

@@ -1,0 +1,13 @@
+/
+/recipes
+/pricing
+/learn
+/api-docs
+/about
+/contact
+/careers
+/help
+/privacy-policy
+/terms-of-service
+/auth/login
+/auth/register
