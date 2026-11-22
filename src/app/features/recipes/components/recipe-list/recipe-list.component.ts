@@ -2,7 +2,8 @@ import { Component, OnInit, signal, inject, computed } from '@angular/core';
 import { CommonModule, NgOptimizedImage, ViewportScroller } from '@angular/common';
 import { RecipeService, Recipe } from '../../../../core/services/recipe.service';
 import { ParticleFieldComponent } from '../../../../shared/components/particle-field/particle-field.component';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
+import { ToastService } from '../../../../core/services/toast.service';
 import { RevealDirective } from '../../../../shared/directives/reveal.directive';
 import { StaggerDirective } from '../../../../shared/directives/stagger.directive';
 import { SeoService } from '../../../../core/services/seo.service';
@@ -26,10 +27,10 @@ type RecipeViewMode = 'cards' | 'list' | 'maze' | 'compact' | 'bento' | 'split';
               <span class="type-overline" style="display: block; margin-bottom: 1rem;">Curated Recipes</span>
               <h1 class="type-display" fbReveal="up" style="margin-bottom: 1rem;">
                 Real recipes.<br>
-                <span style="color: var(--green-600);">Real nutrition.</span>
+                <span style="color: var(--green-600);">Real home cooking.</span>
               </h1>
               <p class="type-body" fbReveal="up" style="font-size: 1.0625rem; margin-bottom: 2rem;">
-                Every recipe comes with a full nutritional breakdown - calories, protein, carbs, fat, and more.
+                Authentic Nigerian dishes with ingredients, allergens and step-by-step instructions. Nutrition facts are being added recipe by recipe.
                 Switch between card, list, maze, compact, bento, and split views to browse the way you want.
               </p>
               <div class="flex flex-wrap items-center gap-4" fbReveal="up">
@@ -112,6 +113,19 @@ type RecipeViewMode = 'cards' | 'list' | 'maze' | 'compact' | 'bento' | 'split';
                         <span class="card-glass recipe-tag-chip">{{ tag }}</span>
                       }
                     </div>
+
+                    <button type="button" class="recipe-save-button card-glass"
+                      [class.recipe-save-button-active]="isSaved(recipe)"
+                      [attr.aria-pressed]="isSaved(recipe)"
+                      [attr.aria-label]="(isSaved(recipe) ? 'Remove ' : 'Save ') + recipe.name"
+                      [disabled]="savingRecipeId() === recipe.id"
+                      (click)="toggleSaved(recipe, $event)">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        [attr.fill]="isSaved(recipe) ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                      </svg>
+                    </button>
                   </div>
 
                   <div style="padding: 1.25rem;">
@@ -123,9 +137,9 @@ type RecipeViewMode = 'cards' | 'list' | 'maze' | 'compact' | 'bento' | 'split';
                       {{ recipe.description }}
                     </p>
                     <div class="recipe-stat-row">
-                      <span>🔥 {{ recipe.calories }} kcal</span>
+                      <span>{{ primaryStat(recipe) }}</span>
                       <span class="recipe-dot"></span>
-                      <span>💪 {{ recipe.proteinG }}g protein</span>
+                      <span>{{ secondaryStat(recipe) }}</span>
                     </div>
                   </div>
                 </article>
@@ -165,10 +179,10 @@ type RecipeViewMode = 'cards' | 'list' | 'maze' | 'compact' | 'bento' | 'split';
                     </p>
 
                     <div class="recipe-list-stats">
-                      <div><span class="type-overline">Calories</span><strong>{{ recipe.calories }}</strong></div>
-                      <div><span class="type-overline">Protein</span><strong>{{ recipe.proteinG }}g</strong></div>
-                      <div><span class="type-overline">Carbs</span><strong>{{ recipe.carbsG }}g</strong></div>
-                      <div><span class="type-overline">Fat</span><strong>{{ recipe.fatG }}g</strong></div>
+                      <div><span class="type-overline">Calories</span><strong>{{ nutritionValue(recipe, recipe.calories) }}</strong></div>
+                      <div><span class="type-overline">Protein</span><strong>{{ nutritionValue(recipe, recipe.proteinG, 'g') }}</strong></div>
+                      <div><span class="type-overline">Carbs</span><strong>{{ nutritionValue(recipe, recipe.carbsG, 'g') }}</strong></div>
+                      <div><span class="type-overline">Fat</span><strong>{{ nutritionValue(recipe, recipe.fatG, 'g') }}</strong></div>
                     </div>
                   </div>
                 </article>
@@ -192,7 +206,7 @@ type RecipeViewMode = 'cards' | 'list' | 'maze' | 'compact' | 'bento' | 'split';
                   <div style="padding: 1rem 1rem 1.1rem;">
                     <div class="flex items-center justify-between gap-3" style="margin-bottom: 0.65rem;">
                       <span class="tag recipe-cuisine-tag">{{ recipe.cuisine }}</span>
-                      <span class="type-body-s">{{ recipe.calories }} kcal</span>
+                      <span class="type-body-s">{{ primaryStat(recipe) }}</span>
                     </div>
                     <h3 class="recipe-title" style="font-size: 1rem; margin-bottom: 0.5rem;">{{ recipe.name }}</h3>
                     <p class="type-body-s recipe-description-clamp" [style.-webkit-line-clamp]="i % 2 === 0 ? 3 : 4">
@@ -221,10 +235,10 @@ type RecipeViewMode = 'cards' | 'list' | 'maze' | 'compact' | 'bento' | 'split';
                       <div>
                         <h3 class="recipe-title" style="font-size: 1rem;">{{ recipe.name }}</h3>
                         <p class="type-body-s" style="margin: 0.2rem 0 0; color: var(--ink-secondary);">
-                          {{ recipe.cuisine }} · {{ recipe.proteinG }}g protein
+                          {{ recipe.cuisine }} · {{ secondaryStat(recipe) }}
                         </p>
                       </div>
-                      <span class="tag recipe-cuisine-tag">{{ recipe.calories }} kcal</span>
+                      <span class="tag recipe-cuisine-tag">{{ primaryStat(recipe) }}</span>
                     </div>
                     <p class="type-body-s recipe-description-clamp" [style.-webkit-line-clamp]="2"
                       style="margin-top: 0.65rem;">
@@ -251,7 +265,7 @@ type RecipeViewMode = 'cards' | 'list' | 'maze' | 'compact' | 'bento' | 'split';
                     }
                     <div class="bento-overlay">
                       <span class="tag bento-tag">{{ recipe.cuisine }}</span>
-                      <span class="tag bento-tag">{{ recipe.calories }} kcal</span>
+                      <span class="tag bento-tag">{{ primaryStat(recipe) }}</span>
                     </div>
                   </div>
                   <div style="padding: 1rem 1rem 1.15rem;">
@@ -285,8 +299,8 @@ type RecipeViewMode = 'cards' | 'list' | 'maze' | 'compact' | 'bento' | 'split';
                         <span>{{ recipe.cuisine }}</span>
                       </div>
                       <div class="split-list-item-meta">
-                        <span>{{ recipe.calories }} kcal</span>
-                        <span>{{ recipe.proteinG }}g protein</span>
+                        <span>{{ primaryStat(recipe) }}</span>
+                        <span>{{ secondaryStat(recipe) }}</span>
                       </div>
                     </button>
                   }
@@ -316,10 +330,10 @@ type RecipeViewMode = 'cards' | 'list' | 'maze' | 'compact' | 'bento' | 'split';
                   </p>
 
                   <div class="split-preview-stats">
-                    <div><span class="type-overline">Calories</span><strong>{{ activeRecipe.calories }}</strong></div>
-                    <div><span class="type-overline">Protein</span><strong>{{ activeRecipe.proteinG }}g</strong></div>
-                    <div><span class="type-overline">Carbs</span><strong>{{ activeRecipe.carbsG }}g</strong></div>
-                    <div><span class="type-overline">Fat</span><strong>{{ activeRecipe.fatG }}g</strong></div>
+                    <div><span class="type-overline">Calories</span><strong>{{ nutritionValue(activeRecipe, activeRecipe.calories) }}</strong></div>
+                    <div><span class="type-overline">Protein</span><strong>{{ nutritionValue(activeRecipe, activeRecipe.proteinG, 'g') }}</strong></div>
+                    <div><span class="type-overline">Carbs</span><strong>{{ nutritionValue(activeRecipe, activeRecipe.carbsG, 'g') }}</strong></div>
+                    <div><span class="type-overline">Fat</span><strong>{{ nutritionValue(activeRecipe, activeRecipe.fatG, 'g') }}</strong></div>
                   </div>
 
                   <div style="margin-top: 1.5rem;">
@@ -386,6 +400,8 @@ export class RecipeListComponent implements OnInit {
   private seoService = inject(SeoService);
   private viewportScroller = inject(ViewportScroller);
   private authService = inject(AuthService);
+  private toastService = inject(ToastService);
+  private router = inject(Router);
 
   readonly viewOptions: Array<{ value: RecipeViewMode; label: string; icon: string }> = [
     { value: 'cards', label: 'Cards', icon: '[]' },
@@ -423,10 +439,77 @@ export class RecipeListComponent implements OnInit {
     return Array.from({ length: end - adjustedStart + 1 }, (_, index) => adjustedStart + index);
   });
 
+  readonly savingRecipeId = signal<string | null>(null);
+
+  /** First line under a recipe: calories when we have them, otherwise the cooking time. */
+  primaryStat(recipe: Recipe): string {
+    if (recipe.hasNutrition && recipe.calories > 0) {
+      return `${recipe.calories} kcal`;
+    }
+
+    const minutes = recipe.prepTimeMinutes + recipe.cookTimeMinutes;
+    return minutes > 0 ? `${minutes} min` : 'Step-by-step recipe';
+  }
+
+  /** Second line under a recipe: protein when we have it, otherwise the difficulty. */
+  secondaryStat(recipe: Recipe): string {
+    if (recipe.hasNutrition && recipe.proteinG > 0) {
+      return `${recipe.proteinG}g protein`;
+    }
+
+    if (recipe.difficulty) {
+      return recipe.difficulty.charAt(0).toUpperCase() + recipe.difficulty.slice(1);
+    }
+
+    return `${recipe.ingredients.length} ingredients`;
+  }
+
+  /** A nutrition figure, or a dash when the recipe has no nutrition data yet. */
+  nutritionValue(recipe: Recipe, value: number, unit = ''): string {
+    return recipe.hasNutrition ? `${value}${unit}` : '–';
+  }
+
+  isSaved(recipe: Recipe): boolean {
+    return this.recipeService.isFavorite(recipe.id);
+  }
+
+  toggleSaved(recipe: Recipe, event: Event): void {
+    // The card itself is a link to the recipe, so keep this click from navigating.
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (!this.authService.user()) {
+      this.toastService.info('Sign in to save recipes.');
+      void this.router.navigate(['/auth/login'], { queryParams: { redirect: '/recipes' } });
+      return;
+    }
+
+    const wasSaved = this.isSaved(recipe);
+    const request = wasSaved
+      ? this.recipeService.removeFavorite(recipe.id)
+      : this.recipeService.addFavorite(recipe.id);
+
+    this.savingRecipeId.set(recipe.id);
+    request.subscribe({
+      next: () => {
+        this.savingRecipeId.set(null);
+        this.toastService.success(wasSaved ? 'Removed from saved recipes.' : 'Saved to your recipes.');
+      },
+      error: (error) => {
+        this.savingRecipeId.set(null);
+        this.toastService.error(error?.error?.errors?.[0] ?? 'Could not update your saved recipes.');
+      }
+    });
+  }
+
   ngOnInit() {
+    if (this.authService.user()) {
+      this.recipeService.loadFavoriteIds().subscribe({ error: () => undefined });
+    }
+
     this.seoService.setPageMeta({
-      title: 'Healthy Recipes & Nutrition Facts',
-      description: 'Explore our collection of authentic Nigerian and international recipes with full nutritional breakdowns.',
+      title: 'Nigerian Recipes with Ingredients and Step-by-Step Instructions',
+      description: 'Browse authentic Nigerian recipes with ingredients, allergens and step-by-step instructions. Save your favourites and plan your week with FoodBot.',
       url: '/recipes'
     });
     this.loadRecipes();

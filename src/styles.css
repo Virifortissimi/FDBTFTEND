@@ -2872,3 +2872,23 @@ summary:focus-visible,
     outline: 2px solid var(--green-600);
     outline-offset: 1px;
 }
+
+/* Recipes: save (favourite) button on cards and the recipe page */
+.recipe-save-button {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 3;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-secondary);
+    cursor: pointer;
+    transition: transform 160ms var(--ease-snap), color 160ms;
+}
+.recipe-save-button:hover { transform: scale(1.08); color: var(--color-error); }
+.recipe-save-button-active { color: var(--color-error); }
+.recipe-save-button:disabled { opacity: 0.6; cursor: default; }
