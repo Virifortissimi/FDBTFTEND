@@ -1,27 +1,31 @@
-# FoodbotUI
+# FoodBot Website
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 17.0.0.
+The FoodBot website and web app: the public marketing pages, recipes, pricing, and the signed-in product (dashboard, meal planner, recipe chat, health tracking, shopping list, courses). Built with Angular and Tailwind, prerendered and deployed to Netlify.
 
-## Development server
+## Run it
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+```bash
+npm install
+npm start        # http://localhost:4200, reads settings from .env
+```
 
-## Code scaffolding
+Copy `.env.example` to `.env` and set `FOODBOT_API_URL` to the API you want to use. `.env` is not committed.
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+## Build and test
 
-## Build
+```bash
+npm run build                                          # production build into dist/foodbot-ui
+npx ng test --watch=false --browsers=ChromeHeadless    # unit tests
+```
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+The build fails if a `localhost` address ends up in the output, so a production build can never point at a development API.
 
-## Running unit tests
+## Things to know
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+- **Page titles and search settings** for pages that do not set their own live in `src/app/core/services/seo.service.ts`. Add new public pages there and to `src/sitemap.xml`.
+- **Signed-in pages** are marked `noindex` and listed in `src/robots.txt`.
+- **Styles**: components have a small style budget. Larger page styles go in `src/styles.css`.
+- **Home page claims**: user numbers and testimonials must be real. The testimonials list in the home page component is empty on purpose and the section stays hidden until it has entries.
+- **API changes**: when a client-facing endpoint changes, update `src/app/features/developers/data/api-docs.data.ts` in the same change.
 
-## Running end-to-end tests
-
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+Conventions for contributors are in `agent.md`.
