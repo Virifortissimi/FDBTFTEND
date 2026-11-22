@@ -1,7 +1,5 @@
 type RuntimeConfig = {
     apiUrl?: string;
-    supabaseUrl?: string;
-    supabaseKey?: string;
     aiCoach?: {
         enabled?: boolean;
         whatsappUrl?: string;
@@ -19,8 +17,6 @@ const runtimeConfig = (globalThis as typeof globalThis & { __FOODBOT_CONFIG__?: 
 
 export const environment = {
     production: false,
-    supabaseUrl: runtimeConfig.supabaseUrl || 'https://[project].supabase.co',
-    supabaseKey: runtimeConfig.supabaseKey || '[anon-key]',
     apiUrl: runtimeConfig.apiUrl || 'http://localhost:8092/api/v1',
     aiCoach: {
         enabled: runtimeConfig.aiCoach?.enabled ?? true,

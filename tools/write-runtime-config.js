@@ -15,8 +15,6 @@ const env = mode === 'empty'
 
 const runtimeConfig = compact({
   apiUrl: env.FOODBOT_API_URL || env.API_URL,
-  supabaseUrl: env.FOODBOT_SUPABASE_URL,
-  supabaseKey: env.FOODBOT_SUPABASE_KEY,
   aiCoach: compact({
     enabled: parseBoolean(env.FOODBOT_AI_COACH_ENABLED),
     whatsappUrl: env.FOODBOT_AI_COACH_WHATSAPP_URL,

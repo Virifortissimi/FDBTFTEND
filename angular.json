@@ -32,9 +32,6 @@
               "src/styles.css"
             ],
             "scripts": [],
-            "allowedCommonJsDependencies": [
-              "aos"
-            ],
             "server": "src/main.server.ts",
             "prerender": true,
             "ssr": {
@@ -75,10 +72,7 @@
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
-            "host": "0.0.0.0",
-            "allowedHosts": [
-              "talon-unaproned-georgiann.ngrok-free.dev"
-            ]
+            "host": "0.0.0.0"
           },
           "configurations": {
             "production": {

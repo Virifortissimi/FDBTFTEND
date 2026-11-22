@@ -1,4 +1,3 @@
-@import 'aos/dist/aos.css';
 @import './app/shared/styles/ambient.css';
 
 @tailwind base;

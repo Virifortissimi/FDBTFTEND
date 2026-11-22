@@ -20,8 +20,6 @@ export function app(): express.Express {
   server.get('/runtime-config.js', (_req, res) => {
     const runtimeConfig = compact({
       apiUrl: process.env['FOODBOT_API_URL'] || process.env['API_URL'],
-      supabaseUrl: process.env['FOODBOT_SUPABASE_URL'],
-      supabaseKey: process.env['FOODBOT_SUPABASE_KEY'],
       aiCoach: compact({
         enabled: parseBoolean(process.env['FOODBOT_AI_COACH_ENABLED']),
         whatsappUrl: process.env['FOODBOT_AI_COACH_WHATSAPP_URL'],

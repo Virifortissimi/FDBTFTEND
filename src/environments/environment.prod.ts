@@ -1,7 +1,5 @@
 type RuntimeConfig = {
     apiUrl?: string;
-    supabaseUrl?: string;
-    supabaseKey?: string;
     aiCoach?: {
         enabled?: boolean;
         whatsappUrl?: string;
@@ -20,8 +18,6 @@ const processEnv = (globalThis as typeof globalThis & { process?: { env?: Record
 
 export const environment = {
     production: true,
-    supabaseUrl: runtimeConfig.supabaseUrl || processEnv['FOODBOT_SUPABASE_URL'] || 'https://[project].supabase.co',
-    supabaseKey: runtimeConfig.supabaseKey || processEnv['FOODBOT_SUPABASE_KEY'] || '[anon-key]',
     apiUrl: runtimeConfig.apiUrl || processEnv['FOODBOT_API_URL'] || processEnv['API_URL'] || 'https://foodbot-api-latest.onrender.com/api/v1',
     aiCoach: {
         enabled: runtimeConfig.aiCoach?.enabled ?? parseRuntimeBoolean(processEnv['FOODBOT_AI_COACH_ENABLED']) ?? true,

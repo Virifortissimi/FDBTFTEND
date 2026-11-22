@@ -1,5 +1,5 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { AfterViewInit, Component, computed, Inject, PLATFORM_ID, signal } from '@angular/core';
+import { Component, computed, Inject, PLATFORM_ID, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { filter, firstValueFrom } from 'rxjs';
@@ -21,9 +21,8 @@ import { SeoService } from './core/services/seo.service';
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
-export class AppComponent implements AfterViewInit {
+export class AppComponent {
   title = 'FoodbotUI';
-  private aos: typeof import('aos').default | null = null;
   protected readonly sidebarItems = [
     { label: 'Dashboard', icon: 'dashboard', link: '/dashboard', exact: true },
     { label: 'Meal Planner', icon: 'calendar', link: '/meal-planner' },
@@ -102,12 +101,7 @@ export class AppComponent implements AfterViewInit {
         this.seoService.applyRouteDefaults(event.urlAfterRedirects);
         this.mobileSidebarOpen.set(false);
         this.scrollToTop();
-        this.refreshAos();
       });
-  }
-
-  ngAfterViewInit(): void {
-    void this.initializeAos();
   }
 
   protected toggleSidebarCollapsed(): void {
@@ -300,31 +294,5 @@ export class AppComponent implements AfterViewInit {
       content,
       createdAt: new Date().toISOString()
     };
-  }
-
-  private async initializeAos(): Promise<void> {
-    if (!isPlatformBrowser(this.platformId)) {
-      return;
-    }
-
-    const aos = (await import('aos')).default;
-
-    this.aos = aos;
-    aos.init({
-      duration: 700,
-      easing: 'ease-out-cubic',
-      once: true,
-      offset: 80,
-      disable: () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    });
-    this.refreshAos();
-  }
-
-  private refreshAos(): void {
-    if (!isPlatformBrowser(this.platformId) || !this.aos) {
-      return;
-    }
-
-    window.setTimeout(() => this.aos?.refreshHard(), 80);
   }
 }
