@@ -24,7 +24,9 @@
               "src/favicon.ico",
               "src/assets",
               "src/runtime-config.js",
-              "src/manifest.webmanifest"
+              "src/manifest.webmanifest",
+              "src/robots.txt",
+              "src/sitemap.xml"
             ],
             "styles": [
               "src/styles.css"
@@ -106,7 +108,9 @@
               "src/favicon.ico",
               "src/assets",
               "src/runtime-config.js",
-              "src/manifest.webmanifest"
+              "src/manifest.webmanifest",
+              "src/robots.txt",
+              "src/sitemap.xml"
             ],
             "styles": [
               "src/styles.css"

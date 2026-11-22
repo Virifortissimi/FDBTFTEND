@@ -2,7 +2,7 @@
   <div class="navbar-inner">
 
     <!-- Logo -->
-    <div class="navbar-brand" routerLink="/" aria-label="FoodBot home">
+    <a class="navbar-brand" routerLink="/" aria-label="FoodBot home">
       <img
         src="https://res.cloudinary.com/virifortissimi/image/upload/e_trim,w_180/v1780138048/Foodbot/logo-colored.png"
         alt="FoodBot"
@@ -10,7 +10,7 @@
         height="29"
         decoding="async"
         class="navbar-brand__logo">
-    </div>
+    </a>
 
     <!-- Desktop Nav Links -->
     <div class="hidden md:flex items-center gap-1">
@@ -20,6 +20,7 @@
           type="button"
           class="nav-link nav-link-button"
           [class.active]="productsActive"
+          aria-haspopup="true" [attr.aria-expanded]="productMenuOpen"
           (click)="toggleMenu('product', $event)">
           Product
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
@@ -45,6 +46,7 @@
           type="button"
           class="nav-link nav-link-button"
           [class.active]="resourcesActive"
+          aria-haspopup="true" [attr.aria-expanded]="resourceMenuOpen"
           (click)="toggleMenu('resource', $event)">
           Resources
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
@@ -85,9 +87,9 @@
 
       <!-- User Dropdown -->
       <div *ngIf="authService.token()" class="relative">
-        <button (click)="userDropdownOpen = !userDropdownOpen"
+        <button type="button" (click)="userDropdownOpen = !userDropdownOpen" aria-label="Account menu" aria-haspopup="true" [attr.aria-expanded]="userDropdownOpen"
           class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold shadow-lg hover:scale-105 transition-transform"
-          style="background: var(--green-500);">
+          style="background: var(--green-600);">
           {{userInitial}}
         </button>
 
@@ -106,7 +108,7 @@
       </div>
 
       <!-- Settings Toggle -->
-      <button (click)="settingsOpen = !settingsOpen" class="btn-ghost" title="Settings" style="padding: 0.5rem;">
+      <button type="button" (click)="settingsOpen = !settingsOpen" class="btn-ghost" title="Settings" aria-label="Display settings" [attr.aria-expanded]="settingsOpen" style="padding: 0.5rem;">
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
           stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3" />
@@ -118,8 +120,8 @@
     </div>
 
     <!-- Mobile Hamburger -->
-    <button class="md:hidden p-2 rounded-lg transition-colors" style="color: var(--ink-secondary);"
-      (click)="mobileOpen = !mobileOpen" aria-label="Toggle menu">
+    <button type="button" class="md:hidden p-2 rounded-lg transition-colors" style="color: var(--ink-secondary);"
+      (click)="mobileOpen = !mobileOpen" aria-label="Toggle menu" [attr.aria-expanded]="mobileOpen">
       <svg *ngIf="!mobileOpen" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <line x1="4" x2="20" y1="6" y2="6" />

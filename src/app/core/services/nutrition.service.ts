@@ -142,8 +142,8 @@ export class NutritionService {
         return this.http.get<any>(`${this.apiUrl}/strava/connect-url`);
     }
 
-    connectStrava(code: string): Observable<any> {
-        return this.http.post<any>(`${this.apiUrl}/strava/connect`, { code }).pipe(
+    connectStrava(code: string, state: string | null): Observable<any> {
+        return this.http.post<any>(`${this.apiUrl}/strava/connect`, { code, state }).pipe(
             tap(res => {
                 if (res.success) {
                     this.stravaStatus.set(res.data ?? null);

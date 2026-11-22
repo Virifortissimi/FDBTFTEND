@@ -12,6 +12,7 @@ import { ToastService } from './core/services/toast.service';
 import { UserService } from './core/services/user.service';
 import { environment } from '../environments/environment';
 import { AiCoachMessage, AiCoachService } from './core/services/ai-coach.service';
+import { SeoService } from './core/services/seo.service';
 
 @Component({
   selector: 'app-root',
@@ -84,6 +85,7 @@ export class AppComponent implements AfterViewInit {
     private userService: UserService,
     private toastService: ToastService,
     private aiCoachService: AiCoachService,
+    private seoService: SeoService,
     @Inject(PLATFORM_ID) private platformId: object
   ) {
     this.themeService.setTheme('light');
@@ -97,6 +99,7 @@ export class AppComponent implements AfterViewInit {
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
       .subscribe(event => {
         this.currentUrl.set(event.urlAfterRedirects);
+        this.seoService.applyRouteDefaults(event.urlAfterRedirects);
         this.mobileSidebarOpen.set(false);
         this.scrollToTop();
         this.refreshAos();
@@ -267,7 +270,14 @@ export class AppComponent implements AfterViewInit {
   }
 
   private openWhatsapp(): void {
-    window.open(environment.aiCoach.whatsappUrl, '_blank', 'noopener,noreferrer');
+    const whatsappUrl = environment.aiCoach.whatsappUrl;
+    if (!whatsappUrl) {
+      // No WhatsApp line is configured, so send people to the contact page instead of a dead link.
+      void this.router.navigate(['/contact']);
+      return;
+    }
+
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
   }
 
   private openCoachModal(): void {

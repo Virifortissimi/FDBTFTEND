@@ -35,7 +35,7 @@ export interface ApiDocSection {
     endpoints: ApiDocEndpoint[];
 }
 
-export const API_DOCS_BASE_URL = 'https://api.foodbot.io/api/v1';
+export const API_DOCS_BASE_URL = 'https://api.foodbot.ng/api/v1';
 
 export const API_DOCS_HIGHLIGHTS = [
     {

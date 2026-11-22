@@ -25,7 +25,7 @@ export const environment = {
     apiUrl: runtimeConfig.apiUrl || processEnv['FOODBOT_API_URL'] || processEnv['API_URL'] || 'https://foodbot-api-latest.onrender.com/api/v1',
     aiCoach: {
         enabled: runtimeConfig.aiCoach?.enabled ?? parseRuntimeBoolean(processEnv['FOODBOT_AI_COACH_ENABLED']) ?? true,
-        whatsappUrl: runtimeConfig.aiCoach?.whatsappUrl || processEnv['FOODBOT_AI_COACH_WHATSAPP_URL'] || 'https://wa.me/2340000000000?text=Hello%20FoodBot%2C%20I%20need%20help%20with%20my%20meal%20plan.'
+        whatsappUrl: runtimeConfig.aiCoach?.whatsappUrl || processEnv['FOODBOT_AI_COACH_WHATSAPP_URL'] || ''
     },
     authEncryptionFallback: runtimeConfig.authEncryptionFallback,
     authSigningPublicKeySpkiBase64: runtimeConfig.authSigningPublicKeySpkiBase64

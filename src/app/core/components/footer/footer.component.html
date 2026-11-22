@@ -17,17 +17,16 @@
           </div>
         </div>
         <p class="type-body-s" style="max-width: 260px;">
-          FoodBot is a Scalefort innovation for practical nutrition. Plan meals, track health, and eat better with science-backed guidance.
+          AI meal planning and nutrition tracking built for Nigerian and African food. Plan meals, shop smarter and eat better.
         </p>
         <div class="flex flex-wrap gap-4">
           <a href="https://foodbot.ng" target="_blank" rel="noreferrer" class="type-body-s" style="text-decoration: none; color: var(--green-600); font-weight: 700;">foodbot.ng</a>
-          <a href="https://scalefort.africa" target="_blank" rel="noreferrer" class="type-body-s" style="text-decoration: none; color: var(--green-600); font-weight: 700;">scalefort.africa</a>
         </div>
         <!-- Newsletter -->
         <div style="padding-top: 0.5rem;">
-          <p class="form-label">Join our newsletter</p>
+          <label class="form-label" for="footer-newsletter-email">Join our newsletter</label>
           <div class="flex gap-2">
-            <input [(ngModel)]="newsletterEmail" type="email" placeholder="Email address" class="form-input" style="height: 42px; flex: 1;">
+            <input id="footer-newsletter-email" [(ngModel)]="newsletterEmail" type="email" autocomplete="email" placeholder="Email address" class="form-input" style="height: 42px; flex: 1;">
             <button class="btn-green btn-sm" type="button" [disabled]="subscribing || !newsletterEmail.trim()" (click)="joinNewsletter()">
               {{ subscribing ? 'Joining...' : 'Join' }}
             </button>
@@ -46,6 +45,8 @@
           <li><a routerLink="/recipe-chat" class="type-body-s" style="text-decoration: none;">Recipe Chat</a></li>
           <li><a routerLink="/shopping-list" class="type-body-s" style="text-decoration: none;">Shopping List</a></li>
           <li><a routerLink="/nutrition" class="type-body-s" style="text-decoration: none;">Health Tracking</a></li>
+          <li><a routerLink="/learn" class="type-body-s" style="text-decoration: none;">Learn</a></li>
+          <li><a routerLink="/pricing" class="type-body-s" style="text-decoration: none;">Pricing</a></li>
         </ul>
       </div>
 
@@ -77,11 +78,6 @@
     <div class="flex flex-col md:flex-row justify-between items-center gap-4"
       style="border-top: 1px solid var(--border-subtle); margin-top: 4rem; padding-top: 2rem;">
       <p class="type-body-s">&copy; 2026 FoodBot by Scalefort. All rights reserved.</p>
-      <div class="flex gap-6">
-        <a href="#" class="type-body-s" style="text-decoration: none;">Instagram</a>
-        <a href="#" class="type-body-s" style="text-decoration: none;">Twitter</a>
-        <a href="#" class="type-body-s" style="text-decoration: none;">YouTube</a>
-      </div>
     </div>
   </div>
 </footer>

@@ -54,7 +54,7 @@ export class PricingPageComponent implements OnInit {
     '3 shopping lists/week, 10/month',
     'Advanced dashboard analytics',
     'Full learning library',
-    'AI Coach access with plan-based monthly cap'
+    'AI Coach access'
   ];
   coachFeatures = [
     'Unlimited meal plans',
@@ -231,10 +231,8 @@ export class PricingPageComponent implements OnInit {
   }
 
   get activeProviderLabel(): string {
-    const providers = this.market?.supportedProviders ?? [this.market?.provider ?? 'paystack'];
-    return providers
-      .map(provider => provider === 'flutterwave' ? 'Flutterwave' : 'Paystack')
-      .join(' / ');
+    // Paystack is the only live payment provider. Flutterwave is not offered until it is fully supported.
+    return 'Paystack';
   }
 
   get activeRegionLabel(): string {
@@ -336,6 +334,15 @@ export class PricingPageComponent implements OnInit {
       default:
         return 1;
     }
+  }
+
+  /** True when prices failed to load and nothing is cached, so we never show a misleading zero price. */
+  get pricingUnavailable(): boolean {
+    return !this.loadingPlans && this.plans.length === 0;
+  }
+
+  retryLoadPlans(): void {
+    this.loadPlans();
   }
 
   private loadPlans(): void {

@@ -36,7 +36,7 @@ import { CommonModule } from '@angular/common';
         <div class="card card-accent text-center" style="padding: 3rem;">
           <h2 class="type-title" style="margin-bottom: 0.75rem;">No open roles that fit?</h2>
           <p class="type-body" style="margin-bottom: 1.5rem;">We're always interested in exceptional people. Send us your CV.</p>
-          <a href="mailto:careers@foodbot.io" class="btn-green" style="display: inline-flex;">Send us your CV</a>
+          <a href="mailto:careers@foodbot.ng" class="btn-green" style="display: inline-flex;">Send us your CV</a>
         </div>
       </div>
     </section>

@@ -252,6 +252,7 @@ export class NutritionDashboardComponent implements OnInit {
   private handleStravaReturn() {
     this.route.queryParamMap.subscribe(params => {
       const code = params.get('code');
+      const state = params.get('state');
       const error = params.get('error');
 
       if (error) {
@@ -269,7 +270,7 @@ export class NutritionDashboardComponent implements OnInit {
       }
 
       this.stravaBusy = true;
-      this.nutritionService.connectStrava(code).subscribe({
+      this.nutritionService.connectStrava(code, state).subscribe({
         next: () => {
           this.stravaBusy = false;
           this.toastService.success('Strava connected. Importing recent workouts...');

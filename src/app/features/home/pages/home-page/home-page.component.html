@@ -31,12 +31,11 @@
                 </p>
 
                 <div class="hero-ctas flex flex-wrap gap-4" style="margin-bottom: 2rem;">
-                    <a [routerLink]="primaryHeroCta.link" class="btn-green btn-lg wiggle-hover"
-                        [style.font-size]="authService.token() ? '0' : null">
-                        <span *ngIf="authService.token()" style="font-size: 1rem;">{{primaryHeroCta.label}}</span>
-                        Start for Free — It's Easy
+                    <a [routerLink]="primaryHeroCta.link" class="btn-green btn-lg wiggle-hover">
+                        {{primaryHeroCta.label}}
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                            aria-hidden="true">
                             <path d="M5 12h14" />
                             <path d="m12 5 7 7-7 7" />
                         </svg>
@@ -47,25 +46,13 @@
                 </div>
 
                 <div class="hero-proof flex items-center gap-3" style="flex-wrap: wrap;">
-                    <div class="flex items-center gap-0.5" style="color: #F59E0B;">
-                        <svg *ngFor="let s of [1,2,3,4,5]" xmlns="http://www.w3.org/2000/svg" width="15" height="15"
-                            viewBox="0 0 24 24" fill="currentColor">
-                            <polygon
-                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                        </svg>
-                    </div>
-                    <span class="type-body-s">Loved by <strong style="color: var(--ink-primary);">10,000+</strong>
-                        people who
-                        actually enjoy eating healthy now</span>
+                    <span class="tag-green tag">Open beta</span>
+                    <span class="type-body-s">Free to start. <strong style="color: var(--ink-primary);">No card
+                            needed.</strong> Built for Nigerian and African food.</span>
                 </div>
 
-                <div class="hero-mini-stats" aria-label="FoodBot traction">
-                    <div *ngFor="let stat of [
-                        {value: '10k+', label: 'happy users'},
-                        {value: '48k+', label: 'meals planned'},
-                        {value: '12k+', label: 'AI recipes'},
-                        {value: '4.9', label: 'rating'}
-                    ]" class="hero-mini-stat">
+                <div class="hero-mini-stats" aria-label="What the free plan includes">
+                    <div *ngFor="let stat of heroFacts" class="hero-mini-stat">
                         <strong>{{stat.value}}</strong>
                         <span>{{stat.label}}</span>
                     </div>
@@ -105,28 +92,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- ═══════════════════════════════════════════════════════════
-     SOCIAL PROOF STATS
-     ═══════════════════════════════════════════════════════════ -->
-<section *ngIf="false"
-    style="background: var(--surface-base); padding: 4rem 0; border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);">
-    <div style="max-width: 1280px; margin: 0 auto; padding: 0 2rem;">
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-            <div *ngFor="let stat of [
-                {value: 10000, label: 'Happy Users', suffix: '+', icon: '👥'},
-                {value: 48000, label: 'Meals Planned', suffix: '+', icon: '🍽️'},
-                {value: 12000, label: 'AI Recipes Generated', suffix: '+', icon: '🤖'},
-                {value: 4.9, label: 'App Store Rating', suffix: '★', decimals: 1, icon: '⭐'}
-            ]" fbReveal="up" class="card-stat" style="padding: 1.5rem;">
-                <span style="font-size: 1.5rem; display: block; margin-bottom: 0.5rem;">{{stat.icon}}</span>
-                <p style="font-family: var(--font-display); font-size: 2rem; font-weight: 800; color: var(--ink-primary);"
-                    [fbCountUp]="stat.value" [countSuffix]="stat.suffix" [countDecimals]="stat.decimals || 0">0</p>
-                <p class="type-body-s" style="margin-top: 0.25rem;">{{stat.label}}</p>
             </div>
         </div>
     </div>
@@ -190,7 +155,7 @@
 
             <!-- Text -->
             <div fbReveal="right" class="space-y-6">
-                <span class="type-overline">Why People Love FoodBot</span>
+                <span class="type-overline">Why FoodBot</span>
                 <h2 class="type-heading">
                     It's not just an app.<br>
                     It's <em style="font-style: normal; color: var(--green-600);">your personal kitchen assistant.</em>
@@ -241,7 +206,7 @@
     <div fbReveal="up" class="text-center" style="max-width: 640px; margin: 0 auto 3rem; padding: 0 2rem;">
         <span class="type-overline" style="display: block; margin-bottom: 1rem;">Food for Thought</span>
         <h2 class="type-heading">Real meals. Real recipes. Real delicious.</h2>
-        <p class="type-body" style="margin-top: 0.75rem;">Every one of these was generated or found through FoodBot.</p>
+        <p class="type-body" style="margin-top: 0.75rem;">A taste of the kind of food FoodBot plans and cooks with you.</p>
     </div>
 
     <div
@@ -250,11 +215,9 @@
             {src: 'assets/images/optimized/hero-bowl.jpg', label: 'Power Bowl'},
             {src: 'assets/images/optimized/african-dish.jpg', label: 'Nigerian Jollof'},
             {src: 'assets/images/optimized/breakfast-spread.jpg', label: 'Sunday Brunch'},
-            {src: 'assets/images/optimized/meal-prep.jpg', label: 'Weekly Meal Prep'},
-            {src: 'assets/images/optimized/hero-bowl.jpg', label: 'Green Goodness'},
-            {src: 'assets/images/optimized/african-dish.jpg', label: 'West African Feast'}
+            {src: 'assets/images/optimized/meal-prep.jpg', label: 'Weekly Meal Prep'}
         ]" class="food-gallery-item"
-            style="flex: 0 0 auto; scroll-snap-align: start; position: relative; border-radius: 1.25rem; overflow: hidden; width: 280px; height: 280px; cursor: pointer;">
+            style="flex: 0 0 auto; scroll-snap-align: start; position: relative; border-radius: 1.25rem; overflow: hidden; width: 280px; height: 280px;">
             <img [src]="img.src" [alt]="img.label" width="280" height="280" loading="lazy" decoding="async"
                 style="width: 100%; height: 100%; object-fit: cover; display: block;">
             <div
@@ -311,8 +274,8 @@
                 <p class="type-body" style="font-size: 1.0625rem; line-height: 1.8;">
                     FoodBot isn't just another Western-centric meal planning app. Our AI chef specialises in authentic
                     African cuisine —
-                    from Nigerian jollof rice to Ethiopian injera spreads. Tell it what ingredients you have, and it'll
-                    create a traditional recipe with full nutritional breakdown.
+                    from Nigerian jollof rice to Ethiopian injera spreads. Tell Chef Kora what ingredients you have and get
+                    a traditional recipe to match, with a nutritional breakdown.
                 </p>
                 <div class="flex flex-wrap gap-2" style="padding-top: 0.5rem;">
                     <span class="tag">🇳🇬 Nigerian</span>
@@ -340,8 +303,8 @@
                 <div class="card-glass"
                     style="position: absolute; top: -0.75rem; left: -0.75rem; padding: 0.75rem 1rem; display: flex; align-items: center; gap: 0.5rem;">
                     <span style="font-size: 1.25rem;">👨🏿‍🍳</span>
-                    <span style="font-weight: 700; font-size: 0.8125rem; color: var(--ink-primary);">AI-generated
-                        recipe</span>
+                    <span style="font-weight: 700; font-size: 0.8125rem; color: var(--ink-primary);">Jollof, done
+                        right</span>
                 </div>
             </div>
         </div>
@@ -349,45 +312,50 @@
 </section>
 
 <!-- ═══════════════════════════════════════════════════════════
-     TESTIMONIALS — Real People, Real Stories
+     OPEN BETA — Where we are today
      ═══════════════════════════════════════════════════════════ -->
 <section style="background: var(--surface-base); padding: 7rem 0;">
     <div style="max-width: 1280px; margin: 0 auto; padding: 0 2rem;">
         <div fbReveal="up" class="text-center" style="max-width: 640px; margin: 0 auto 4rem;">
-            <span class="type-overline" style="display: block; margin-bottom: 1rem;">Real Humans, Real Results</span>
-            <h2 class="type-heading">Don't take our word for it.</h2>
-            <p class="type-body" style="margin-top: 0.75rem;">These are real stories from real FoodBot users.</p>
+            <span class="type-overline" style="display: block; margin-bottom: 1rem;">Open Beta</span>
+            <h2 class="type-heading">We're new, and we're building this with you.</h2>
+            <p class="type-body" style="margin-top: 0.75rem;">FoodBot is in open beta. Here is exactly where things
+                stand, with no inflated numbers.</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" fbStagger>
-            <div *ngFor="let t of testimonials; let i = index" fbReveal="up" class="card testimonial-card"
-                style="padding: 2rem;">
-                <!-- Stars -->
-                <div class="flex items-center gap-0.5" style="color: #F59E0B; margin-bottom: 1rem;">
-                    <svg *ngFor="let s of [1,2,3,4,5]" xmlns="http://www.w3.org/2000/svg" width="14" height="14"
-                        viewBox="0 0 24 24" fill="currentColor">
-                        <polygon
-                            points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                    </svg>
-                </div>
-
-                <p
-                    style="font-size: 0.875rem; line-height: 1.7; color: var(--ink-secondary); margin-bottom: 1.25rem; font-style: italic;">
-                    "{{t.quote}}"
-                </p>
-
-                <div class="flex items-center gap-3"
-                    style="border-top: 1px solid var(--border-faint); padding-top: 1rem;">
-                    <div
-                        style="width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--green-50); display: flex; align-items: center; justify-content: center; font-size: 1.125rem;">
-                        {{t.avatar}}
-                    </div>
-                    <div>
-                        <p style="font-weight: 700; font-size: 0.875rem; color: var(--ink-primary);">{{t.name}}</p>
-                        <p class="type-body-s" style="font-size: 0.75rem;">{{t.role}}</p>
-                    </div>
-                </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6" fbStagger>
+            <div *ngFor="let card of betaCards" fbReveal="up" class="card beta-card" style="padding: 2rem;">
+                <div class="feature-icon-wrap w-14 h-14 rounded-2xl flex items-center justify-center text-2xl"
+                    style="background: var(--green-50); margin-bottom: 1.25rem;" aria-hidden="true">{{card.icon}}</div>
+                <h3 class="type-title" style="margin-bottom: 0.75rem;">{{card.title}}</h3>
+                <ul style="list-style: none; padding: 0;" class="space-y-2">
+                    <li *ngFor="let point of card.points" class="type-body-s"
+                        style="line-height: 1.6; display: flex; gap: 0.5rem;">
+                        <span aria-hidden="true" style="color: var(--green-600); font-weight: 800;">✓</span>
+                        <span>{{point}}</span>
+                    </li>
+                </ul>
+                <a *ngIf="card.link" [routerLink]="card.link"
+                    style="color: var(--green-600); font-size: 0.875rem; font-weight: 600; text-decoration: none; display: inline-block; margin-top: 1.25rem;">
+                    {{card.linkLabel}} →
+                </a>
             </div>
+        </div>
+
+        <!-- Shown only once there are real, attributable user stories to share. -->
+        <div *ngIf="testimonials.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
+            style="margin-top: 4rem;" fbStagger>
+            <figure *ngFor="let t of testimonials" fbReveal="up" class="card testimonial-card"
+                style="padding: 2rem; margin: 0;">
+                <blockquote
+                    style="font-size: 0.875rem; line-height: 1.7; color: var(--ink-secondary); margin: 0 0 1.25rem; font-style: italic;">
+                    "{{t.quote}}"
+                </blockquote>
+                <figcaption style="border-top: 1px solid var(--border-faint); padding-top: 1rem;">
+                    <p style="font-weight: 700; font-size: 0.875rem; color: var(--ink-primary);">{{t.name}}</p>
+                    <p class="type-body-s" style="font-size: 0.75rem;">{{t.role}}</p>
+                </figcaption>
+            </figure>
         </div>
     </div>
 </section>
@@ -405,8 +373,8 @@
                 <div class="card-glass animate-bounce-slow"
                     style="position: absolute; bottom: -0.5rem; left: -0.5rem; padding: 0.75rem 1rem; display: flex; align-items: center; gap: 0.5rem;">
                     <span style="font-size: 1rem;">📦</span>
-                    <span style="font-weight: 700; font-size: 0.8125rem; color: var(--ink-primary);">5 days prepped in 2
-                        hrs</span>
+                    <span style="font-weight: 700; font-size: 0.8125rem; color: var(--ink-primary);">One list for the
+                        whole week</span>
                 </div>
             </div>
             <div fbReveal="right" class="space-y-6">
@@ -416,13 +384,11 @@
                     <span style="color: var(--green-600);">Weeknight stress, gone.</span>
                 </h2>
                 <p class="type-body" style="font-size: 1.0625rem; line-height: 1.8;">
-                    FoodBot doesn't just plan your meals — it thinks about your whole week. Which meals can share
-                    ingredients?
-                    What can be batch-cooked on Sunday? How do you avoid food waste? We've thought of everything so you
-                    don't have to.
+                    FoodBot plans your whole week at once, then turns it into a single shopping list grouped by
+                    category. One trip to the market covers everything, and you always know what's for dinner.
                 </p>
                 <ul style="list-style: none; padding: 0;" class="space-y-3">
-                    <li *ngFor="let item of ['Auto-generated shopping lists', 'Batch cooking suggestions', 'Leftover recipe ideas', 'Zero food waste tracking']"
+                    <li *ngFor="let item of ['A shopping list generated from your plan', 'Meals laid out by day and mealtime', 'Tick items off as you shop', 'Swap or edit any meal to suit your week']"
                         class="flex items-center gap-3 type-body" style="font-size: 0.9375rem;">
                         <span
                             style="width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--green-50); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
@@ -435,7 +401,7 @@
                         {{item}}
                     </li>
                 </ul>
-                <a routerLink="/meal-planner" class="btn-green" style="display: inline-flex;">Plan My Week</a>
+                <a [routerLink]="mealPlanCta.link" class="btn-green" style="display: inline-flex;">{{mealPlanCta.label}}</a>
             </div>
         </div>
     </div>
@@ -506,8 +472,9 @@
                 <span style="color: var(--green-600);">sidekick.</span>
             </h2>
             <p class="type-body" style="font-size: 1.0625rem; line-height: 1.8;">
-                Join thousands of people who've stopped stressing about food and started enjoying it again.
-                FoodBot is free forever — and yes, that includes the AI chef. 🍳
+                Stop stressing about what to eat and start enjoying it again.
+                FoodBot is free to start: an AI meal plan every month, recipe chat with Chef Kora and daily
+                nutrition tracking. Paid plans are there when you want more. 🍳
             </p>
             <div class="flex justify-center gap-4 flex-wrap" style="padding-top: 0.5rem;">
                 <a [routerLink]="finalCta.link" class="btn-green btn-xl wiggle-hover">
@@ -519,36 +486,8 @@
                     </svg>
                 </a>
             </div>
-            <p class="type-body-s" style="margin-top: 1rem;">No credit card · No spam · Cancel anytime</p>
+            <p class="type-body-s" style="margin-top: 1rem;">No card needed · No spam · Upgrade only if you want to</p>
         </div>
     </div>
 </section>
 
-<!-- ═══════════════════════════════════════════════════════════
-     HAPPY USER IMAGE STRIP
-     ═══════════════════════════════════════════════════════════ -->
-<section style="background: var(--surface-subtle); padding: 4rem 0;">
-    <div style="max-width: 1280px; margin: 0 auto; padding: 0 2rem;">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
-            <div fbReveal="left" class="space-y-2 text-center md:text-left">
-                <p
-                    style="font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; color: var(--ink-primary);">
-                    "FoodBot changed how I think about food."
-                </p>
-                <p class="type-body-s">— Amara, Lagos 🇳🇬</p>
-            </div>
-            <div fbReveal="up">
-                <img src="assets/images/optimized/happy-user.jpg" alt="Happy FoodBot user" width="640" height="640"
-                    loading="lazy" decoding="async"
-                    style="width: 100%; max-width: 320px; border-radius: 1.5rem; box-shadow: 0 12px 32px rgba(0,0,0,0.08); display: block; margin: 0 auto;">
-            </div>
-            <div fbReveal="right" class="space-y-2 text-center md:text-right">
-                <p
-                    style="font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; color: var(--ink-primary);">
-                    "Finally, an app that understands my diet."
-                </p>
-                <p class="type-body-s">— James, London 🇬🇧</p>
-            </div>
-        </div>
-    </div>
-</section>

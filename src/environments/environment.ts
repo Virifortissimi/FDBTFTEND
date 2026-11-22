@@ -24,7 +24,7 @@ export const environment = {
     apiUrl: runtimeConfig.apiUrl || 'http://localhost:8092/api/v1',
     aiCoach: {
         enabled: runtimeConfig.aiCoach?.enabled ?? true,
-        whatsappUrl: runtimeConfig.aiCoach?.whatsappUrl || 'https://wa.me/2340000000000?text=Hello%20FoodBot%2C%20I%20need%20help%20with%20my%20meal%20plan.'
+        whatsappUrl: runtimeConfig.aiCoach?.whatsappUrl || ''
     },
     authEncryptionFallback: runtimeConfig.authEncryptionFallback,
     authSigningPublicKeySpkiBase64: runtimeConfig.authSigningPublicKeySpkiBase64

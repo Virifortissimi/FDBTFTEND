@@ -68,7 +68,7 @@
         --ink-primary: #0A0A0A;
         --ink-secondary: #3D3D3D;
         --ink-tertiary: #666666;
-        --ink-placeholder: #A3A3A3;
+        --ink-placeholder: #737373;
         --ink-inverse: #FFFFFF;
 
         /* ── Green (sole accent) ────────────────── */
@@ -88,7 +88,7 @@
         --step-watermark: #8A8A8A;
 
         /* ── Feedback ───────────────────────────── */
-        --color-error: #EF4444;
+        --color-error: #DC2626;
         --color-warning: #F59E0B;
         --color-success: #16C65A;
 
@@ -354,7 +354,7 @@
         position: relative;
         z-index: 2;
         color: var(--ink-inverse);
-        background: var(--green-500);
+        background: var(--green-600);
         box-shadow: 0 1px 4px rgba(22, 198, 90, 0.28);
         display: inline-flex;
         align-items: center;
@@ -376,13 +376,13 @@
     }
 
     .btn-green:hover {
-        background: var(--green-400);
+        background: var(--green-700);
         box-shadow: 0 6px 28px rgba(22, 198, 90, 0.38);
         transform: translateY(-2px);
     }
 
     .btn-green:active {
-        background: var(--green-600);
+        background: var(--green-700);
         box-shadow: 0 1px 4px rgba(22, 198, 90, 0.2);
         transform: translateY(0) scale(0.98);
     }
@@ -2846,4 +2846,30 @@
         background: rgba(255, 255, 255, 0.92);
         backdrop-filter: blur(14px);
     }
+}
+
+/* Pricing page: comparison table and FAQ (kept global to stay inside the component style budget) */
+.pricing-comparison-row { border-top: 1px solid var(--border-faint); transition: background 130ms; }
+.pricing-comparison-row:hover { background: var(--surface-hover); }
+.pricing-faq-toggle { all: unset; box-sizing: border-box; display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem 1.5rem; cursor: pointer; }
+.pricing-faq-toggle:focus-visible { outline: 2px solid var(--green-600); outline-offset: -2px; border-radius: inherit; }
+
+/* Keyboard focus: every interactive element shows a visible ring when reached with the keyboard.
+   (Several components set outline: none for mouse users; this restores it for keyboard users.) */
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible,
+summary:focus-visible,
+.btn-dark:focus-visible,
+.btn-green:focus-visible,
+.btn-outline:focus-visible,
+.btn-ghost:focus-visible {
+    outline: 2px solid var(--green-600);
+    outline-offset: 2px;
+}
+
+.form-input:focus-visible {
+    outline: 2px solid var(--green-600);
+    outline-offset: 1px;
 }

@@ -23,13 +23,8 @@ import { ToastService } from '../../../../core/services/toast.service';
               Whether you need product help, want to discuss partnerships, or need API access for a client integration,
               we route you to the right team quickly.
             </p>
-            <p class="type-body-s" style="margin-top: 1rem; max-width: 40rem;">
-              FoodBot is operated by <a href="https://scalefort.africa" target="_blank" rel="noreferrer" style="color: var(--green-600); font-weight: 700; text-decoration: none;">Scalefort</a>.
-              If you are reaching out about platform partnerships or enterprise integrations, you are speaking with the Scalefort team behind FoodBot.
-            </p>
 
             <div class="flex flex-wrap gap-3" style="margin-top: 1.5rem;">
-              <a class="btn-outline" href="https://scalefort.africa" target="_blank" rel="noreferrer">Visit Scalefort</a>
               <a routerLink="/api-docs" class="btn-outline">Review API Docs</a>
             </div>
           </div>
@@ -150,7 +145,7 @@ import { ToastService } from '../../../../core/services/toast.service';
             </div>
             <div class="card-inset">
               <p class="type-overline" style="margin-bottom: 0.5rem;">Partnerships</p>
-              <p class="type-body-s">Share timelines, rollout context, and what success should look like on both sides for FoodBot and Scalefort.</p>
+              <p class="type-body-s">Share timelines, rollout context, and what success should look like on both sides.</p>
             </div>
           </div>
         </div>
