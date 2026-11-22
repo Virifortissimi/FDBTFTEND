@@ -7,10 +7,9 @@ import { CommunicationsService } from '../../../../core/services/communications.
 import { ToastService } from '../../../../core/services/toast.service';
 
 @Component({
-  selector: 'app-contact-page',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
-  template: `
+    selector: 'app-contact-page',
+    imports: [CommonModule, FormsModule, RouterLink],
+    template: `
     <section style="padding: 8rem 1rem 5rem; background:
       radial-gradient(circle at top left, rgba(22, 198, 90, 0.1), transparent 26%),
       linear-gradient(180deg, var(--surface-base), var(--surface-subtle));">

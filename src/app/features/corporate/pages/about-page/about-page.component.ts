@@ -3,10 +3,9 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
 @Component({
-  selector: 'app-about-page',
-  standalone: true,
-  imports: [CommonModule, RouterLink],
-  template: `
+    selector: 'app-about-page',
+    imports: [CommonModule, RouterLink],
+    template: `
     <section style="padding: 8rem 1rem 5rem; background:
       radial-gradient(circle at top right, rgba(22, 198, 90, 0.12), transparent 28%),
       linear-gradient(180deg, var(--surface-base), var(--surface-subtle));">

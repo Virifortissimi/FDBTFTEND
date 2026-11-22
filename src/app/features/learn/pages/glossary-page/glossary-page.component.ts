@@ -6,10 +6,9 @@ import { StaggerDirective } from '../../../../shared/directives/stagger.directiv
 import { SeoService } from '../../../../core/services/seo.service';
 
 @Component({
-  selector: 'app-glossary-page',
-  standalone: true,
-  imports: [CommonModule, RevealDirective, StaggerDirective],
-  template: `
+    selector: 'app-glossary-page',
+    imports: [CommonModule, RevealDirective, StaggerDirective],
+    template: `
     <div style="min-height: 100vh; background: var(--surface-base); padding: 7rem 1.5rem 5rem;">
       <div style="max-width: 56rem; margin: 0 auto; " class="space-y-12">
         

@@ -6,10 +6,9 @@ import { RevealDirective } from '../../../../shared/directives/reveal.directive'
 import { StaggerDirective } from '../../../../shared/directives/stagger.directive';
 
 @Component({
-  selector: 'app-course-list',
-  standalone: true,
-  imports: [CommonModule, RouterLink, RevealDirective, StaggerDirective],
-  template: `
+    selector: 'app-course-list',
+    imports: [CommonModule, RouterLink, RevealDirective, StaggerDirective],
+    template: `
     <div style="min-height: 100vh; background: var(--surface-base); padding: 7rem 1.5rem 5rem;">
       <div style="max-width: 72rem; margin: 0 auto;" class="space-y-12">
         

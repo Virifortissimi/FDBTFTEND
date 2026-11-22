@@ -19,7 +19,6 @@ import { DashboardInsightCardComponent } from '../../components/insight-card/ins
 
 @Component({
     selector: 'app-dashboard-page',
-    standalone: true,
     imports: [
         CommonModule,
         RouterLink,

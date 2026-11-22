@@ -4,10 +4,9 @@ import { RouterModule } from '@angular/router';
 import { DashboardInsight, InsightAction } from '../../../../core/services/insight.service';
 
 @Component({
-  selector: 'app-dashboard-insight-card',
-  standalone: true,
-  imports: [CommonModule, RouterModule],
-  template: `
+    selector: 'app-dashboard-insight-card',
+    imports: [CommonModule, RouterModule],
+    template: `
     <article class="insight-card">
       <div class="insight-card__glow" aria-hidden="true"></div>
 
@@ -38,7 +37,7 @@ import { DashboardInsight, InsightAction } from '../../../../core/services/insig
       </div>
     </article>
   `,
-  styles: [`
+    styles: [`
     :host {
       display: block;
     }

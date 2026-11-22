@@ -9,11 +9,10 @@ import { inject } from '@angular/core';
 import { EntitlementService } from '../../../../core/services/entitlement.service';
 
 @Component({
-  selector: 'app-planner-dashboard',
-  standalone: true,
-  imports: [CommonModule, RouterLink, DragDropModule, MealPlanGenerationComponent],
-  templateUrl: './planner-dashboard.component.html',
-  styleUrl: './planner-dashboard.component.css'
+    selector: 'app-planner-dashboard',
+    imports: [CommonModule, RouterLink, DragDropModule, MealPlanGenerationComponent],
+    templateUrl: './planner-dashboard.component.html',
+    styleUrl: './planner-dashboard.component.css'
 })
 export class PlannerDashboardComponent implements OnInit {
   showGenerationModal = signal(false);

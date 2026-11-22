@@ -16,10 +16,9 @@ type LegalSection = {
 };
 
 @Component({
-  selector: 'app-legal-page',
-  standalone: true,
-  imports: [CommonModule, RouterLink],
-  template: `
+    selector: 'app-legal-page',
+    imports: [CommonModule, RouterLink],
+    template: `
     <section style="padding: 8rem 1rem 5rem; background:
       radial-gradient(circle at top left, rgba(22, 198, 90, 0.1), transparent 28%),
       linear-gradient(180deg, var(--surface-base), var(--surface-subtle));">

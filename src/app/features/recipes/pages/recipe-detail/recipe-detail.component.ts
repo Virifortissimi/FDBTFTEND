@@ -10,7 +10,6 @@ import { ParticleFieldComponent } from '../../../../shared/components/particle-f
 
 @Component({
     selector: 'app-recipe-detail',
-    standalone: true,
     imports: [CommonModule, RouterModule, RevealDirective, ParticleFieldComponent],
     styles: [`
       .recipe-fact { padding: 1rem 1.25rem; }

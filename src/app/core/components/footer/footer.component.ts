@@ -8,11 +8,10 @@ import { ToastService } from '../../services/toast.service';
 import { COMPANY_LINKS, LEGAL_LINKS, PRODUCT_LINKS, RESOURCE_LINKS } from '../../navigation';
 
 @Component({
-  selector: 'app-footer',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
-  templateUrl: './footer.component.html',
-  styleUrl: './footer.component.css'
+    selector: 'app-footer',
+    imports: [CommonModule, FormsModule, RouterLink],
+    templateUrl: './footer.component.html',
+    styleUrl: './footer.component.css'
 })
 export class FooterComponent {
   readonly productLinks = PRODUCT_LINKS;

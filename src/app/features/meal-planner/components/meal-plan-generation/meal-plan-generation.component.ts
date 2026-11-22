@@ -8,10 +8,9 @@ import { ToastService } from '../../../../core/services/toast.service';
 import { UserService } from '../../../../core/services/user.service';
 
 @Component({
-  selector: 'app-meal-plan-generation',
-  standalone: true,
-  imports: [CommonModule, FormsModule, ParticleFieldComponent, RevealDirective],
-  template: `
+    selector: 'app-meal-plan-generation',
+    imports: [CommonModule, FormsModule, ParticleFieldComponent, RevealDirective],
+    template: `
     <div class="fixed inset-0 z-50 flex items-center justify-center p-6 bg-white/60 backdrop-blur-xl" (click)="close.emit()">
       <div class="relative w-full max-w-2xl overflow-hidden bg-white border border-[#E8E8E8] shadow-2xl rounded-3xl" 
            (click)="$event.stopPropagation()" fbReveal="scale-up">
@@ -113,7 +112,7 @@ import { UserService } from '../../../../core/services/user.service';
       </div>
     </div>
   `,
-  styles: [`
+    styles: [`
     :host { display: block; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .animate-spin { animation: spin 0.6s linear infinite; }

@@ -14,7 +14,6 @@ import { DayPlan, MealPlanService } from '../../../meal-planner/services/meal-pl
 
 @Component({
     selector: 'app-recipe-chat-page',
-    standalone: true,
     imports: [CommonModule, FormsModule, RouterLink, TooltipDirective, FeatureEducationCardComponent],
     templateUrl: './recipe-chat-page.component.html',
     styleUrl: './recipe-chat-page.component.css'

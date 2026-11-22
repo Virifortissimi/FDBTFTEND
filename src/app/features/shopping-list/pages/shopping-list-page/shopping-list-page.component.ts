@@ -14,7 +14,6 @@ interface GroupedCategory {
 
 @Component({
     selector: 'app-shopping-list-page',
-    standalone: true,
     imports: [CommonModule, RouterLink, FormsModule],
     templateUrl: './shopping-list-page.component.html',
     styleUrl: './shopping-list-page.component.css'

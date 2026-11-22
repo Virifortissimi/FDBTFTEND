@@ -4,10 +4,9 @@ import { ToastService } from '../../../core/services/toast.service';
 import { DeviceModeService } from '../../../core/services/device-mode.service';
 
 @Component({
-  selector: 'fb-settings-panel',
-  standalone: true,
-  imports: [CommonModule],
-  template: `
+    selector: 'fb-settings-panel',
+    imports: [CommonModule],
+    template: `
     <div class="fixed inset-0 z-[200] flex items-end sm:items-center justify-center p-4 sm:p-6" (click)="close.emit()">
       <div class="card-glass w-full max-w-sm overflow-hidden animate-slide-up" (click)="$event.stopPropagation()">
         <div class="p-6 space-y-6">
@@ -45,7 +44,7 @@ import { DeviceModeService } from '../../../core/services/device-mode.service';
         </div>
       </div>
     </div>
-  `,
+  `
 })
 export class SettingsPanelComponent {
   @Output() close = new EventEmitter<void>();

@@ -8,11 +8,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PRODUCT_LINKS, RESOURCE_LINKS } from '../../navigation';
 
 @Component({
-  selector: 'app-navbar',
-  standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, SettingsPanelComponent],
-  templateUrl: './navbar.component.html',
-  styleUrl: './navbar.component.css'
+    selector: 'app-navbar',
+    imports: [CommonModule, RouterLink, RouterLinkActive, SettingsPanelComponent],
+    templateUrl: './navbar.component.html',
+    styleUrl: './navbar.component.css'
 })
 export class NavbarComponent {
   mobileOpen = false;

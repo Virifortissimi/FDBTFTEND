@@ -14,11 +14,10 @@ import { ToastService } from '../../../../core/services/toast.service';
 import { UserService } from '../../../../core/services/user.service';
 
 @Component({
-  selector: 'app-pricing-page',
-  standalone: true,
-  imports: [CommonModule, RouterLink, RevealDirective, StaggerDirective],
-  templateUrl: './pricing-page.component.html',
-  styleUrl: './pricing-page.component.css'
+    selector: 'app-pricing-page',
+    imports: [CommonModule, RouterLink, RevealDirective, StaggerDirective],
+    templateUrl: './pricing-page.component.html',
+    styleUrl: './pricing-page.component.css'
 })
 export class PricingPageComponent implements OnInit {
   annual = true;

@@ -2,10 +2,9 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
-  selector: 'app-careers-page',
-  standalone: true,
-  imports: [CommonModule],
-  template: `
+    selector: 'app-careers-page',
+    imports: [CommonModule],
+    template: `
     <section style="padding: 8rem 1rem 5rem; background: var(--surface-base);">
       <div style="max-width: 56rem; margin: 0 auto;">
         <p class="type-overline" style="margin-bottom: 1rem;">Careers</p>

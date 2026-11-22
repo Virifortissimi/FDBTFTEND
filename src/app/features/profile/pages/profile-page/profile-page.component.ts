@@ -20,7 +20,6 @@ interface ProfileForm {
 
 @Component({
     selector: 'app-profile-page',
-    standalone: true,
     imports: [CommonModule, FormsModule, RouterLink],
     templateUrl: './profile-page.component.html',
     styleUrl: './profile-page.component.css'

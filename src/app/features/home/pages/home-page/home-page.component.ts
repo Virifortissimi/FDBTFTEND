@@ -8,11 +8,10 @@ import { AuthService } from '../../../../core/services/auth.service';
 import { SeoService } from '../../../../core/services/seo.service';
 
 @Component({
-  selector: 'app-home-page',
-  standalone: true,
-  imports: [CommonModule, RouterLink, RevealDirective, StaggerDirective, ParticleFieldComponent],
-  templateUrl: './home-page.component.html',
-  styles: [`
+    selector: 'app-home-page',
+    imports: [CommonModule, RouterLink, RevealDirective, StaggerDirective, ParticleFieldComponent],
+    templateUrl: './home-page.component.html',
+    styles: [`
     .food-gallery-item { transition: transform 500ms var(--ease-snap), filter 400ms var(--ease-drift); }
     .food-gallery-item:hover { transform: scale(1.05) rotate(-1deg); filter: brightness(1.08); z-index: 2; }
     .testimonial-card { transition: transform 380ms var(--ease-snap), box-shadow 380ms var(--ease-snap); }

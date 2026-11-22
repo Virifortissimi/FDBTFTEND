@@ -6,10 +6,9 @@ import { LearningHubService } from '../../../../core/services/learning-hub.servi
 import { RevealDirective } from '../../../../shared/directives/reveal.directive';
 
 @Component({
-  selector: 'app-lesson-detail',
-  standalone: true,
-  imports: [CommonModule, RouterLink, RevealDirective],
-  template: `
+    selector: 'app-lesson-detail',
+    imports: [CommonModule, RouterLink, RevealDirective],
+    template: `
     <div style="min-height: 100vh; background: var(--surface-base); padding: 7rem 1.5rem 5rem;">
       <div style="max-width: 48rem; margin: 0 auto; " class="space-y-12">
         
@@ -75,7 +74,7 @@ import { RevealDirective } from '../../../../shared/directives/reveal.directive'
       </div>
     </div>
   `,
-  styles: [`
+    styles: [`
     @keyframes spin { to { transform: rotate(360deg); } }
     .animate-spin { animation: spin 0.6s linear infinite; }
   `]

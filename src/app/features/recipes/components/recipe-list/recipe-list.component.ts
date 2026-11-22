@@ -12,10 +12,9 @@ import { AuthService } from '../../../../core/services/auth.service';
 type RecipeViewMode = 'cards' | 'list' | 'maze' | 'compact' | 'bento' | 'split';
 
 @Component({
-  selector: 'app-recipe-list',
-  standalone: true,
-  imports: [CommonModule, NgOptimizedImage, ParticleFieldComponent, RouterModule, RevealDirective, StaggerDirective],
-  template: `
+    selector: 'app-recipe-list',
+    imports: [CommonModule, NgOptimizedImage, ParticleFieldComponent, RouterModule, RevealDirective, StaggerDirective],
+    template: `
     <div style="min-height: 100vh; background: var(--surface-base);">
       <section class="relative overflow-hidden" style="padding: 7rem 2rem 4rem;">
         <div class="dot-grid-section" aria-hidden="true"></div>
@@ -382,7 +381,7 @@ type RecipeViewMode = 'cards' | 'list' | 'maze' | 'compact' | 'bento' | 'split';
       </section>
     </div>
   `,
-  styles: [`
+    styles: [`
     :host { display: block; }
     .recipe-empty-state {
       width: 8rem;

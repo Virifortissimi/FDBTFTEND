@@ -8,11 +8,10 @@ import { SeoService } from '../../../../core/services/seo.service';
 import { ToastService } from '../../../../core/services/toast.service';
 
 @Component({
-  selector: 'app-nutrition-dashboard',
-  standalone: true,
-  imports: [CommonModule, FormsModule, DecimalPipe, DatePipe],
-  templateUrl: './nutrition-dashboard.component.html',
-  styleUrl: './nutrition-dashboard.component.css'
+    selector: 'app-nutrition-dashboard',
+    imports: [CommonModule, FormsModule, DecimalPipe, DatePipe],
+    templateUrl: './nutrition-dashboard.component.html',
+    styleUrl: './nutrition-dashboard.component.css'
 })
 export class NutritionDashboardComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);

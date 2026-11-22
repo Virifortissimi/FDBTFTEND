@@ -15,7 +15,6 @@ import {
 
 @Component({
     selector: 'app-api-docs-page',
-    standalone: true,
     imports: [CommonModule, RouterLink],
     templateUrl: './api-docs-page.component.html',
     styleUrl: './api-docs-page.component.css'

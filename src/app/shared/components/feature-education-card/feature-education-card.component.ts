@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 
 @Component({
     selector: 'app-feature-education-card',
-    standalone: true,
     imports: [CommonModule],
     template: `
     <div class="bg-primary-600 rounded-3xl p-6 text-white shadow-xl shadow-primary-500/20 relative overflow-hidden">

@@ -9,10 +9,9 @@ interface HelpSection {
 }
 
 @Component({
-  selector: 'app-help-center',
-  standalone: true,
-  imports: [CommonModule, RouterLink],
-  styles: [`
+    selector: 'app-help-center',
+    imports: [CommonModule, RouterLink],
+    styles: [`
     .help-item { border-bottom: 1px solid var(--border-faint); }
     .help-item summary { cursor: pointer; padding: 0.75rem 0; font-weight: 600; color: var(--ink-primary); list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
     .help-item summary::-webkit-details-marker { display: none; }
@@ -20,7 +19,7 @@ interface HelpSection {
     .help-item[open] summary::after { content: '–'; }
     .help-item p { padding: 0 0 1rem; margin: 0; line-height: 1.7; }
   `],
-  template: `
+    template: `
     <section style="padding: 8rem 1rem 5rem; background: var(--surface-base);">
       <div style="max-width: 56rem; margin: 0 auto;">
         <p class="type-overline" style="margin-bottom: 1rem;">Support</p>

@@ -30,10 +30,9 @@ type Recommendation = {
 };
 
 @Component({
-  selector: 'app-onboarding',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RevealDirective, StaggerDirective, ParticleFieldComponent],
-  template: `
+    selector: 'app-onboarding',
+    imports: [CommonModule, FormsModule, RevealDirective, StaggerDirective, ParticleFieldComponent],
+    template: `
     <div style="min-height: 100vh; background: var(--surface-base); display: flex; align-items: center; justify-content: center; padding: 2rem; position: relative; overflow: hidden;">
       <div class="dot-grid-section" aria-hidden="true"></div>
       <fb-particle-field density="normal" variant="light" />
@@ -249,7 +248,7 @@ type Recommendation = {
       </div>
     </div>
   `,
-  styles: [`
+    styles: [`
     .progress-labels {
       display: flex;
       justify-content: space-between;

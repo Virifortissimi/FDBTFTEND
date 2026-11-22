@@ -5,7 +5,6 @@ import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
     selector: 'fb-toast-container',
-    standalone: true,
     imports: [CommonModule],
     template: `
     <div class="toast-container">
