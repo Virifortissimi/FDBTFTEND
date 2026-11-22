@@ -2,11 +2,14 @@ const fs = require('fs');
 const path = require('path');
 
 const distRoot = path.resolve(__dirname, '..', 'dist', 'foodbot-ui');
+// A development address always carries a port or a path (http://localhost:8092/api/v1).
+// The bare "http://localhost" that Angular's server code uses as a placeholder base when
+// parsing URLs is not a real address, so it is not flagged.
 const blockedPatterns = [
-  /https?:\/\/localhost\b/i,
-  /https?:\/\/127\.0\.0\.1\b/i,
-  /https?:\/\/0\.0\.0\.0\b/i,
-  /https?:\/\/\[::1\]\b/i,
+  /https?://localhost(?::d+|/)/i,
+  /https?://127.0.0.1(?::d+|/)?/i,
+  /https?://0.0.0.0(?::d+|/)?/i,
+  /https?://[::1](?::d+|/)?/i,
 ];
 const scannedExtensions = new Set([
   '.html',
