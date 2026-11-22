@@ -48,7 +48,7 @@ type RecipeViewMode = 'cards' | 'list' | 'maze' | 'compact' | 'bento' | 'split';
               </div>
             </div>
             <div class="hidden lg:block" fbReveal="right">
-              <img src="assets/images/hero-bowl.png" alt="Healthy FoodBot recipe bowl"
+              <img src="assets/images/optimized/hero-bowl.jpg" alt="A colourful healthy meal bowl" width="640" height="640"
                 style="width: 100%; max-width: 400px; border-radius: 1.5rem; box-shadow: 0 20px 60px rgba(0,0,0,0.1); display: block; margin-left: auto;">
             </div>
           </div>
@@ -61,11 +61,16 @@ type RecipeViewMode = 'cards' | 'list' | 'maze' | 'compact' | 'bento' | 'split';
           <div>
             <p class="type-overline" style="margin-bottom: 0.35rem;">Browse Recipes</p>
             <p class="type-body-s" style="margin: 0;">
-              Showing {{ visibleRangeStart() }}-{{ visibleRangeEnd() }} of {{ total() }}
+              {{ savedOnly() ? total() + ' saved' : 'Showing ' + visibleRangeStart() + '-' + visibleRangeEnd() + ' of ' + total() }}
             </p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="view-mode-button" [class.view-mode-button-active]="savedOnly()"
+              [attr.aria-pressed]="savedOnly()" (click)="toggleSavedOnly()">
+              <span class="view-mode-icon" aria-hidden="true">♥</span>
+              <span>Saved</span>
+            </button>
             @for (option of viewOptions; track option.value) {
               <button
                 type="button"
@@ -90,8 +95,8 @@ type RecipeViewMode = 'cards' | 'list' | 'maze' | 'compact' | 'bento' | 'split';
             <div class="recipe-empty-state" role="img" aria-label="No recipes found">
               <span>+</span>
             </div>
-            <h2 class="type-heading" style="margin-bottom: 0.5rem;">No recipes yet</h2>
-            <p class="type-body" style="margin-bottom: 2rem;">Recipes will appear here as they're added. Try Chef Kora in the meantime!</p>
+            <h2 class="type-heading" style="margin-bottom: 0.5rem;">{{ savedOnly() ? 'No saved recipes yet' : 'No recipes yet' }}</h2>
+            <p class="type-body" style="margin-bottom: 2rem;">{{ savedOnly() ? 'Tap the heart on any recipe to keep it here.' : 'Recipes will appear here as they are added. Try Chef Kora in the meantime!' }}</p>
             <a routerLink="/recipe-chat" class="btn-green">Ask Chef Kora</a>
           </div>
         } @else {
@@ -344,7 +349,7 @@ type RecipeViewMode = 'cards' | 'list' | 'maze' | 'compact' | 'bento' | 'split';
             </div>
           }
 
-          <div class="pagination-shell">
+          <div class="pagination-shell" [hidden]="savedOnly()">
             <div class="type-body-s" style="margin: 0;">
               Showing {{ visibleRangeStart() }}-{{ visibleRangeEnd() }} of {{ total() }} recipes
             </div>
@@ -440,6 +445,7 @@ export class RecipeListComponent implements OnInit {
   });
 
   readonly savingRecipeId = signal<string | null>(null);
+  readonly savedOnly = signal(false);
 
   /** First line under a recipe: calories when we have them, otherwise the cooking time. */
   primaryStat(recipe: Recipe): string {
@@ -553,7 +559,41 @@ export class RecipeListComponent implements OnInit {
     return patterns[index % patterns.length];
   }
 
+  /** Switches between the full library and the signed-in user's saved recipes. */
+  toggleSavedOnly(): void {
+    if (!this.authService.user()) {
+      this.toastService.info('Sign in to see your saved recipes.');
+      void this.router.navigate(['/auth/login'], { queryParams: { redirect: '/recipes' } });
+      return;
+    }
+
+    this.savedOnly.update(current => !current);
+    this.page.set(1);
+    this.loadRecipes();
+  }
+
+  private loadSavedRecipes(): void {
+    this.loading.set(true);
+    this.recipeService.getFavorites().subscribe({
+      next: (recipes) => {
+        this.recipes.set(recipes);
+        this.total.set(recipes.length);
+        this.loading.set(false);
+        this.selectedRecipeId.set(recipes[0]?.id ?? null);
+      },
+      error: () => {
+        this.loading.set(false);
+        this.toastService.error('Could not load your saved recipes.');
+      }
+    });
+  }
+
   private loadRecipes(): void {
+    if (this.savedOnly()) {
+      this.loadSavedRecipes();
+      return;
+    }
+
     this.loading.set(true);
     this.recipeService.getRecipes(this.page(), this.pageSize()).subscribe({
       next: (res) => {

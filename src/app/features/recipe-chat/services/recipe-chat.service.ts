@@ -48,6 +48,10 @@ export class RecipeChatService {
     private hubConnection?: signalR.HubConnection;
     private apiUrl = environment.apiUrl.replace('/api/v1', ''); // Assuming hubs are at root
     private readonly minimumThinkingMs = 900;
+    private readonly maxReconnectAttempts = 6;
+    private reconnectAttempts = 0;
+    private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+    private stopRequested = false;
     private thinkingReadyAt = 0;
     private assistantRenderQueue = Promise.resolve();
 
@@ -93,19 +97,43 @@ export class RecipeChatService {
         if (!isPlatformBrowser(this.platformId)) return;
         try {
             if (this.hubConnection) {
+                this.stopRequested = false;
                 await this.hubConnection.start();
                 this.isConnected.set(true);
-                this.toastService.success('Connected to Chef Kora.');
-                console.log('SignalR Connection started');
+                if (this.reconnectAttempts > 0) {
+                    this.toastService.success('Reconnected to Chef Kora.');
+                }
+                this.reconnectAttempts = 0;
             }
-        } catch (err) {
-            console.error('Error while starting hub connection: ' + err);
-            this.toastService.error('Disconnected from Chef Kora. Reconnecting...');
-            setTimeout(() => this.startConnection(), 5000);
+        } catch {
+            if (this.stopRequested) {
+                return;
+            }
+
+            // Tell the user once, then back off quietly instead of showing a new
+            // error every five seconds for as long as the connection is down.
+            this.reconnectAttempts++;
+            if (this.reconnectAttempts === 1) {
+                this.toastService.error('Could not reach Chef Kora. Trying again...');
+            }
+
+            if (this.reconnectAttempts > this.maxReconnectAttempts) {
+                this.toastService.error('Chef Kora is unavailable right now. Please try again later.');
+                return;
+            }
+
+            const delayMs = Math.min(30_000, 2_000 * 2 ** (this.reconnectAttempts - 1));
+            this.reconnectTimer = setTimeout(() => this.startConnection(), delayMs);
         }
     }
 
     async stopConnection() {
+        this.stopRequested = true;
+        this.reconnectAttempts = 0;
+        if (this.reconnectTimer) {
+            clearTimeout(this.reconnectTimer);
+            this.reconnectTimer = null;
+        }
         if (this.hubConnection) {
             await this.hubConnection.stop();
         }

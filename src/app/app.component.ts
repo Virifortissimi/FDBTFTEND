@@ -13,6 +13,7 @@ import { UserService } from './core/services/user.service';
 import { environment } from '../environments/environment';
 import { AiCoachMessage, AiCoachService } from './core/services/ai-coach.service';
 import { SeoService } from './core/services/seo.service';
+import { APP_SIDEBAR_LINKS, isPrivatePath } from './core/navigation';
 
 @Component({
   selector: 'app-root',
@@ -23,16 +24,7 @@ import { SeoService } from './core/services/seo.service';
 })
 export class AppComponent {
   title = 'FoodbotUI';
-  protected readonly sidebarItems = [
-    { label: 'Dashboard', icon: 'dashboard', link: '/dashboard', exact: true },
-    { label: 'Meal Planner', icon: 'calendar', link: '/meal-planner' },
-    { label: 'Recipes', icon: 'book', link: '/recipes' },
-    { label: 'Recipe Chat', icon: 'chat', link: '/recipe-chat' },
-    { label: 'Nutrition', icon: 'heart', link: '/nutrition' },
-    { label: 'Shopping List', icon: 'cart', link: '/shopping-list' },
-    { label: 'Courses', icon: 'graduation', link: '/learn/courses' },
-    { label: 'Pricing', icon: 'sparkles', link: '/pricing' }
-  ];
+  protected readonly sidebarItems = APP_SIDEBAR_LINKS;
   protected readonly coachButtonLabel = 'Chat with AI Coach';
   protected readonly aiCoachEnabled = environment.aiCoach.enabled;
   protected readonly coachActionLoading = signal(false);
@@ -46,18 +38,7 @@ export class AppComponent {
   protected readonly mobileSidebarOpen = signal(false);
   protected coachDraft = '';
   protected readonly authResolved = computed(() => this.authService.initialized());
-  protected readonly routeLooksAuthenticated = computed(() => {
-    const route = this.currentUrl();
-    return route.startsWith('/dashboard')
-      || route.startsWith('/meal-planner')
-      || route.startsWith('/recipe-chat')
-      || route.startsWith('/nutrition')
-      || route.startsWith('/shopping-list')
-      || route.startsWith('/profile')
-      || route.startsWith('/onboarding')
-      || route.startsWith('/learn/courses')
-      || route.startsWith('/learn/lessons');
-  });
+  protected readonly routeLooksAuthenticated = computed(() => isPrivatePath(this.currentUrl()));
   protected readonly showWorkspaceLoader = computed(() =>
     !this.authResolved() && (this.authService.sessionHint() || this.routeLooksAuthenticated())
   );

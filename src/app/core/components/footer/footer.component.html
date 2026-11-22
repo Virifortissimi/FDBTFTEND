@@ -34,43 +34,30 @@
         </div>
       </div>
 
-      <!-- Product -->
       <div class="space-y-5">
-        <p class="footer-section-label">
-          Product</p>
+        <p class="footer-section-label">Product</p>
         <ul class="space-y-3" style="list-style: none; padding: 0;">
-          <li><a routerLink="/meal-planner" class="type-body-s"
-              style="text-decoration: none; transition: color 130ms;">Meal Planner</a></li>
-          <li><a routerLink="/recipes" class="type-body-s" style="text-decoration: none;">Recipes</a></li>
-          <li><a routerLink="/recipe-chat" class="type-body-s" style="text-decoration: none;">Recipe Chat</a></li>
-          <li><a routerLink="/shopping-list" class="type-body-s" style="text-decoration: none;">Shopping List</a></li>
-          <li><a routerLink="/nutrition" class="type-body-s" style="text-decoration: none;">Health Tracking</a></li>
-          <li><a routerLink="/learn" class="type-body-s" style="text-decoration: none;">Learn</a></li>
-          <li><a routerLink="/pricing" class="type-body-s" style="text-decoration: none;">Pricing</a></li>
+          <li *ngFor="let item of productLinks.concat(resourceLinks)">
+            <a [routerLink]="item.link" class="type-body-s" style="text-decoration: none;">{{ item.label }}</a>
+          </li>
         </ul>
       </div>
 
-      <!-- Company -->
       <div class="space-y-5">
-        <p class="footer-section-label">
-          Company</p>
+        <p class="footer-section-label">Company</p>
         <ul class="space-y-3" style="list-style: none; padding: 0;">
-          <li><a routerLink="/about" class="type-body-s" style="text-decoration: none;">About Us</a></li>
-          <li><a routerLink="/careers" class="type-body-s" style="text-decoration: none;">Careers</a></li>
-          <li><a routerLink="/contact" class="type-body-s" style="text-decoration: none;">Contact</a></li>
+          <li *ngFor="let item of companyLinks">
+            <a [routerLink]="item.link" class="type-body-s" style="text-decoration: none;">{{ item.label }}</a>
+          </li>
         </ul>
       </div>
 
-      <!-- Legal -->
       <div class="space-y-5">
-        <p class="footer-section-label">
-          Legal</p>
+        <p class="footer-section-label">Legal</p>
         <ul class="space-y-3" style="list-style: none; padding: 0;">
-          <li><a routerLink="/privacy-policy" class="type-body-s" style="text-decoration: none;">Privacy
-              Policy</a></li>
-          <li><a routerLink="/terms-of-service" class="type-body-s" style="text-decoration: none;">Terms of
-              Service</a></li>
-          <li><a routerLink="/help" class="type-body-s" style="text-decoration: none;">Help Center</a></li>
+          <li *ngFor="let item of legalLinks">
+            <a [routerLink]="item.link" class="type-body-s" style="text-decoration: none;">{{ item.label }}</a>
+          </li>
         </ul>
       </div>
     </div>

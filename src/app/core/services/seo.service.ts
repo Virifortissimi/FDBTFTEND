@@ -2,6 +2,7 @@ import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
 import { Recipe } from '../services/recipe.service';
+import { PRIVATE_PAGES } from '../navigation';
 
 /** Image used when a page is shared and has no image of its own. */
 const DEFAULT_SHARE_IMAGE = 'https://foodbot.ng/assets/images/optimized/hero-bowl.jpg';
@@ -47,18 +48,6 @@ const PUBLIC_PAGE_META: Record<string, { title: string; description: string; noi
     }
 };
 
-/** Signed-in pages: given a sensible title and kept out of search results. */
-const PRIVATE_PAGE_TITLES: { prefix: string; title: string }[] = [
-    { prefix: '/dashboard', title: 'Dashboard' },
-    { prefix: '/meal-planner', title: 'Meal Planner' },
-    { prefix: '/recipe-chat', title: 'Recipe Chat' },
-    { prefix: '/nutrition', title: 'Health Tracking' },
-    { prefix: '/shopping-list', title: 'Shopping List' },
-    { prefix: '/profile', title: 'Profile' },
-    { prefix: '/onboarding', title: 'Set Up Your Profile' },
-    { prefix: '/learn/courses', title: 'Courses' },
-    { prefix: '/learn/lessons', title: 'Lesson' }
-];
 
 @Injectable({ providedIn: 'root' })
 export class SeoService {
@@ -157,7 +146,7 @@ export class SeoService {
             return;
         }
 
-        const privatePage = PRIVATE_PAGE_TITLES.find(entry => path === entry.prefix || path.startsWith(`${entry.prefix}/`));
+        const privatePage = PRIVATE_PAGES.find(entry => path === entry.prefix || path.startsWith(`${entry.prefix}/`));
         if (privatePage) {
             this.setPageMeta({
                 title: privatePage.title,

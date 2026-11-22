@@ -1,4 +1,5 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule, DecimalPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -14,6 +15,7 @@ import { ToastService } from '../../../../core/services/toast.service';
   styleUrl: './nutrition-dashboard.component.css'
 })
 export class NutritionDashboardComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   private seoService = inject(SeoService);
   private toastService = inject(ToastService);
   private route = inject(ActivatedRoute);
@@ -250,7 +252,7 @@ export class NutritionDashboardComponent implements OnInit {
   }
 
   private handleStravaReturn() {
-    this.route.queryParamMap.subscribe(params => {
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
       const code = params.get('code');
       const state = params.get('state');
       const error = params.get('error');

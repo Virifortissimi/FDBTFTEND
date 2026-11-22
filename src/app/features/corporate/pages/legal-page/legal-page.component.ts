@@ -26,7 +26,7 @@ type LegalSection = {
       <div style="max-width: 72rem; margin: 0 auto;" class="space-y-8">
         <div class="card" style="padding: 2rem;">
           <p class="type-overline" style="margin-bottom: 1rem;">Legal</p>
-          <h1 class="type-display" style="margin-bottom: 1rem;">Privacy Policy & Terms of Service</h1>
+          <h1 class="type-display" style="margin-bottom: 1rem;">{{ pageTitle }}</h1>
           <p class="type-body" style="max-width: 48rem;">
             These pages explain how FoodBot handles user information and the rules for using the FoodBot app, website,
             and related services operated by Scalefort.
@@ -118,7 +118,7 @@ export class LegalPageComponent {
             'You can update profile details in your account where the app provides controls.',
             'You can unsubscribe from non-essential marketing emails using the link in those emails or by contacting support.',
             'You can request access, correction, export, restriction, or deletion of your personal information by contacting support@foodbot.ng.',
-            'To delete your account and associated FoodBot data, contact support@foodbot.ng from your account email with the subject "Delete my FoodBot account".'
+            'To delete your account, open your profile in the FoodBot app or website and choose to delete your account. You can restore it by signing in within 30 days; after that, your account and its data are permanently removed. You can also email support@foodbot.ng from your account email.'
           ]
         },
         {
@@ -211,6 +211,12 @@ export class LegalPageComponent {
   ];
 
   readonly visibleSections: LegalSection[];
+
+  get pageTitle(): string {
+    return this.visibleSections.length === 1
+      ? this.visibleSections[0].title
+      : 'Privacy Policy & Terms of Service';
+  }
 
   constructor(route: ActivatedRoute) {
     const path = route.snapshot.routeConfig?.path;

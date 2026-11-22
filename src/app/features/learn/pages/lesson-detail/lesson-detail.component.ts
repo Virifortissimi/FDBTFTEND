@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { LearningHubService } from '../../../../core/services/learning-hub.service';
@@ -80,6 +81,7 @@ import { RevealDirective } from '../../../../shared/directives/reveal.directive'
   `]
 })
 export class LessonDetailComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   completing = false;
 
   constructor(
@@ -88,7 +90,7 @@ export class LessonDetailComponent implements OnInit {
   ) { }
 
   ngOnInit() {
-    this.route.params.subscribe(params => {
+    this.route.params.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
       this.learningService.getLesson(params['slug']);
     });
   }

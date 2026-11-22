@@ -4,6 +4,8 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/ro
 import { AuthService } from '../../services/auth.service';
 import { SettingsPanelComponent } from '../../../shared/components/settings-panel/settings-panel.component';
 import { filter } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { PRODUCT_LINKS, RESOURCE_LINKS } from '../../navigation';
 
 @Component({
   selector: 'app-navbar',
@@ -20,17 +22,8 @@ export class NavbarComponent {
   scrolled = false;
 
   settingsOpen = false;
-  readonly productLinks = [
-    { label: 'Meal Planner', link: '/meal-planner' },
-    { label: 'Recipes', link: '/recipes' },
-    { label: 'Recipe Chat', link: '/recipe-chat' },
-    { label: 'Nutrition', link: '/nutrition' }
-  ];
-  readonly resourceLinks = [
-    { label: 'Pricing', link: '/pricing' },
-    { label: 'API Docs', link: '/api-docs' },
-    { label: 'Learn', link: '/learn' }
-  ];
+  readonly productLinks = PRODUCT_LINKS;
+  readonly resourceLinks = RESOURCE_LINKS;
 
   constructor(
     public authService: AuthService,
@@ -38,7 +31,10 @@ export class NavbarComponent {
     private readonly elementRef: ElementRef<HTMLElement>
   ) {
     this.router.events
-      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed()
+      )
       .subscribe(() => {
         this.closeMenus();
         this.userDropdownOpen = false;
