@@ -1,5 +1,5 @@
-import { Directive, ElementRef, HostListener, Input, OnDestroy, Renderer2, Inject, PLATFORM_ID } from '@angular/core';
-import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { Directive, ElementRef, HostListener, Input, OnDestroy, Renderer2, Inject, PLATFORM_ID, DOCUMENT } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 
 @Directive({
     selector: '[appTooltip]',

@@ -3,6 +3,7 @@ import { provideRouter, withInMemoryScrolling, withPreloading } from '@angular/r
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
+import { serverTimeoutInterceptor } from './core/interceptors/server-timeout.interceptor';
 import { provideServiceWorker } from '@angular/service-worker';
 import { provideClientHydration } from '@angular/platform-browser';
 import { AuthService } from './core/services/auth.service';
@@ -20,7 +21,7 @@ export const appConfig: ApplicationConfig = {
         scrollPositionRestoration: 'top'
       })
     ),
-    provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
+    provideHttpClient(withFetch(), withInterceptors([serverTimeoutInterceptor, authInterceptor])),
     {
       provide: APP_INITIALIZER,
       multi: true,

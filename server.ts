@@ -12,7 +12,16 @@ export function app(): express.Express {
   const browserDistFolder = resolve(serverDistFolder, '../browser');
   const indexHtml = join(serverDistFolder, 'index.server.html');
 
-  const commonEngine = new CommonEngine();
+  // Angular only renders pages for host names it has been told to trust, so a forged
+  // Host header cannot make the server render (and cache) pages for someone else's domain.
+  // Add more with FOODBOT_ALLOWED_HOSTS, e.g. "preview.foodbot.ng,foodbot.onrender.com".
+  const extraHosts = (process.env['FOODBOT_ALLOWED_HOSTS'] || '')
+    .split(',')
+    .map((host) => host.trim())
+    .filter(Boolean);
+  const commonEngine = new CommonEngine({
+    allowedHosts: ['foodbot.ng', 'www.foodbot.ng', 'localhost', '127.0.0.1', ...extraHosts],
+  });
 
   server.set('view engine', 'html');
   server.set('views', browserDistFolder);
