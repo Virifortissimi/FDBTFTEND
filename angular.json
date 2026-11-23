@@ -26,7 +26,8 @@
               "src/runtime-config.js",
               "src/manifest.webmanifest",
               "src/robots.txt",
-              "src/sitemap.xml"
+              "src/sitemap.xml",
+              "src/embed.js"
             ],
             "styles": [
               "src/styles.css"
@@ -107,7 +108,8 @@
               "src/runtime-config.js",
               "src/manifest.webmanifest",
               "src/robots.txt",
-              "src/sitemap.xml"
+              "src/sitemap.xml",
+              "src/embed.js"
             ],
             "styles": [
               "src/styles.css"

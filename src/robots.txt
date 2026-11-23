@@ -2,6 +2,7 @@ User-agent: *
 Allow: /
 
 # Signed-in areas have nothing for search engines.
+Disallow: /embed
 Disallow: /dashboard
 Disallow: /meal-planner
 Disallow: /recipe-chat

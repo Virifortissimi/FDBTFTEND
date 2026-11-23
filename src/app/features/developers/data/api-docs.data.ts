@@ -1,3 +1,5 @@
+import { environment } from '../../../../environments/environment';
+
 export interface ApiDocCodeSample {
     label: string;
     language: string;
@@ -35,561 +37,284 @@ export interface ApiDocSection {
     endpoints: ApiDocEndpoint[];
 }
 
-export const API_DOCS_BASE_URL = 'https://api.foodbot.ng/api/v1';
+/** The partner API lives under /partner on the same API the FoodBot apps use. */
+export const API_DOCS_BASE_URL = `${environment.apiUrl}/partner`;
+
+/** What differs between a test key and a live key. Shown on the integrations page. */
+export const API_ENVIRONMENTS = {
+    test: {
+        label: 'Test',
+        keyPrefix: 'fb_test_',
+        requestsPerMinute: 60,
+        recipes: 'The first 20 recipes',
+        purpose: 'Building and trying things out. Safe to share inside your team.'
+    },
+    live: {
+        label: 'Live',
+        keyPrefix: 'fb_live_',
+        requestsPerMinute: 600,
+        recipes: 'The whole recipe library',
+        purpose: 'Your production systems. Keep it on your server and out of browser code.'
+    }
+} as const;
 
 export const API_DOCS_HIGHLIGHTS = [
     {
-        title: 'Private preview',
-        description: 'Access is by request while the API is in preview. We set up keys with each partner by hand.'
+        title: 'Test and live keys',
+        description: 'Build against a test key, then switch to a live key. The address and the responses are the same; only the key changes.'
     },
     {
-        title: 'Structured JSON',
-        description: 'Every endpoint returns a consistent envelope with success, data, and meta. Failed responses include errors.'
+        title: 'One response shape',
+        description: 'Every endpoint answers with success, data and meta. Failures add an errors list you can show or log.'
     },
     {
-        title: 'Built for nutrition workflows',
-        description: 'Recipes, planning, nutrition, and shopping endpoints map directly to FoodBot product flows.'
+        title: 'Read-only and safe',
+        description: 'The partner API reads recipes and the glossary and works out nutrition targets. It never touches a FoodBot user account.'
     }
 ];
 
 export const API_DOCS_AUTH_STEPS = [
     'Tell us what you want to build through the contact page.',
-    'We agree the endpoints, scope, rate limit, and environment you need.',
-    'We create an API key for you and share it once.',
-    'You send the key in the X-API-Key header for approved client-facing endpoints.'
+    'We send you a test key so you can start straight away.',
+    'Send the key in the X-API-Key header from your server.',
+    'When you are ready to launch, we issue a live key.'
 ];
 
 export const API_DOCS_ERRORS = [
-    { code: '400', title: 'Bad Request', description: 'The request shape, parameters, or body values are invalid.' },
-    { code: '401', title: 'Unauthorized', description: 'The API key is missing, invalid, expired, or revoked.' },
-    { code: '403', title: 'Forbidden', description: 'Your key exists but does not have access to this endpoint or scope.' },
-    { code: '404', title: 'Not Found', description: 'The requested resource could not be found.' },
-    { code: '429', title: 'Rate Limited', description: 'Your client exceeded the agreed request budget.' }
+    { code: '400', title: 'Bad Request', description: 'A parameter or body value is missing or outside the allowed range.' },
+    { code: '401', title: 'Unauthorized', description: 'The API key is missing, wrong or has been revoked.' },
+    { code: '404', title: 'Not Found', description: 'The recipe or resource does not exist.' },
+    { code: '429', title: 'Rate Limited', description: 'The key has used its requests for this minute. The Retry-After header says when to try again.' },
+    { code: '503', title: 'Service Unavailable', description: 'FoodBot is briefly unavailable. Wait a few seconds and retry.' }
 ];
+
+const KEY_HEADER: ApiDocEndpointField[] = [
+    { name: 'X-API-Key', type: 'string', required: true, description: 'Your FoodBot API key. Starts with fb_test_ or fb_live_.' }
+];
+
+/** The same request in three languages. */
+function samples(method: 'GET' | 'POST', path: string, body?: Record<string, unknown>): ApiDocCodeSample[] {
+    const url = `${API_DOCS_BASE_URL}${path}`;
+    const json = body ? JSON.stringify(body, null, 2) : null;
+
+    return [
+        {
+            label: 'cURL',
+            language: 'bash',
+            code: json
+                ? `curl --request ${method} '${url}' \\\n  --header 'X-API-Key: YOUR_API_KEY' \\\n  --header 'Content-Type: application/json' \\\n  --data '${JSON.stringify(body)}'`
+                : `curl '${url}' \\\n  --header 'X-API-Key: YOUR_API_KEY'`
+        },
+        {
+            label: 'JavaScript',
+            language: 'javascript',
+            code: json
+                ? `const response = await fetch('${url}', {\n  method: '${method}',\n  headers: {\n    'X-API-Key': process.env.FOODBOT_API_KEY,\n    'Content-Type': 'application/json'\n  },\n  body: JSON.stringify(${json.replace(/\n/g, '\n  ')})\n});\n\nconst payload = await response.json();`
+                : `const response = await fetch('${url}', {\n  headers: { 'X-API-Key': process.env.FOODBOT_API_KEY }\n});\n\nconst payload = await response.json();`
+        },
+        {
+            label: 'Python',
+            language: 'python',
+            code: json
+                ? `import os, requests\n\nresponse = requests.post(\n    '${url}',\n    headers={'X-API-Key': os.environ['FOODBOT_API_KEY']},\n    json=${json.replace(/\n/g, '\n    ').replace(/"/g, "'")}\n)\n\npayload = response.json()`
+                : `import os, requests\n\nresponse = requests.get(\n    '${url}',\n    headers={'X-API-Key': os.environ['FOODBOT_API_KEY']}\n)\n\npayload = response.json()`
+        }
+    ];
+}
+
+const TARGETS_BODY = { sex: 'female', ageYears: 28, heightCm: 165, weightKg: 60, activityLevel: 'light', goal: 'maintain' };
 
 export const API_DOCS_SECTIONS: ApiDocSection[] = [
     {
+        id: 'getting-started',
+        eyebrow: 'Start here',
+        title: 'Check your key',
+        description: 'One call that tells you the key works and which environment it belongs to.',
+        endpoints: [
+            {
+                id: 'ping',
+                title: 'Ping',
+                method: 'GET',
+                path: '/ping',
+                summary: 'Confirms the key is valid and reports its environment and limits.',
+                description: 'Call this first when you set up an integration, and use it as a health check.',
+                auth: 'API key',
+                headers: KEY_HEADER,
+                notes: ['recipeLimit is 20 for a test key and null (no limit) for a live key.'],
+                responseExample: `{
+  "success": true,
+  "data": {
+    "ok": true,
+    "environment": "test",
+    "keyName": "Acme Fitness (staging)",
+    "requestsPerMinute": 60,
+    "recipeLimit": 20
+  }
+}`,
+                samples: samples('GET', '/ping')
+            }
+        ]
+    },
+    {
         id: 'recipes',
-        eyebrow: 'Content API',
+        eyebrow: 'Content',
         title: 'Recipes',
-        description: 'Fetch public recipes and search FoodBot recipe content for client applications, partner portals, or discovery tools.',
+        description: 'Nigerian and African dishes with ingredients, allergens and a step-by-step method.',
         endpoints: [
             {
                 id: 'recipes-list',
                 title: 'List recipes',
                 method: 'GET',
-                path: '/recipes?page=1&pageSize=12&tags=high-protein&tags=quick',
-                summary: 'Returns paginated public recipes with optional tag filtering.',
-                description: 'Use this endpoint to populate recipe carousels, content feeds, or category-specific discovery experiences.',
-                auth: 'Approved API key',
-                headers: [
-                    { name: 'X-API-Key', type: 'string', required: true, description: 'Your issued FoodBot client API key.' }
-                ],
+                path: '/recipes?page=1&pageSize=12',
+                summary: 'Returns recipes a page at a time.',
+                description: 'Use it to fill a recipe feed or carousel. Each item links to the full recipe on FoodBot.',
+                auth: 'API key',
+                headers: KEY_HEADER,
                 queryParams: [
-                    { name: 'page', type: 'number', description: 'Page number starting from 1.' },
-                    { name: 'pageSize', type: 'number', description: 'Items per page.' },
-                    { name: 'tags', type: 'string[]', description: 'Repeatable tag filters such as high-protein or quick.' }
+                    { name: 'page', type: 'number', description: 'Page number, starting from 1.' },
+                    { name: 'pageSize', type: 'number', description: 'Items per page, from 1 to 50. Defaults to 12.' },
+                    { name: 'tags', type: 'string[]', description: 'Repeat to filter by dietary tag, for example tags=Vegetarian.' }
                 ],
                 notes: [
-                    'Results are returned inside the standard API envelope.',
-                    'Pagination details are placed in the meta object.'
+                    'meta.total is the number of recipes available to your key.',
+                    'Many recipes do not have nutrition figures or a photo yet, so imageUrl can be null.'
                 ],
                 responseExample: `{
   "success": true,
   "data": [
     {
-      "name": "Chicken Suya Rice Bowl",
-      "slug": "chicken-suya-rice-bowl",
-      "description": "A high-protein bowl with smoky spice and quick prep.",
-      "dietaryTags": ["high-protein", "quick"],
+      "id": "0f8c1c0e-6a55-4a43-9a3f-0d7c2a6f6b11",
+      "name": "Jollof Rice",
+      "slug": "jollof-rice",
+      "description": "Traditional Nigerian jollof rice.",
+      "cuisine": "Nigerian",
+      "difficulty": "medium",
+      "dietaryTags": ["Gluten-Free"],
+      "allergens": [],
       "prepTimeMin": 15,
-      "cookTimeMin": 20,
-      "servings": 2
+      "cookTimeMin": 45,
+      "servings": 4,
+      "imageUrl": null,
+      "url": "https://foodbot.ng/recipes/jollof-rice"
     }
   ],
-  "meta": {
-    "page": 1,
-    "pageSize": 12,
-    "total": 48
-  }
+  "meta": { "page": 1, "pageSize": 12, "total": 20 }
 }`,
-                samples: [
-                    {
-                        label: 'cURL',
-                        language: 'bash',
-                        code: `curl --request GET \\
-  '${API_DOCS_BASE_URL}/recipes?page=1&pageSize=12&tags=high-protein&tags=quick' \\
-  --header 'X-API-Key: YOUR_API_KEY'`
-                    },
-                    {
-                        label: 'JavaScript',
-                        language: 'javascript',
-                        code: `const response = await fetch(
-  '${API_DOCS_BASE_URL}/recipes?page=1&pageSize=12&tags=high-protein&tags=quick',
-  {
-    headers: {
-      'X-API-Key': 'YOUR_API_KEY'
-    }
-  }
-);
-
-const payload = await response.json();`
-                    },
-                    {
-                        label: 'Python',
-                        language: 'python',
-                        code: `import requests
-
-response = requests.get(
-    '${API_DOCS_BASE_URL}/recipes',
-    params={'page': 1, 'pageSize': 12, 'tags': ['high-protein', 'quick']},
-    headers={'X-API-Key': 'YOUR_API_KEY'}
-)
-
-payload = response.json()`
-                    }
-                ]
+                samples: samples('GET', '/recipes?page=1&pageSize=12')
             },
             {
                 id: 'recipes-search',
                 title: 'Search recipes',
                 method: 'GET',
-                path: '/recipes/search?q=jollof&limit=10',
-                summary: 'Searches public recipes by text query.',
-                description: 'Use this for autocomplete, ingredient-led search, or keyword-led recipe discovery experiences.',
-                auth: 'Approved API key',
-                headers: [
-                    { name: 'X-API-Key', type: 'string', required: true, description: 'Your issued FoodBot client API key.' }
-                ],
+                path: '/recipes/search?q=rice&limit=10',
+                summary: 'Finds recipes by name, ingredient or keyword.',
+                description: 'Use it behind a search box, or to suggest dishes for an ingredient someone has.',
+                auth: 'API key',
+                headers: KEY_HEADER,
                 queryParams: [
-                    { name: 'q', type: 'string', required: true, description: 'Search term such as jollof, bean stew, or chicken.' },
-                    { name: 'limit', type: 'number', description: 'Maximum number of results to return.' }
+                    { name: 'q', type: 'string', required: true, description: 'What to search for.' },
+                    { name: 'limit', type: 'number', description: 'How many results to return. Up to 20 with a test key and 50 with a live key.' }
                 ],
                 responseExample: `{
   "success": true,
   "data": [
-    {
-      "name": "Classic Jollof Rice",
-      "slug": "classic-jollof-rice"
-    },
-    {
-      "name": "Party Jollof Chicken Tray",
-      "slug": "party-jollof-chicken-tray"
-    }
+    { "id": "…", "name": "Masa", "slug": "masa", "cuisine": "Nigerian", "url": "https://foodbot.ng/recipes/masa" }
   ],
-  "meta": null
+  "meta": { "count": 1 }
 }`,
-                samples: [
-                    {
-                        label: 'cURL',
-                        language: 'bash',
-                        code: `curl --request GET \\
-  '${API_DOCS_BASE_URL}/recipes/search?q=jollof&limit=10' \\
-  --header 'X-API-Key: YOUR_API_KEY'`
-                    },
-                    {
-                        label: 'C#',
-                        language: 'csharp',
-                        code: `using var client = new HttpClient();
-client.DefaultRequestHeaders.Add("X-API-Key", "YOUR_API_KEY");
-
-var payload = await client.GetStringAsync(
-    "${API_DOCS_BASE_URL}/recipes/search?q=jollof&limit=10"
-);`
-                    }
-                ]
-            }
-        ]
-    },
-    {
-        id: 'planning',
-        eyebrow: 'Planning API',
-        title: 'Meal planning',
-        description: 'Generate or fetch meal planning data that can be embedded into partner dashboards or health workflows.',
-        endpoints: [
-            {
-                id: 'mealplans-current',
-                title: 'Get current meal plan',
-                method: 'GET',
-                path: '/mealplans/current',
-                summary: 'Returns the active meal plan for the approved client context.',
-                description: 'Use this to sync the latest active FoodBot meal plan into a customer dashboard or wellness workflow.',
-                auth: 'Approved API key',
-                headers: [
-                    { name: 'X-API-Key', type: 'string', required: true, description: 'Your issued FoodBot client API key.' }
-                ],
-                responseExample: `{
-  "success": true,
-  "data": {
-    "name": "High Protein Week",
-    "weekStart": "2026-03-16T00:00:00Z",
-    "days": [
-      {
-        "dayOfWeek": "Monday",
-        "meals": [
-          { "mealType": "Breakfast", "name": "Greek yogurt parfait" }
-        ]
-      }
-    ]
-  },
-  "meta": null
-}`,
-                samples: [
-                    {
-                        label: 'cURL',
-                        language: 'bash',
-                        code: `curl --request GET \\
-  '${API_DOCS_BASE_URL}/mealplans/current' \\
-  --header 'X-API-Key: YOUR_API_KEY'`
-                    },
-                    {
-                        label: 'JavaScript',
-                        language: 'javascript',
-                        code: `const response = await fetch('${API_DOCS_BASE_URL}/mealplans/current', {
-  headers: {
-    'X-API-Key': 'YOUR_API_KEY'
-  }
-});
-
-const payload = await response.json();`
-                    }
-                ]
+                samples: samples('GET', '/recipes/search?q=rice&limit=10')
             },
             {
-                id: 'mealplans-generate',
-                title: 'Generate meal plan',
-                method: 'POST',
-                path: '/mealplans/generate',
-                summary: 'Builds a meal plan from goals and planning preferences.',
-                description: 'Use this when your client flow needs FoodBot to generate a fresh plan from goal and preference inputs.',
-                auth: 'Approved API key',
-                headers: [
-                    { name: 'X-API-Key', type: 'string', required: true, description: 'Your issued FoodBot client API key.' },
-                    { name: 'Content-Type', type: 'string', required: true, description: 'Set to application/json.' }
-                ],
-                bodyFields: [
-                    { name: 'goal', type: 'string', required: true, description: 'Examples include weight-loss, maintenance, or muscle-gain.' },
-                    { name: 'days', type: 'number', required: true, description: 'Number of planning days to generate.' },
-                    { name: 'preferences', type: 'string[]', description: 'Optional dietary or cuisine preferences.' }
-                ],
+                id: 'recipes-detail',
+                title: 'Get a recipe',
+                method: 'GET',
+                path: '/recipes/jollof-rice',
+                summary: 'Returns one recipe with its ingredients, method and nutrition.',
+                description: 'Use the slug from a list or search result.',
+                auth: 'API key',
+                headers: KEY_HEADER,
+                notes: ['A nutrition value of 0 means the figure has not been added yet, not that the dish has none.'],
                 responseExample: `{
   "success": true,
   "data": {
-    "name": "Weight Loss Plan",
-    "days": [
-      {
-        "dayOfWeek": "Monday",
-        "meals": [
-          { "mealType": "Lunch", "name": "Suya chicken wrap" }
-        ]
-      }
-    ]
-  },
-  "meta": null
+    "id": "0f8c1c0e-6a55-4a43-9a3f-0d7c2a6f6b11",
+    "name": "Jollof Rice",
+    "slug": "jollof-rice",
+    "ingredients": [
+      { "name": "Long-grain rice", "quantity": 2, "unit": "cups", "isAllergen": false, "substitutes": [] }
+    ],
+    "steps": [
+      { "order": 1, "instruction": "Blend the tomatoes, pepper and onion.", "durationMin": 5 }
+    ],
+    "nutrition": { "calories": 0, "proteinG": 0, "carbsG": 0, "fatG": 0 },
+    "url": "https://foodbot.ng/recipes/jollof-rice"
+  }
 }`,
-                samples: [
-                    {
-                        label: 'cURL',
-                        language: 'bash',
-                        code: `curl --request POST '${API_DOCS_BASE_URL}/mealplans/generate' \\
-  --header 'X-API-Key: YOUR_API_KEY' \\
-  --header 'Content-Type: application/json' \\
-  --data '{
-    "goal": "maintenance",
-    "days": 7,
-    "preferences": ["high-protein", "west-african"]
-  }'`
-                    },
-                    {
-                        label: 'Python',
-                        language: 'python',
-                        code: `import requests
-
-response = requests.post(
-    '${API_DOCS_BASE_URL}/mealplans/generate',
-    headers={
-        'X-API-Key': 'YOUR_API_KEY',
-        'Content-Type': 'application/json'
-    },
-    json={
-        'goal': 'maintenance',
-        'days': 7,
-        'preferences': ['high-protein', 'west-african']
-    }
-)
-
-payload = response.json()`
-                    }
-                ]
+                samples: samples('GET', '/recipes/jollof-rice')
             }
         ]
     },
     {
         id: 'nutrition',
-        eyebrow: 'Tracking API',
-        title: 'Nutrition tracking',
-        description: 'Read daily nutrition state or send tracking data to FoodBot for downstream analytics and coaching.',
+        eyebrow: 'Tools',
+        title: 'Nutrition',
+        description: 'The calculator and glossary behind FoodBot onboarding and learning.',
         endpoints: [
             {
-                id: 'nutrition-today',
-                title: 'Get nutrition snapshot',
-                method: 'GET',
-                path: '/nutrition/today',
-                summary: 'Returns today’s meal entries together with active macro goals.',
-                description: 'Useful for wellness dashboards, summary widgets, or external client portals that need a single daily nutrition snapshot.',
-                auth: 'Approved API key',
-                headers: [
-                    { name: 'X-API-Key', type: 'string', required: true, description: 'Your issued FoodBot client API key.' }
-                ],
-                responseExample: `{
-  "success": true,
-  "data": {
-    "entries": [
-      {
-        "id": "67d90db06d99f0d53cde4301",
-        "name": "Oats and eggs",
-        "type": "breakfast",
-        "calories": 420,
-        "protein": 24
-      }
-    ],
-    "goals": {
-      "calories": 2200,
-      "protein": 160,
-      "carbs": 210,
-      "fat": 70
-    },
-    "date": "2026-03-19T00:00:00Z"
-  },
-  "meta": null
-}`,
-                samples: [
-                    {
-                        label: 'cURL',
-                        language: 'bash',
-                        code: `curl --request GET \\
-  '${API_DOCS_BASE_URL}/nutrition/today' \\
-  --header 'X-API-Key: YOUR_API_KEY'`
-                    }
-                ]
-            },
-            {
-                id: 'nutrition-log',
-                title: 'Log a meal',
+                id: 'nutrition-targets',
+                title: 'Calculate daily targets',
                 method: 'POST',
-                path: '/nutrition/log',
-                summary: 'Creates a nutrition log entry for downstream analytics and coaching.',
-                description: 'Send normalized meal totals from your client app so FoodBot can keep dashboards, streaks, and insights current.',
-                auth: 'Approved API key',
-                headers: [
-                    { name: 'X-API-Key', type: 'string', required: true, description: 'Your issued FoodBot client API key.' },
-                    { name: 'Content-Type', type: 'string', required: true, description: 'Set to application/json.' }
-                ],
+                path: '/nutrition/targets',
+                summary: 'Works out daily calories and macros from a person\'s details.',
+                description: 'The same calculation FoodBot uses when someone signs up. Nothing you send is stored.',
+                auth: 'API key',
+                headers: KEY_HEADER,
                 bodyFields: [
-                    { name: 'name', type: 'string', required: true, description: 'Meal name displayed in dashboards and recent logs.' },
-                    { name: 'type', type: 'string', required: true, description: 'Meal category such as breakfast, lunch, dinner, or snack.' },
-                    { name: 'calories', type: 'number', required: true, description: 'Calories for the meal.' },
-                    { name: 'protein', type: 'number', required: true, description: 'Protein in grams.' },
-                    { name: 'carbs', type: 'number', required: true, description: 'Carbohydrates in grams.' },
-                    { name: 'fat', type: 'number', required: true, description: 'Fat in grams.' }
-                ],
-                responseExample: `{
-  "success": true,
-  "data": {
-    "id": "67d90db06d99f0d53cde4301",
-    "recipeName": "Oats and eggs",
-    "calories": 420,
-    "proteinG": 24
-  },
-  "meta": null
-}`,
-                samples: [
-                    {
-                        label: 'cURL',
-                        language: 'bash',
-                        code: `curl --request POST '${API_DOCS_BASE_URL}/nutrition/log' \\
-  --header 'X-API-Key: YOUR_API_KEY' \\
-  --header 'Content-Type: application/json' \\
-  --data '{
-    "name": "Oats and eggs",
-    "type": "breakfast",
-    "calories": 420,
-    "protein": 24,
-    "carbs": 38,
-    "fat": 15
-  }'`
-                    }
-                ]
-            },
-            {
-                id: 'nutrition-exercise-import',
-                title: 'Import exercise records',
-                method: 'POST',
-                path: '/nutrition/exercise-import',
-                summary: 'Imports one or more exercise records into FoodBot in a deduplicated batch.',
-                description: 'Use this when your client app or partner sync wants to push normalized workout data into FoodBot so dashboards and insights update automatically without manual entry.',
-                auth: 'Bearer JWT for a paid FoodBot account',
-                headers: [
-                    { name: 'Authorization', type: 'string', required: true, description: 'Bearer token for a Pro or Nutrition Coach user.' },
-                    { name: 'Content-Type', type: 'string', required: true, description: 'Set to application/json.' }
-                ],
-                bodyFields: [
-                    { name: 'source', type: 'string', required: true, description: 'Sync source identifier such as health_connect, strava, or client_app.' },
-                    { name: 'records', type: 'object[]', required: true, description: 'List of normalized exercise records to import.' },
-                    { name: 'records[].externalId', type: 'string', required: true, description: 'Stable source-side id used for deduplication.' },
-                    { name: 'records[].activity', type: 'string', required: true, description: 'Workout type such as Running, Walking, Cycling, or Strength.' },
-                    { name: 'records[].durationMin', type: 'number', required: true, description: 'Workout duration in minutes.' },
-                    { name: 'records[].caloriesBurned', type: 'number', description: 'Calories burned if the source provides it.' },
-                    { name: 'records[].occurredAtUtc', type: 'string', description: 'Optional UTC timestamp for when the workout happened.' }
+                    { name: 'sex', type: 'string', required: true, description: 'male or female.' },
+                    { name: 'ageYears', type: 'number', required: true, description: 'From 13 to 100.' },
+                    { name: 'heightCm', type: 'number', required: true, description: 'From 100 to 250.' },
+                    { name: 'weightKg', type: 'number', required: true, description: 'From 30 to 300.' },
+                    { name: 'activityLevel', type: 'string', required: true, description: 'sedentary, light, moderate or very_active.' },
+                    { name: 'goal', type: 'string', required: true, description: 'lose, maintain or gain.' }
                 ],
                 notes: [
-                    'This endpoint is available only to paid FoodBot plans.',
-                    'Records are deduplicated by source and externalId.',
-                    'Manual entries should continue using the normal exercise log endpoint.'
+                    'bmr is energy used at rest and tdee is energy used in a typical day, both in kcal.',
+                    'An estimate for healthy adults. It is not medical advice.'
                 ],
                 responseExample: `{
   "success": true,
   "data": {
-    "source": "client_app",
-    "importedCount": 2,
-    "skippedCount": 1,
-    "failedCount": 0,
-    "failures": []
-  },
-  "meta": null
+    "calories": 1830,
+    "proteinG": 110,
+    "carbsG": 224,
+    "fatG": 55,
+    "bmr": 1330,
+    "tdee": 1829
+  }
 }`,
-                samples: [
-                    {
-                        label: 'cURL',
-                        language: 'bash',
-                        code: `curl --request POST '${API_DOCS_BASE_URL}/nutrition/exercise-import' \\
-  --header 'Authorization: Bearer your_paid_user_token' \\
-  --header 'Content-Type: application/json' \\
-  --data '{
-    "source": "client_app",
-    "records": [
-      {
-        "externalId": "workout_20260320_001",
-        "activity": "Running",
-        "durationMin": 42,
-        "caloriesBurned": 380,
-        "occurredAtUtc": "2026-03-20T06:15:00Z"
-      }
-    ]
-  }'`
-                    },
-                    {
-                        label: 'JavaScript',
-                        language: 'javascript',
-                        code: `const response = await fetch('${API_DOCS_BASE_URL}/nutrition/exercise-import', {
-  method: 'POST',
-  headers: {
-    Authorization: 'Bearer your_paid_user_token',
-    'Content-Type': 'application/json'
-  },
-  body: JSON.stringify({
-    source: 'client_app',
-    records: [
-      {
-        externalId: 'workout_20260320_001',
-        activity: 'Running',
-        durationMin: 42,
-        caloriesBurned: 380,
-        occurredAtUtc: '2026-03-20T06:15:00Z'
-      }
-    ]
-  })
-});
-
-const payload = await response.json();`
-                    }
-                ]
-            }
-        ]
-    },
-    {
-        id: 'shopping',
-        eyebrow: 'Operations API',
-        title: 'Shopping lists',
-        description: 'Generate grocery output from active meal plans and keep completion state in sync across client experiences.',
-        endpoints: [
-            {
-                id: 'shopping-latest',
-                title: 'Get latest shopping list',
-                method: 'GET',
-                path: '/shoppinglist/latest',
-                summary: 'Returns the latest generated shopping list with flat item data.',
-                description: 'Use this to render grouped grocery views or mirror FoodBot shopping state into a partner product.',
-                auth: 'Approved API key',
-                headers: [
-                    { name: 'X-API-Key', type: 'string', required: true, description: 'Your issued FoodBot client API key.' }
-                ],
-                responseExample: `{
-  "success": true,
-  "data": {
-    "id": "67d910d26d99f0d53cde43aa",
-    "generatedAt": "2026-03-19T10:20:00Z",
-    "items": [
-      {
-        "id": "d34f1a95-928f-42f0-bc9d-1f6921519136",
-        "category": "Produce",
-        "emoji": "leaf",
-        "name": "Spinach",
-        "quantity": "400g",
-        "isChecked": false
-      }
-    ]
-  },
-  "meta": null
-}`,
-                samples: [
-                    {
-                        label: 'cURL',
-                        language: 'bash',
-                        code: `curl --request GET \\
-  '${API_DOCS_BASE_URL}/shoppinglist/latest' \\
-  --header 'X-API-Key: YOUR_API_KEY'`
-                    }
-                ]
+                samples: samples('POST', '/nutrition/targets', TARGETS_BODY)
             },
             {
-                id: 'shopping-category',
-                title: 'Update a full section',
-                method: 'PUT',
-                path: '/shoppinglist/categories/check-state',
-                summary: 'Sets every item in a shopping list category to checked or unchecked.',
-                description: 'Use this to drive section-level toggles in external grocery or shopping checklist experiences.',
-                auth: 'Approved API key',
-                headers: [
-                    { name: 'X-API-Key', type: 'string', required: true, description: 'Your issued FoodBot client API key.' },
-                    { name: 'Content-Type', type: 'string', required: true, description: 'Set to application/json.' }
-                ],
-                bodyFields: [
-                    { name: 'category', type: 'string', required: true, description: 'The category name to update, such as Produce.' },
-                    { name: 'isChecked', type: 'boolean', required: true, description: 'The target checked state for every item in the category.' }
-                ],
+                id: 'glossary',
+                title: 'Get the glossary',
+                method: 'GET',
+                path: '/glossary',
+                summary: 'Returns plain-English definitions of common nutrition terms.',
+                description: 'Use it for tooltips or a learning section in your own product.',
+                auth: 'API key',
+                headers: KEY_HEADER,
                 responseExample: `{
   "success": true,
-  "data": {
-    "category": "Produce",
-    "isChecked": true,
-    "updatedCount": 12
-  },
-  "meta": null
+  "data": [
+    {
+      "id": "…",
+      "term": "Macronutrients",
+      "slug": "macronutrients",
+      "definition": "The three nutrients your body needs in large amounts: protein, carbohydrate and fat."
+    }
+  ]
 }`,
-                samples: [
-                    {
-                        label: 'cURL',
-                        language: 'bash',
-                        code: `curl --request PUT '${API_DOCS_BASE_URL}/shoppinglist/categories/check-state' \\
-  --header 'X-API-Key: YOUR_API_KEY' \\
-  --header 'Content-Type: application/json' \\
-  --data '{
-    "category": "Produce",
-    "isChecked": true
-  }'`
-                    }
-                ]
+                samples: samples('GET', '/glossary')
             }
         ]
     }

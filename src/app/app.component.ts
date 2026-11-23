@@ -41,6 +41,14 @@ export class AppComponent {
   protected readonly showWorkspaceLoader = computed(() =>
     !this.authResolved() && (this.authService.sessionHint() || this.routeLooksAuthenticated())
   );
+  /** True on /embed pages, which partners place inside an iframe. */
+  protected readonly isEmbed = computed(() => this.currentUrl().startsWith('/embed/'));
+
+  /** True when a normal page has been put inside another site's frame (clickjacking protection). */
+  protected readonly blockedFrame = computed(() => this.framedByAnotherSite && !this.isEmbed());
+  protected readonly selfUrl = isPlatformBrowserGlobal() ? window.location.href : 'https://foodbot.ng';
+  private readonly framedByAnotherSite = isFramedByAnotherSite();
+
   protected readonly showPublicChrome = computed(() =>
     this.authResolved() && !this.authService.user()
   );
@@ -68,7 +76,8 @@ export class AppComponent {
     @Inject(PLATFORM_ID) private platformId: object
   ) {
     this.themeService.setTheme('light');
-    this.currentUrl.set(this.router.url);
+    // Use the address bar on first load so embeds never flash the full site while the router starts.
+    this.currentUrl.set(isPlatformBrowser(this.platformId) ? window.location.pathname + window.location.search : this.router.url);
 
     if (this.authService.user() && !this.userService.profile()) {
       this.userService.getProfile().subscribe();
@@ -274,5 +283,23 @@ export class AppComponent {
       content,
       createdAt: new Date().toISOString()
     };
+  }
+}
+
+function isPlatformBrowserGlobal(): boolean {
+  return typeof window !== 'undefined';
+}
+
+/** True when this page is inside a frame on a different site. Same-site frames are fine. */
+function isFramedByAnotherSite(): boolean {
+  if (!isPlatformBrowserGlobal() || window.parent === window) {
+    return false;
+  }
+
+  try {
+    return window.parent.location.origin !== window.location.origin;
+  } catch {
+    // Reading a cross-origin parent throws, which is itself the answer.
+    return true;
   }
 }

@@ -1,3 +1,13 @@
+<!-- Embeds render on their own: no site navigation, banner, footer or chat button. -->
+<router-outlet *ngIf="isEmbed()"></router-outlet>
+
+<!-- Normal pages are not shown inside another site's frame. -->
+<section *ngIf="blockedFrame()" class="frame-blocked">
+  <p>FoodBot cannot be shown inside another site.</p>
+  <a [href]="selfUrl" target="_blank" rel="noopener">Open FoodBot in a new tab</a>
+</section>
+
+<ng-container *ngIf="!isEmbed() && !blockedFrame()">
 <div class="beta-banner" role="status">
   <div class="beta-banner__inner">
     <span class="beta-banner__label">Beta</span>
@@ -299,4 +309,5 @@
 </section>
 
 <app-footer *ngIf="showPublicChrome()"></app-footer>
+</ng-container>
 <fb-toast-container></fb-toast-container>

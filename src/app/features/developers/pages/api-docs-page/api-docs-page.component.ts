@@ -53,8 +53,8 @@ export class ApiDocsPageComponent implements OnInit {
 
     ngOnInit(): void {
         this.seoService.setPageMeta({
-            title: 'API (Private Preview)',
-            description: 'The FoodBot API is in private preview. See the planned interface and request access.',
+            title: 'Partner API Reference',
+            description: 'Reference for the FoodBot partner API: recipes, glossary and nutrition targets, with test and live keys.',
             url: '/api-docs'
         });
     }

@@ -1,0 +1,208 @@
+<section class="docs-page integrations">
+    <div class="integrations__hero">
+        <p class="type-overline">Integrations</p>
+        <h1 class="type-display">Put FoodBot inside your product.</h1>
+        <p class="type-body integrations__lede">
+            Two ways to integrate. Add a ready-made widget to any web page with one line of code, or call the partner
+            API from your own systems. Both have a test setup for building and a live setup for production.
+        </p>
+
+        <div class="integrations__switch" role="group" aria-label="Environment">
+            <span class="integrations__switch-label">Show settings for</span>
+            <button type="button" class="integrations__switch-button" [class.is-active]="mode() === 'test'"
+                [attr.aria-pressed]="mode() === 'test'" (click)="mode.set('test')">Test</button>
+            <button type="button" class="integrations__switch-button" [class.is-active]="mode() === 'live'"
+                [attr.aria-pressed]="mode() === 'live'" (click)="mode.set('live')">Production</button>
+        </div>
+        <p class="type-body-s integrations__switch-note">{{ environment().purpose }}</p>
+    </div>
+
+    <!-- TEST AND PRODUCTION PARAMETERS -->
+    <section class="docs-panel card integrations__panel" id="environments">
+        <div class="docs-panel__header">
+            <div>
+                <p class="type-overline">Environments</p>
+                <h2 class="type-title">Test and production settings</h2>
+            </div>
+        </div>
+
+        <div class="integrations__table-wrap">
+            <table class="integrations__table">
+                <thead>
+                    <tr>
+                        <th scope="col">Setting</th>
+                        <th scope="col" [class.is-current]="mode() === 'test'">Test</th>
+                        <th scope="col" [class.is-current]="mode() === 'live'">Production</th>
+                        <th scope="col">Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (row of parameterRows; track row.name) {
+                        <tr>
+                            <th scope="row">{{ row.name }}</th>
+                            <td [class.is-current]="mode() === 'test'"><code>{{ row.test }}</code></td>
+                            <td [class.is-current]="mode() === 'live'"><code>{{ row.live }}</code></td>
+                            <td class="integrations__muted">{{ row.note }}</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- EMBEDS -->
+    <section class="docs-panel card integrations__panel" id="embeds">
+        <div class="docs-panel__header">
+            <div>
+                <p class="type-overline">Option 1</p>
+                <h2 class="type-title">Embed a widget</h2>
+                <p class="type-body-s" style="margin-top: 0.5rem; max-width: 44rem;">
+                    No key and no backend needed. The widget runs inside a frame on your page, resizes itself to fit
+                    and links back to FoodBot. The calculator works entirely in the visitor's browser: what they type
+                    is not sent anywhere.
+                </p>
+            </div>
+        </div>
+
+        <div class="integrations__tabs" role="group" aria-label="Widget">
+            <button type="button" class="docs-samples__tab" [class.is-active]="embedKind() === 'calculator'"
+                [attr.aria-pressed]="embedKind() === 'calculator'" (click)="embedKind.set('calculator')">
+                Calorie calculator
+            </button>
+            <button type="button" class="docs-samples__tab" [class.is-active]="embedKind() === 'recipe'"
+                [attr.aria-pressed]="embedKind() === 'recipe'" (click)="embedKind.set('recipe')">
+                Recipe card
+            </button>
+        </div>
+
+        <div class="integrations__embed-grid">
+            <div>
+                <p class="docs-kicker">Live preview</p>
+                <div class="integrations__preview">
+                    <iframe [src]="previewUrl()"
+                        [title]="embedKind() === 'calculator' ? 'FoodBot calorie calculator preview' : 'FoodBot recipe preview'"
+                        loading="lazy"></iframe>
+                </div>
+            </div>
+
+            <div class="integrations__code-column">
+                <div>
+                    <div class="integrations__code-header">
+                        <p class="docs-kicker">Recommended: script</p>
+                        <button type="button" class="btn-ghost" (click)="copy(scriptSnippet(), 'Embed code')">Copy</button>
+                    </div>
+                    <pre class="docs-pre"><code>{{ scriptSnippet() }}</code></pre>
+                    <p class="type-body-s integrations__muted">Sizes the frame to its content automatically.</p>
+                </div>
+
+                <div>
+                    <div class="integrations__code-header">
+                        <p class="docs-kicker">Or: plain iframe</p>
+                        <button type="button" class="btn-ghost" (click)="copy(iframeSnippet(), 'Iframe code')">Copy</button>
+                    </div>
+                    <pre class="docs-pre"><code>{{ iframeSnippet() }}</code></pre>
+                    <p class="type-body-s integrations__muted">For site builders that do not allow scripts. The height is fixed.</p>
+                </div>
+            </div>
+        </div>
+
+        <h3 class="type-title integrations__subheading">Widget options</h3>
+        <div class="integrations__table-wrap">
+            <table class="integrations__table">
+                <thead>
+                    <tr>
+                        <th scope="col">Attribute</th>
+                        <th scope="col">Values</th>
+                        <th scope="col">What it does</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (parameter of embedParameters; track parameter.name) {
+                        <tr>
+                            <th scope="row"><code>{{ parameter.name }}</code></th>
+                            <td>{{ parameter.values }}</td>
+                            <td class="integrations__muted">{{ parameter.description }}</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="type-body-s integrations__muted" style="margin-top: 0.75rem;">
+            With a plain iframe, pass the same options in the address without the <code>data-</code> prefix, for
+            example <code>?accent=087A35&amp;ref=your-name</code>.
+        </p>
+    </section>
+
+    <!-- API -->
+    <section class="docs-panel card integrations__panel" id="api">
+        <div class="docs-panel__header">
+            <div>
+                <p class="type-overline">Option 2</p>
+                <h2 class="type-title">Use the partner API</h2>
+                <p class="type-body-s" style="margin-top: 0.5rem; max-width: 44rem;">
+                    Read the recipe library and glossary and run the nutrition calculator from your own servers. You
+                    need an API key, which we issue by request.
+                </p>
+            </div>
+            <a class="btn-green" routerLink="/contact">Request a {{ mode() === 'test' ? 'test' : 'live' }} key</a>
+        </div>
+
+        <div class="docs-grid docs-grid--two">
+            <div class="card-inset">
+                <p class="docs-kicker">Address</p>
+                <code class="docs-inline-code">{{ apiBaseUrl }}</code>
+            </div>
+            <div class="card-inset">
+                <p class="docs-kicker">{{ environment().label }} key</p>
+                <code class="docs-inline-code">X-API-Key: {{ environment().keyPrefix }}…</code>
+                <p class="type-body-s integrations__muted" style="margin-top: 0.5rem;">
+                    {{ environment().requestsPerMinute }} requests a minute · {{ environment().recipes.toLowerCase() }}
+                </p>
+            </div>
+        </div>
+
+        <div class="integrations__code-column" style="margin-top: 1.25rem;">
+            <div>
+                <div class="integrations__code-header">
+                    <p class="docs-kicker">1. Check your key</p>
+                    <button type="button" class="btn-ghost" (click)="copy(curlSnippet(), 'Request')">Copy</button>
+                </div>
+                <pre class="docs-pre"><code>{{ curlSnippet() }}</code></pre>
+            </div>
+            <div>
+                <div class="integrations__code-header">
+                    <p class="docs-kicker">2. Make a real call</p>
+                    <button type="button" class="btn-ghost" (click)="copy(targetsSnippet(), 'Request')">Copy</button>
+                </div>
+                <pre class="docs-pre"><code>{{ targetsSnippet() }}</code></pre>
+            </div>
+        </div>
+
+        <h3 class="type-title integrations__subheading">Endpoints</h3>
+        <div class="integrations__table-wrap">
+            <table class="integrations__table">
+                <tbody>
+                    @for (endpoint of apiEndpoints; track endpoint.path) {
+                        <tr>
+                            <th scope="row" style="white-space: nowrap;">
+                                <span class="docs-method" [attr.data-method]="endpoint.method">{{ endpoint.method }}</span>
+                                <code>{{ endpoint.path }}</code>
+                            </th>
+                            <td class="integrations__muted">{{ endpoint.description }}</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <ul class="docs-note-list" style="margin-top: 1.25rem;">
+            <li>Call the API from your server. Never put a live key in a web page or a mobile app.</li>
+            <li>Every response reports your limit in the <code>X-RateLimit-Limit</code> and <code>X-RateLimit-Remaining</code> headers.</li>
+            <li>The API is read-only and cannot see or change any FoodBot user's account.</li>
+        </ul>
+
+        <div class="docs-page__hero-actions" style="margin-top: 1.5rem;">
+            <a class="btn-outline" routerLink="/api-docs">Full API reference</a>
+        </div>
+    </section>
+</section>

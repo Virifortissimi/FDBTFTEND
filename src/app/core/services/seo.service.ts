@@ -13,6 +13,11 @@ const PUBLIC_PAGE_META: Record<string, { title: string; description: string; noi
         title: 'Pricing: Free, Pro and Nutrition Coach Plans',
         description: 'Start free with an AI meal plan, recipe chat and nutrition tracking. Upgrade to Pro or Nutrition Coach for more plans, unlimited chat and the AI Coach.'
     },
+    '/embed/calculator': {
+        title: 'Calorie and Macro Calculator',
+        description: 'Work out your daily calorie and macro targets.',
+        noindex: true
+    },
     '/about': {
         title: 'About FoodBot',
         description: 'FoodBot is an AI meal-planning and nutrition app built around Nigerian and African food, made by Scalefort.'

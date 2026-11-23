@@ -2,13 +2,14 @@
     <div class="docs-page__hero">
         <div class="docs-page__hero-copy">
             <p class="type-overline">Developers</p>
-            <h1 class="type-display">FoodBot API: private preview.</h1>
+            <h1 class="type-display">FoodBot partner API reference.</h1>
             <p class="type-body docs-page__lede">
                 Integrate recipes, meal planning, nutrition tracking, and shopping workflows into your own product.
-                The API is in private preview. Keys are not self-service yet: tell us what you want to build and we will set up access with you. This page shows the planned interface.
+                Read FoodBot's recipe library and glossary and use its nutrition calculator from your own product. Keys are issued by request: you get a test key to build with, then a live key when you launch.
             </p>
             <div class="docs-page__hero-actions">
-                <a class="btn-green" routerLink="/contact">Request preview access</a>
+                <a class="btn-green" routerLink="/contact">Request a test key</a>
+                <a class="btn-outline" routerLink="/integrations">Integration guide</a>
                 <button type="button" class="btn-outline" (click)="copyText(baseUrl, 'Base URL')">Copy Base URL</button>
             </div>
 
@@ -19,7 +20,7 @@
                 </div>
                 <div class="docs-metric">
                     <span class="docs-metric__label">Auth</span>
-                    <strong>API key (preview)</strong>
+                    <strong>X-API-Key header</strong>
                 </div>
                 <div class="docs-metric">
                     <span class="docs-metric__label">Base URL</span>
@@ -83,7 +84,7 @@
                 <div class="docs-panel__header">
                     <div>
                         <p class="type-overline">Authentication</p>
-                        <h2 class="type-title">API keys, issued during the preview</h2>
+                        <h2 class="type-title">Send your key with every request</h2>
                     </div>
                 </div>
 
@@ -95,7 +96,7 @@
                     <div class="card-inset">
                         <p class="docs-kicker">Lifecycle</p>
                         <p class="type-body-s">
-                            During the preview we create keys by hand for each partner and agree the endpoints and limits with you first. The examples on this page use a placeholder key and will not work until you have been given one.
+                            Test keys start with fb_test_ and live keys with fb_live_. Call the API from your server and keep live keys out of browser and app code. If a key leaks, tell us and we will revoke it and issue a new one.
                         </p>
                     </div>
                 </div>

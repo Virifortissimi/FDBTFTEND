@@ -11,3 +11,4 @@
 /terms-of-service
 /auth/login
 /auth/register
+/integrations

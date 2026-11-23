@@ -24,7 +24,8 @@ export const PRODUCT_LINKS: NavLink[] = [
 export const RESOURCE_LINKS: NavLink[] = [
   { label: 'Pricing', link: '/pricing', icon: 'sparkles' },
   { label: 'Learn', link: '/learn' },
-  { label: 'API', link: '/api-docs' }
+  { label: 'Integrations', link: '/integrations' },
+  { label: 'API Reference', link: '/api-docs' }
 ];
 
 export const COMPANY_LINKS: NavLink[] = [
