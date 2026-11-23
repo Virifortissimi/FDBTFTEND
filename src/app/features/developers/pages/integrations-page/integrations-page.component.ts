@@ -3,6 +3,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { SeoService } from '../../../../core/services/seo.service';
 import { ToastService } from '../../../../core/services/toast.service';
+import { ApiKeysPanelComponent } from '../../components/api-keys-panel/api-keys-panel.component';
 import { API_DOCS_BASE_URL, API_ENVIRONMENTS } from '../../data/api-docs.data';
 
 type Mode = 'test' | 'live';
@@ -17,7 +18,7 @@ const PREVIEW_RECIPE = 'carrot-cupcake';
  */
 @Component({
   selector: 'app-integrations-page',
-  imports: [RouterLink],
+  imports: [RouterLink, ApiKeysPanelComponent],
   templateUrl: './integrations-page.component.html'
 })
 export class IntegrationsPageComponent implements OnInit {
@@ -38,7 +39,7 @@ export class IntegrationsPageComponent implements OnInit {
   protected readonly parameterRows = [
     { name: 'API address', test: this.apiBaseUrl, live: this.apiBaseUrl, note: 'The same for both. The key decides the environment.' },
     { name: 'API key prefix', test: this.environments.test.keyPrefix, live: this.environments.live.keyPrefix, note: 'Sent in the X-API-Key header.' },
-    { name: 'Requests a minute', test: `${this.environments.test.requestsPerMinute}`, live: `${this.environments.live.requestsPerMinute}`, note: 'Per key. Higher limits by arrangement.' },
+    { name: 'Requests a minute', test: `${this.environments.test.requestsPerMinute}`, live: `${this.environments.live.requestsPerMinute}`, note: 'Per key.' },
     { name: 'Recipes returned', test: this.environments.test.recipes, live: this.environments.live.recipes, note: 'Search and detail follow the same rule.' },
     { name: 'Embed address', test: this.siteOrigin, live: this.siteOrigin, note: 'The same for both.' },
     { name: 'Embed mode', test: 'mode=test (shows a "Test mode" label)', live: 'Leave it out', note: 'So a test page is never mistaken for a live one.' },
@@ -100,6 +101,12 @@ export class IntegrationsPageComponent implements OnInit {
       description: 'Add the FoodBot calorie calculator or a recipe to your website, or use the partner API, with the settings for test and production.',
       url: '/integrations'
     });
+  }
+
+  /** Scrolls to the keys panel without changing the route. */
+  protected scrollToKeys(event: Event): void {
+    event.preventDefault();
+    document.getElementById('keys')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   protected async copy(value: string, label: string): Promise<void> {

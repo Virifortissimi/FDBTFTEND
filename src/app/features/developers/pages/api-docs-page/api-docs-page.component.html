@@ -4,11 +4,10 @@
             <p class="type-overline">Developers</p>
             <h1 class="type-display">FoodBot partner API reference.</h1>
             <p class="type-body docs-page__lede">
-                Integrate recipes, meal planning, nutrition tracking, and shopping workflows into your own product.
-                Read FoodBot's recipe library and glossary and use its nutrition calculator from your own product. Keys are issued by request: you get a test key to build with, then a live key when you launch.
+                Read FoodBot's recipe library and glossary and use its nutrition calculator from your own product. Create your own keys once you are logged in: a test key to build with, then a live key when you launch.
             </p>
             <div class="docs-page__hero-actions">
-                <a class="btn-green" routerLink="/contact">Request a test key</a>
+                <a class="btn-green" routerLink="/integrations" fragment="keys">Get a test key</a>
                 <a class="btn-outline" routerLink="/integrations">Integration guide</a>
                 <button type="button" class="btn-outline" (click)="copyText(baseUrl, 'Base URL')">Copy Base URL</button>
             </div>
@@ -96,7 +95,7 @@
                     <div class="card-inset">
                         <p class="docs-kicker">Lifecycle</p>
                         <p class="type-body-s">
-                            Test keys start with fb_test_ and live keys with fb_live_. Call the API from your server and keep live keys out of browser and app code. If a key leaks, tell us and we will revoke it and issue a new one.
+                            Test keys start with fb_test_ and live keys with fb_live_. Call the API from your server and keep live keys out of browser and app code. If a key leaks, revoke it on the Integrations page and create a new one.
                         </p>
                     </div>
                 </div>
@@ -226,14 +225,14 @@
             <section class="docs-panel docs-cta card">
                 <div>
                     <p class="type-overline">Need access?</p>
-                    <h2 class="type-title">Talk to us before you build.</h2>
+                    <h2 class="type-title">Get your keys in a minute.</h2>
                     <p class="type-body">
-                        We review your use case, agree on the endpoint surface, then issue an API key for approved production access.
+                        Log in, confirm the code we email you, and create a test or live key yourself. No need to message us first.
                     </p>
                 </div>
 
                 <div class="docs-page__hero-actions">
-                    <a class="btn-green" routerLink="/contact">Talk to us</a>
+                    <a class="btn-green" routerLink="/integrations" fragment="keys">Get an API key</a>
                     <a class="btn-outline" href="mailto:api@foodbot.ng?subject=FoodBot API onboarding">Email the API team</a>
                 </div>
             </section>

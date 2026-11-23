@@ -141,13 +141,15 @@
                 <h2 class="type-title">Use the partner API</h2>
                 <p class="type-body-s" style="margin-top: 0.5rem; max-width: 44rem;">
                     Read the recipe library and glossary and run the nutrition calculator from your own servers. You
-                    need an API key, which we issue by request.
+                    need an API key, which you can create yourself below.
                 </p>
             </div>
-            <a class="btn-green" routerLink="/contact">Request a {{ mode() === 'test' ? 'test' : 'live' }} key</a>
+            <a class="btn-green" href="#keys" (click)="scrollToKeys($event)">Get a {{ mode() === 'test' ? 'test' : 'live' }} key</a>
         </div>
 
-        <div class="docs-grid docs-grid--two">
+        <app-api-keys-panel [mode]="mode()" />
+
+        <div class="docs-grid docs-grid--two" style="margin-top: 1.5rem;">
             <div class="card-inset">
                 <p class="docs-kicker">Address</p>
                 <code class="docs-inline-code">{{ apiBaseUrl }}</code>

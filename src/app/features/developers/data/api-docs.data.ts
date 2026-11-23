@@ -74,10 +74,10 @@ export const API_DOCS_HIGHLIGHTS = [
 ];
 
 export const API_DOCS_AUTH_STEPS = [
-    'Tell us what you want to build through the contact page.',
-    'We send you a test key so you can start straight away.',
-    'Send the key in the X-API-Key header from your server.',
-    'When you are ready to launch, we issue a live key.'
+    'Log in to FoodBot and open the Integrations page.',
+    'Confirm the six-digit code we send to your account email.',
+    'Create a test key and send it in the X-API-Key header from your server.',
+    'When you are ready to launch, create a live key the same way.'
 ];
 
 export const API_DOCS_ERRORS = [
