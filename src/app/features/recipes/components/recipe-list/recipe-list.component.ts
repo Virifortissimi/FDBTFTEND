@@ -47,7 +47,7 @@ type RecipeViewMode = 'cards' | 'list' | 'maze' | 'compact' | 'bento' | 'split';
               </div>
             </div>
             <div class="hidden lg:block" fbReveal="right">
-              <img src="assets/images/optimized/hero-bowl.jpg" alt="A colourful healthy meal bowl" width="640" height="640"
+              <img src="assets/images/optimized/hero-bowl.webp" alt="A colourful healthy meal bowl" width="640" height="640"
                 style="width: 100%; max-width: 400px; border-radius: 1.5rem; box-shadow: 0 20px 60px rgba(0,0,0,0.1); display: block; margin-left: auto;">
             </div>
           </div>

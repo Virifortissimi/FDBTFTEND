@@ -81,7 +81,7 @@ import { ParticleFieldComponent } from '../../../../shared/components/particle-f
 
               <div class="recipe-hero-image" fbReveal="right">
                 <div class="card" style="padding: 0; overflow: hidden; border-radius: 2rem;">
-                  <img [src]="r.imageUrl || 'assets/images/optimized/african-dish.jpg'"
+                  <img [src]="r.imageUrl || 'assets/images/optimized/african-dish.webp'"
                        [alt]="r.imageUrl ? r.name : ''" width="640" height="480" decoding="async"
                        style="width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block;">
                 </div>
