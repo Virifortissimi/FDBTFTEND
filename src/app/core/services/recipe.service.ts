@@ -8,6 +8,8 @@ export interface RecipeIngredient {
   name: string;
   quantity: number;
   unit: string;
+  /** True when the recipe did not state an amount and this one is an estimate. */
+  quantityEstimated: boolean;
   isAllergen: boolean;
   substitutes: string[];
 }
@@ -40,6 +42,8 @@ export interface Recipe {
   fatG: number;
   /** False when the recipe has no nutrition figures yet, so the UI can avoid showing zeros. */
   hasNutrition: boolean;
+  /** True when servings and nutrition are estimates, not measured values. */
+  nutritionEstimated: boolean;
 }
 
 export interface PaginatedResponse<T> {
@@ -182,6 +186,7 @@ export function normalizeRecipe(api: ApiRecord): Recipe {
       name: ingredient?.['name'] ?? '',
       quantity: toNumber(ingredient?.['quantity']),
       unit: ingredient?.['unit'] ?? '',
+      quantityEstimated: !!ingredient?.['quantityEstimated'],
       isAllergen: !!ingredient?.['isAllergen'],
       substitutes: Array.isArray(ingredient?.['substitutes']) ? ingredient['substitutes'] : []
     })),
@@ -198,8 +203,32 @@ export function normalizeRecipe(api: ApiRecord): Recipe {
     proteinG,
     carbsG,
     fatG,
-    hasNutrition: calories > 0 || proteinG > 0 || carbsG > 0 || fatG > 0
+    hasNutrition: calories > 0 || proteinG > 0 || carbsG > 0 || fatG > 0,
+    nutritionEstimated: !!api?.['nutritionEstimated']
   };
+}
+
+const FRACTIONS: Record<string, string> = { '0.25': '¼', '0.33': '⅓', '0.5': '½', '0.67': '⅔', '0.75': '¾' };
+
+/** "2", "½" or "1½": cooks read fractions more easily than 0.5 or 1.5. */
+export function formatQuantity(quantity: number): string {
+  const whole = Math.floor(quantity);
+  const fraction = FRACTIONS[String(Math.round((quantity - whole) * 100) / 100)];
+  if (fraction) {
+    return whole > 0 ? `${whole}${fraction}` : fraction;
+  }
+
+  return String(Math.round(quantity * 100) / 100);
+}
+
+/** "2 cups", "about 3 tbsp" for an estimate, or nothing when the amount is not known. */
+export function formatIngredientAmount(ingredient: Pick<RecipeIngredient, 'quantity' | 'unit' | 'quantityEstimated'>): string {
+  if (!(ingredient.quantity > 0)) {
+    return '';
+  }
+
+  const amount = `${formatQuantity(ingredient.quantity)} ${ingredient.unit ?? ''}`.trim();
+  return ingredient.quantityEstimated ? `about ${amount}` : amount;
 }
 
 function toNumber(value: unknown): number {

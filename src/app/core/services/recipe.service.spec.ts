@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { RecipeService, normalizeRecipe } from './recipe.service';
+import { RecipeService, formatIngredientAmount, formatQuantity, normalizeRecipe } from './recipe.service';
 import { environment } from '../../../environments/environment';
 
 describe('normalizeRecipe', () => {
@@ -99,5 +99,25 @@ describe('RecipeService favourites', () => {
     http.expectOne(`${base}/a/favorite`).flush({ success: false, errors: ['Limit reached'] }, { status: 403, statusText: 'Forbidden' });
 
     expect(service.isFavorite('a')).toBeFalse();
+  });
+});
+
+describe('formatIngredientAmount', () => {
+  it('writes halves and quarters as fractions', () => {
+    expect(formatQuantity(0.5)).toBe('½');
+    expect(formatQuantity(1.5)).toBe('1½');
+    expect(formatQuantity(0.25)).toBe('¼');
+    expect(formatQuantity(2)).toBe('2');
+    expect(formatQuantity(1.8)).toBe('1.8');
+  });
+
+  it('shows the amount with its unit, and nothing when it is not known', () => {
+    expect(formatIngredientAmount({ quantity: 2, unit: 'cups', quantityEstimated: false })).toBe('2 cups');
+    expect(formatIngredientAmount({ quantity: 3, unit: '', quantityEstimated: false })).toBe('3');
+    expect(formatIngredientAmount({ quantity: 0, unit: 'cups', quantityEstimated: false })).toBe('');
+  });
+
+  it('says "about" for an estimated amount', () => {
+    expect(formatIngredientAmount({ quantity: 3, unit: 'tbsp', quantityEstimated: true })).toBe('about 3 tbsp');
   });
 });

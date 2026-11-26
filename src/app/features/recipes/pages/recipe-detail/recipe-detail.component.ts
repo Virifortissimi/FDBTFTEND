@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { RecipeService, Recipe, RecipeIngredient } from '../../../../core/services/recipe.service';
+import { RecipeService, Recipe, RecipeIngredient, formatIngredientAmount } from '../../../../core/services/recipe.service';
 import { SeoService } from '../../../../core/services/seo.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ToastService } from '../../../../core/services/toast.service';
@@ -157,6 +157,11 @@ import { ParticleFieldComponent } from '../../../../shared/components/particle-f
                       </div>
                     }
                   </div>
+                  @if (r.nutritionEstimated) {
+                    <p class="type-body-s" style="margin-top: 1.25rem; color: var(--ink-secondary);">
+                      Estimated from the ingredients for one of {{ r.servings }} servings. Your portion and brands will change the real figures.
+                    </p>
+                  }
                 </div>
               } @else {
                 <div class="card-inset" style="margin-top: 3rem;">
@@ -257,13 +262,9 @@ export class RecipeDetailComponent implements OnInit {
         }
     }
 
-    /** "2 cups", "1 medium", or nothing when the quantity is not known. */
+    /** "2 cups", "about 3 tbsp" for an estimate, or nothing when the amount is not known. */
     amount(ingredient: RecipeIngredient): string {
-        if (ingredient.quantity > 0) {
-            return `${ingredient.quantity} ${ingredient.unit}`.trim();
-        }
-
-        return '';
+        return formatIngredientAmount(ingredient);
     }
 
     toggleSaved(): void {
