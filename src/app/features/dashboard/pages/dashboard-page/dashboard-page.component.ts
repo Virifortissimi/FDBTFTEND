@@ -49,10 +49,10 @@ export class DashboardPageComponent implements OnInit {
     };
 
     quickActions = [
-        { id: 'planner', kicker: 'Plan', label: 'Plan My Week', desc: 'Build or refine your weekly meals.', link: '/meal-planner' },
-        { id: 'chat', kicker: 'Chat', label: 'Recipe Chat', desc: 'Find recipes from ingredients you already have.', link: '/recipe-chat' },
-        { id: 'nutrition', kicker: 'Track', label: 'Track Nutrition', desc: 'Log meals and stay close to your goals.', link: '/nutrition' },
-        { id: 'shopping', kicker: 'Shop', label: 'Shopping List', desc: 'Generate and complete your grocery list.', link: '/shopping-list' }
+        { id: 'planner', kicker: 'Plan', label: 'Plan my week', desc: 'Build or refine your weekly meals.', link: '/meal-planner' },
+        { id: 'chat', kicker: 'Chat', label: 'Recipe chat', desc: 'Find recipes from ingredients you already have.', link: '/recipe-chat' },
+        { id: 'nutrition', kicker: 'Track', label: 'Log a meal', desc: 'Log meals and stay close to your goals.', link: '/nutrition' },
+        { id: 'shopping', kicker: 'Shop', label: 'Shopping list', desc: 'Generate and complete your grocery list.', link: '/shopping-list' }
     ];
 
     constructor(

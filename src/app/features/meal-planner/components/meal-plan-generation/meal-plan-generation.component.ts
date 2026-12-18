@@ -2,47 +2,39 @@ import { Component, EventEmitter, OnInit, Output, signal, inject } from '@angula
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MealPlanService } from '../../services/meal-plan.service';
-import { RevealDirective } from '../../../../shared/directives/reveal.directive';
 import { ToastService } from '../../../../core/services/toast.service';
 import { UserService } from '../../../../core/services/user.service';
 
 @Component({
     selector: 'app-meal-plan-generation',
-    imports: [CommonModule, FormsModule, RevealDirective],
+    imports: [CommonModule, FormsModule],
     template: `
-    <div class="fixed inset-0 z-50 flex items-center justify-center p-6 bg-white/60 backdrop-blur-xl" (click)="close.emit()">
-      <div class="relative w-full max-w-2xl overflow-hidden bg-white border border-[#E8E8E8] shadow-2xl rounded-3xl" 
-           (click)="$event.stopPropagation()" fbReveal="scale-up">
-        <!-- Ambient Design Layer -->
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-6" style="background: rgba(17, 17, 17, 0.4);" (click)="close.emit()">
+      <div class="relative w-full max-w-xl overflow-hidden border shadow-xl rounded" style="background: var(--surface-base); border-color: var(--border-subtle);"
+           (click)="$event.stopPropagation()">
 
         @if (loading()) {
-          <div class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 bg-white/88 backdrop-blur-sm">
-            <div class="w-16 h-16 border-4 border-green-100 border-t-green-500 rounded-full animate-spin"></div>
+          <div class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4" style="background: var(--surface-base);">
+            <div class="w-10 h-10 border-4 border-green-100 border-t-green-500 rounded-full animate-spin"></div>
             <div class="text-center space-y-1">
-              <p class="type-overline" style="color: var(--green-600); margin: 0;">Building Your Plan</p>
+              <p class="type-title" style="margin: 0; font-size: 1rem;">Building your plan</p>
               <p class="type-body-s" style="margin: 0;">Balancing calories, preferences, and your week.</p>
             </div>
           </div>
         }
 
-        <div class="relative z-10 p-12">
-          <header class="mb-10 text-center">
-            <span class="type-overline" style="color: var(--green-600); margin-bottom: 1rem; display: block;">AI Meal Architect</span>
-            <h2 class="type-display" style="font-size: 2.25rem;">
-              Generate your next<br><span style="color: var(--green-600);">perfect week.</span>
-            </h2>
-            <p class="type-body-s" style="margin-top: 1rem; max-width: 24rem; margin-left: auto; margin-right: auto;">
-              No more stressing about "what's for dinner". Let our AI build a plan that hits your goals and satisfies your cravings.
-            </p>
+        <div class="relative z-10 p-8">
+          <header class="mb-6">
+            <h2 class="type-heading">Generate a meal plan</h2>
+            <p class="type-body-s" style="margin-top: 0.5rem;">FoodBot builds the plan from your goals and preferences.</p>
           </header>
 
-          <form (ngSubmit)="generate()" class="space-y-8">
+          <form (ngSubmit)="generate()" class="space-y-6">
             @if (savedPreferences().length > 0) {
               <section class="profile-preferences-panel">
                 <div>
-                  <p class="type-overline" style="margin: 0; color: var(--green-600);">Using profile preferences</p>
-                  <p class="type-body-s" style="margin: 0.25rem 0 0;">These will be included in your generated plan.</p>
-                </div>
+                  <p style="margin: 0; font-weight: 600; color: var(--ink-primary);">Using your profile preferences</p>
+                  </div>
                 <div class="profile-preference-chips">
                   @for (pref of savedPreferences(); track pref) {
                     <span>{{ pref }}</span>
@@ -51,60 +43,56 @@ import { UserService } from '../../../../core/services/user.service';
               </section>
             }
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div class="space-y-2">
-                <label class="form-label">Dietary Type</label>
-                <select [(ngModel)]="request.dietaryType" name="dietaryType" class="form-input">
-                  <option value="balanced">🥗 Balanced</option>
-                  <option value="keto">🥩 Keto</option>
-                  <option value="vegan">🌱 Vegan</option>
-                  <option value="paleo">🍖 Paleo</option>
-                  <option value="nigerian">🇳🇬 Nigerian</option>
+                <label class="form-label" for="mpg-diet">Diet</label>
+                <select id="mpg-diet" [(ngModel)]="request.dietaryType" name="dietaryType" class="form-input">
+                  <option value="balanced">Balanced</option>
+                  <option value="keto">Keto</option>
+                  <option value="vegan">Vegan</option>
+                  <option value="paleo">Paleo</option>
+                  <option value="nigerian">Nigerian</option>
                 </select>
               </div>
 
               <div class="space-y-2">
-                <label class="form-label">Daily Calorie Target</label>
+                <label class="form-label" for="mpg-calories">Daily calories</label>
                 <div class="relative">
-                  <input type="number" [(ngModel)]="request.calorieTarget" name="calorieTarget"
+                  <input id="mpg-calories" type="number" [(ngModel)]="request.calorieTarget" name="calorieTarget"
                          class="form-input pr-12" placeholder="e.g. 2100">
-                  <span class="absolute right-4 top-1/2 -translate-y-1/2 type-body-s" style="font-size: 0.7rem; color: var(--ink-placeholder);">kcal</span>
+                  <span class="absolute right-4 top-1/2 -translate-y-1/2 type-body-s" style="color: var(--ink-secondary);">kcal</span>
                 </div>
               </div>
             </div>
 
             <div class="space-y-3">
-              <label class="form-label">Plan Duration</label>
-              <div class="flex gap-4">
+              <p class="form-label">Length</p>
+              <div class="flex gap-2">
                 @for (d of [3, 7, 14]; track d) {
                   <button type="button" (click)="request.days = d"
                           [class.btn-dark]="request.days === d"
                           [class.btn-outline]="request.days !== d"
                           class="flex-1 btn-sm">
-                    {{ d }} Days
+                    {{ d }} days
                   </button>
                 }
               </div>
             </div>
 
-            <div class="pt-6 flex gap-4">
-              <button type="button" (click)="close.emit()" class="flex-1 btn-outline btn-lg">
-                Maybe Later
+            <div class="pt-2 flex gap-3">
+              <button type="button" (click)="close.emit()" class="flex-1 btn-outline">
+                Cancel
               </button>
-              <button type="submit" [disabled]="loading()" class="flex-[1.8] btn-green btn-lg">
+              <button type="submit" [disabled]="loading()" class="flex-[1.8] btn-green">
                 @if (loading()) {
                   <span class="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-                  Architecting...
+                  Generating...
                 } @else {
-                  Generate My Week 🚀
+                  Generate plan
                 }
               </button>
             </div>
           </form>
-
-          <p class="text-center type-body-s mt-6" style="font-size: 0.7rem; opacity: 0.6;">
-            Generated meal plans are personalized based on your settings.
-          </p>
         </div>
       </div>
     </div>
@@ -117,9 +105,9 @@ import { UserService } from '../../../../core/services/user.service';
       display: grid;
       gap: 0.875rem;
       padding: 1rem;
-      border: 1px solid color-mix(in srgb, var(--green-500) 30%, #E8E8E8);
+      border: 1px solid var(--green-100);
       border-radius: var(--radius);
-      background: color-mix(in srgb, var(--green-500) 6%, white);
+      background: var(--accent-tint);
     }
     .profile-preference-chips {
       display: flex;
@@ -132,11 +120,11 @@ import { UserService } from '../../../../core/services/user.service';
       min-height: 2rem;
       padding: 0.35rem 0.75rem;
       border-radius: var(--radius);
-      border: 1px solid color-mix(in srgb, var(--green-500) 35%, #E8E8E8);
-      background: white;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-base);
       color: var(--ink-primary);
       font-size: 0.8125rem;
-      font-weight: 700;
+      font-weight: 500;
     }
   `]
 })

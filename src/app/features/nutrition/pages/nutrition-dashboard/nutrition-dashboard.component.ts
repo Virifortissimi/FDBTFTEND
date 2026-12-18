@@ -118,9 +118,9 @@ export class NutritionDashboardComponent implements OnInit {
 
   get macros() {
     return [
-      { label: 'Protein', icon: '🥩', current: this.totals.protein, goal: this.goals.protein, color: '#16a34a' },
-      { label: 'Carbs', icon: '🌾', current: this.totals.carbs, goal: this.goals.carbs, color: '#0ea5e9' },
-      { label: 'Fat', icon: '🥑', current: this.totals.fat, goal: this.goals.fat, color: '#f59e0b' },
+      { label: 'Protein', current: this.totals.protein, goal: this.goals.protein, color: '#3F6B4F' },
+      { label: 'Carbs', current: this.totals.carbs, goal: this.goals.carbs, color: '#5E6E7A' },
+      { label: 'Fat', current: this.totals.fat, goal: this.goals.fat, color: '#A08C5B' },
     ];
   }
 

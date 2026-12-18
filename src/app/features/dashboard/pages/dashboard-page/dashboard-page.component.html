@@ -11,13 +11,14 @@
 
             <div class="flex items-center gap-3 flex-wrap md:justify-end">
                 <span class="badge-plan" [class.pro]="subscriptionTier === 'Pro'" [class.free]="subscriptionTier === 'Free'">
-                    {{ subscriptionTier }} Plan
+                    {{ subscriptionTier }} plan
                 </span>
 
                 <button
                     type="button"
                     class="dashboard-icon-button"
-                    title="Settings"
+                    title="Display settings"
+                    aria-label="Display settings"
                     (click)="settingsOpen = true">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -26,22 +27,10 @@
                     </svg>
                 </button>
 
-                <button
-                    type="button"
-                    class="dashboard-icon-button dashboard-icon-button-danger"
-                    title="Logout"
-                    (click)="logout()">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                        <polyline points="16 17 21 12 16 7" />
-                        <line x1="21" x2="9" y1="12" y2="12" />
-                    </svg>
-                </button>
-
                 <a
                     routerLink="/profile"
                     id="go-to-profile-btn"
+                    aria-label="Profile"
                     class="dashboard-avatar">
                     {{ userInitial }}
                 </a>
@@ -51,9 +40,8 @@
         <fb-settings-panel *ngIf="settingsOpen" (close)="settingsOpen = false"></fb-settings-panel>
 
         <app-feature-education-card *ngIf="!educationService.isDismissed('welcome_planner')"
-            title="Master the Meal Planner"
-            description="Drag, drop, and auto-generate shopping lists in seconds. Your nutrition plan, automated."
-            icon="MP"
+            title="Plan your week"
+            description="Generate a week of meals in the meal planner, then turn it into a shopping list."
             (onDismiss)="educationService.dismiss('welcome_planner')">
         </app-feature-education-card>
 
@@ -95,13 +83,12 @@
         </section>
 
         <div *ngIf="!hasNutritionGoals" class="card dashboard-empty-state">
-            <div class="dashboard-empty-icon">GO</div>
             <h3 class="type-title dashboard-empty-title">Set your daily targets</h3>
             <p class="type-body-s dashboard-empty-copy">
-                Setting calorie and macro goals gives the dashboard something meaningful to measure you against.
+                Add calorie and macro goals so the dashboard can track your progress.
             </p>
             <a routerLink="/profile" class="btn-green btn-sm dashboard-empty-action">
-                Complete My Profile
+                Complete your profile
             </a>
         </div>
 
@@ -271,8 +258,6 @@
                     <span class="dashboard-panel-tag">{{ analytics?.subscription?.status || 'active' }}</span>
                 </div>
 
-                <p class="dashboard-summary-value">{{ analytics?.subscription?.plan || subscriptionTier }}</p>
-                <p class="type-body-s">Current plan and billing status</p>
                 <div class="dashboard-mini-meta">
                     <span>Status: {{ analytics?.subscription?.status || 'active' }}</span>
                     <span *ngIf="analytics?.subscription?.currentPeriodEnd">Renews {{ analytics?.subscription?.currentPeriodEnd | date:'MMM d, y' }}</span>
@@ -314,7 +299,6 @@
                 <h2 class="type-title">Quick actions</h2>
                 <a *ngFor="let action of quickActions" [routerLink]="action.link" id="quick-action-{{action.id}}"
                     class="card card-hover dashboard-action-card">
-                    <div class="dashboard-action-kicker">{{ action.kicker }}</div>
                     <div class="dashboard-action-copy">
                         <p class="dashboard-list-title">{{ action.label }}</p>
                         <p class="type-body-s">{{ action.desc }}</p>
@@ -330,18 +314,17 @@
 
         <section *ngIf="learningService.courses().length > 0" class="space-y-4">
             <div class="flex items-center justify-between">
-                <h2 class="type-title">FoodBot University</h2>
+                <h2 class="type-title">Courses</h2>
                 <a routerLink="/learn/courses" class="dashboard-link">See all courses</a>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div *ngFor="let course of learningService.courses().slice(0, 2)"
                     class="card card-hover dashboard-course-card"
                     [routerLink]="['/learn/courses', course.slug]">
-                    <div class="dashboard-course-badge">Course</div>
                     <div class="space-y-2 grow">
                         <div class="flex items-center justify-between gap-4">
                             <h3 class="dashboard-list-title">{{ course.title }}</h3>
-                            <span class="type-overline">{{ course.lessonCount }} lessons</span>
+                            <span class="type-body-s">{{ course.lessonCount }} lessons</span>
                         </div>
                         <p class="type-body-s line-clamp-2">{{ course.description }}</p>
                         <div class="dashboard-progress-inline">
@@ -359,10 +342,10 @@
         </section>
 
         <div *ngIf="subscriptionTier === 'Free'"
-            class="card card-accent flex flex-col md:flex-row items-center justify-between gap-6 dashboard-upgrade-card">
+            class="card flex flex-col md:flex-row items-center justify-between gap-6 dashboard-upgrade-card">
             <div>
-                <h3 class="type-title dashboard-upgrade-title">Unlock deeper analytics and premium coaching</h3>
-                <p class="type-body-s">Upgrade to Pro to keep AI planning, premium coaching, and your advanced tools unlocked.</p>
+                <h3 class="type-title dashboard-upgrade-title">Get more from FoodBot</h3>
+                <p class="type-body-s">Pro adds more meal plans, unlimited recipe chat, advanced analytics and the AI coach.</p>
             </div>
             <a routerLink="/pricing" id="dashboard-upgrade-btn" class="btn-green btn-sm shrink-0">Upgrade to Pro</a>
         </div>

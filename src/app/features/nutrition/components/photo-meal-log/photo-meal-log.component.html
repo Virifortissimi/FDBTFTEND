@@ -8,7 +8,7 @@
                     {{ step() === 'review' ? 'Check the estimate' : 'Snap your plate' }}
                 </h3>
             </div>
-            <button type="button" class="photo-log-close" aria-label="Close" (click)="close.emit()">✕</button>
+            <button type="button" class="photo-log-close" aria-label="Close" (click)="close.emit()">×</button>
         </div>
 
         @switch (step()) {
@@ -26,7 +26,6 @@
         @case ('pick') {
         <label class="photo-log-drop">
             <input type="file" accept="image/*" capture="environment" (change)="onFileSelected($event)" hidden>
-            <span class="photo-log-drop-icon" aria-hidden="true">📷</span>
             <strong>Take or choose a photo</strong>
             <small class="type-body-s">One plate, good light, from above works best.</small>
         </label>
@@ -59,7 +58,7 @@
             <div *ngFor="let item of items(); let i = index" class="photo-log-item">
                 <div class="photo-log-item-head">
                     <input class="form-input" [(ngModel)]="item.name" (ngModelChange)="touch()" aria-label="Food name">
-                    <button type="button" class="photo-log-remove" (click)="removeItem(i)" [attr.aria-label]="'Remove ' + item.name">✕</button>
+                    <button type="button" class="photo-log-remove" (click)="removeItem(i)" [attr.aria-label]="'Remove ' + item.name">×</button>
                 </div>
                 <small class="type-body-s">{{ item.portionDescription }}<span *ngIf="item.flags.includes('macro_mismatch')"> · figures don't add up</span></small>
                 <div class="photo-log-grid">

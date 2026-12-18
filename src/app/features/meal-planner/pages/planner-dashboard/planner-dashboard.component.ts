@@ -36,116 +36,52 @@ export class PlannerDashboardComponent implements OnInit {
   }>> = {
     breakfast: [
       {
-        cardBackground: 'linear-gradient(180deg, rgba(255, 247, 237, 0.96), rgba(255, 255, 255, 0.98))',
-        borderColor: 'rgba(251, 146, 60, 0.28)',
-        shadowColor: '0 14px 28px rgba(251, 146, 60, 0.12)',
-        tagBackground: '#ffedd5',
-        tagColor: '#9a3412',
-        metaColor: '#c2410c'
-      },
-      {
-        cardBackground: 'linear-gradient(180deg, rgba(254, 242, 242, 0.96), rgba(255, 255, 255, 0.98))',
-        borderColor: 'rgba(244, 114, 182, 0.26)',
-        shadowColor: '0 14px 28px rgba(244, 114, 182, 0.12)',
-        tagBackground: '#fce7f3',
-        tagColor: '#9d174d',
-        metaColor: '#be185d'
-      },
-      {
-        cardBackground: 'linear-gradient(180deg, rgba(254, 249, 195, 0.92), rgba(255, 255, 255, 0.98))',
-        borderColor: 'rgba(234, 179, 8, 0.24)',
-        shadowColor: '0 14px 28px rgba(234, 179, 8, 0.12)',
-        tagBackground: '#fef3c7',
-        tagColor: '#92400e',
-        metaColor: '#a16207'
+        cardBackground: 'var(--surface-base)',
+        borderColor: 'var(--border-subtle)',
+        shadowColor: 'none',
+        tagBackground: 'var(--color-warning-tint)',
+        tagColor: 'var(--ink-primary)',
+        metaColor: 'var(--ink-secondary)'
       }
     ],
     lunch: [
       {
-        cardBackground: 'linear-gradient(180deg, rgba(239, 246, 255, 0.98), rgba(255, 255, 255, 0.98))',
-        borderColor: 'rgba(59, 130, 246, 0.22)',
-        shadowColor: '0 14px 28px rgba(59, 130, 246, 0.1)',
-        tagBackground: '#dbeafe',
-        tagColor: '#1d4ed8',
-        metaColor: '#2563eb'
-      },
-      {
-        cardBackground: 'linear-gradient(180deg, rgba(236, 253, 245, 0.98), rgba(255, 255, 255, 0.98))',
-        borderColor: 'rgba(16, 185, 129, 0.22)',
-        shadowColor: '0 14px 28px rgba(16, 185, 129, 0.1)',
-        tagBackground: '#d1fae5',
-        tagColor: '#047857',
-        metaColor: '#059669'
-      },
-      {
-        cardBackground: 'linear-gradient(180deg, rgba(238, 242, 255, 0.98), rgba(255, 255, 255, 0.98))',
-        borderColor: 'rgba(99, 102, 241, 0.2)',
-        shadowColor: '0 14px 28px rgba(99, 102, 241, 0.1)',
-        tagBackground: '#e0e7ff',
-        tagColor: '#4338ca',
-        metaColor: '#4f46e5'
+        cardBackground: 'var(--surface-base)',
+        borderColor: 'var(--border-subtle)',
+        shadowColor: 'none',
+        tagBackground: 'var(--accent-tint)',
+        tagColor: 'var(--ink-primary)',
+        metaColor: 'var(--ink-secondary)'
       }
     ],
     dinner: [
       {
-        cardBackground: 'linear-gradient(180deg, rgba(245, 243, 255, 0.98), rgba(255, 255, 255, 0.98))',
-        borderColor: 'rgba(139, 92, 246, 0.24)',
-        shadowColor: '0 14px 30px rgba(139, 92, 246, 0.12)',
-        tagBackground: '#ede9fe',
-        tagColor: '#6d28d9',
-        metaColor: '#7c3aed'
-      },
-      {
-        cardBackground: 'linear-gradient(180deg, rgba(255, 241, 242, 0.98), rgba(255, 255, 255, 0.98))',
-        borderColor: 'rgba(239, 68, 68, 0.22)',
-        shadowColor: '0 14px 30px rgba(239, 68, 68, 0.12)',
-        tagBackground: '#ffe4e6',
-        tagColor: '#be123c',
-        metaColor: '#e11d48'
-      },
-      {
-        cardBackground: 'linear-gradient(180deg, rgba(236, 253, 245, 0.98), rgba(255, 255, 255, 0.98))',
-        borderColor: 'rgba(63, 107, 79, 0.22)',
-        shadowColor: '0 14px 30px rgba(63, 107, 79, 0.12)',
-        tagBackground: '#dcfce7',
-        tagColor: '#15803d',
-        metaColor: '#16a34a'
+        cardBackground: 'var(--surface-base)',
+        borderColor: 'var(--border-subtle)',
+        shadowColor: 'none',
+        tagBackground: 'var(--color-info-tint)',
+        tagColor: 'var(--ink-primary)',
+        metaColor: 'var(--ink-secondary)'
       }
     ],
     snack: [
       {
-        cardBackground: 'linear-gradient(180deg, rgba(254, 242, 242, 0.98), rgba(255, 255, 255, 0.98))',
-        borderColor: 'rgba(249, 115, 22, 0.22)',
-        shadowColor: '0 12px 24px rgba(249, 115, 22, 0.1)',
-        tagBackground: '#ffedd5',
-        tagColor: '#9a3412',
-        metaColor: '#ea580c'
-      },
-      {
-        cardBackground: 'linear-gradient(180deg, rgba(250, 245, 255, 0.98), rgba(255, 255, 255, 0.98))',
-        borderColor: 'rgba(168, 85, 247, 0.22)',
-        shadowColor: '0 12px 24px rgba(168, 85, 247, 0.1)',
-        tagBackground: '#f3e8ff',
-        tagColor: '#7e22ce',
-        metaColor: '#9333ea'
-      },
-      {
-        cardBackground: 'linear-gradient(180deg, rgba(239, 246, 255, 0.98), rgba(255, 255, 255, 0.98))',
-        borderColor: 'rgba(14, 165, 233, 0.22)',
-        shadowColor: '0 12px 24px rgba(14, 165, 233, 0.1)',
-        tagBackground: '#e0f2fe',
-        tagColor: '#0369a1',
-        metaColor: '#0284c7'
+        cardBackground: 'var(--surface-base)',
+        borderColor: 'var(--border-subtle)',
+        shadowColor: 'none',
+        tagBackground: 'var(--surface-subtle)',
+        tagColor: 'var(--ink-primary)',
+        metaColor: 'var(--ink-secondary)'
       }
     ],
     meal: [
       {
-        cardBackground: 'linear-gradient(180deg, rgba(243, 244, 246, 0.98), rgba(255, 255, 255, 0.98))',
-        borderColor: 'rgba(148, 163, 184, 0.22)',
-        shadowColor: '0 12px 24px rgba(148, 163, 184, 0.1)',
-        tagBackground: '#e5e7eb',
-        tagColor: '#374151',
-        metaColor: '#6b7280'
+        cardBackground: 'var(--surface-base)',
+        borderColor: 'var(--border-subtle)',
+        shadowColor: 'none',
+        tagBackground: 'var(--surface-subtle)',
+        tagColor: 'var(--ink-primary)',
+        metaColor: 'var(--ink-secondary)'
       }
     ]
   };
