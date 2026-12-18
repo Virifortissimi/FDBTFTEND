@@ -10,8 +10,8 @@
   font-size: 0.75rem;
   padding: 0.125rem 0.5rem;
   border-radius: var(--radius);
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  font-weight: 700;
+  border: 0;
+  font-weight: 500;
 }
 
 .meal-card__title {
@@ -23,8 +23,8 @@
 }
 
 .meal-card__meta {
-  font-size: 0.6875rem;
-  font-weight: 600;
+  font-size: 0.75rem;
+  font-weight: 500;
 }
 
 .planner-regenerate-row {
