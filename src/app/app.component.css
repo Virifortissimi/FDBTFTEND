@@ -1,6 +1,5 @@
 .app-bootstrap-loader {
-  min-height: calc(100vh - var(--public-beta-banner-height));
-  margin-top: var(--public-beta-banner-height);
+  min-height: 100vh;
   display: grid;
   place-items: center;
   padding: 2rem;

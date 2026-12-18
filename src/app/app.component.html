@@ -1,4 +1,4 @@
-<!-- Embeds render on their own: no site navigation, banner, footer or chat button. -->
+<!-- Embeds render on their own: no site navigation, footer or chat button. -->
 <router-outlet *ngIf="isEmbed()"></router-outlet>
 
 <!-- Normal pages are not shown inside another site's frame. -->
@@ -8,15 +8,6 @@
 </section>
 
 <ng-container *ngIf="!isEmbed() && !blockedFrame()">
-<div class="beta-banner" role="status">
-  <div class="beta-banner__inner">
-    <span class="beta-banner__label">Beta</span>
-    <a href="https://forms.gle/hBsdampcdc9gS6z38" target="_blank" rel="noopener noreferrer">
-      FoodBot is in beta. Tell us what you think.
-    </a>
-  </div>
-</div>
-
 <ng-container *ngIf="authResolved(); else appLoading">
   <app-navbar *ngIf="showPublicChrome()"></app-navbar>
 
