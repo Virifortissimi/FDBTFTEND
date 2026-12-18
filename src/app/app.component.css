@@ -44,16 +44,6 @@
   width: 3rem;
   height: 3rem;
   border-radius: var(--radius);
-  background: var(--accent-tint);
-  color: var(--accent);
-  font-weight: 700;
-}
-
-.app-bootstrap-loader__mark img {
-  width: 1.7rem;
-  height: 1.7rem;
-  display: block;
-  object-fit: contain;
 }
 
 .app-bootstrap-loader__progress {

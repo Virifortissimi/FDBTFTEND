@@ -1996,14 +1996,7 @@
 }
 
 .app-sidebar__brand-mark {
-    background: var(--accent);
-}
-
-.app-sidebar__brand-mark img {
-    width: 1.35rem;
-    height: 1.35rem;
-    object-fit: contain;
-    display: block;
+    background: transparent;
 }
 
 .app-sidebar__brand-copy,

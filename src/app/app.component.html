@@ -27,9 +27,7 @@
       <aside class="app-sidebar" [class.is-collapsed]="sidebarCollapsed()">
         <div class="app-sidebar__header">
           <a routerLink="/dashboard" class="app-sidebar__brand" (click)="closeMobileSidebar()">
-            <span class="app-sidebar__brand-mark">
-              <img src="https://res.cloudinary.com/virifortissimi/image/upload/v1780138048/Foodbot/favicon-white.png" alt="" aria-hidden="true">
-            </span>
+            <app-brand-logo variant="mark" class="app-sidebar__brand-mark"></app-brand-logo>
             <span *ngIf="!sidebarCollapsed()" class="app-sidebar__brand-copy">
               <strong>FoodBot</strong>
             </span>
@@ -167,9 +165,7 @@
   <section class="app-bootstrap-loader" aria-label="Loading application">
     <div *ngIf="showWorkspaceLoader(); else publicRefreshLoader" class="app-bootstrap-loader__card">
       <div class="app-bootstrap-loader__brand">
-        <span class="app-bootstrap-loader__mark">
-          <img src="https://res.cloudinary.com/virifortissimi/image/upload/v1780138048/Foodbot/favicon-white.png" alt="" aria-hidden="true">
-        </span>
+        <app-brand-logo variant="mark" class="app-bootstrap-loader__mark"></app-brand-logo>
         <div>
           <strong>FoodBot</strong>
           <small>Loading your workspace</small>

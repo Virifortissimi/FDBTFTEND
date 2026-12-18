@@ -12,11 +12,7 @@
 }
 
 .navbar-brand__logo {
-    display: block;
-    width: clamp(7.5rem, 10vw, 9.5rem);
-    height: auto;
-    max-height: 2.5rem;
-    object-fit: contain;
+    --brand-logo-size: 1.25rem;
 }
 
 .nav-link-button {
@@ -72,7 +68,6 @@
     }
 
     .navbar-brand__logo {
-        width: 6.75rem;
-        max-height: 2.25rem;
+        --brand-logo-size: 1.125rem;
     }
 }

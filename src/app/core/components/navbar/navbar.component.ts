@@ -7,9 +7,10 @@ import { filter } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PRODUCT_LINKS, RESOURCE_LINKS } from '../../navigation';
 
+import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
 @Component({
     selector: 'app-navbar',
-    imports: [CommonModule, RouterLink, RouterLinkActive, SettingsPanelComponent],
+    imports: [CommonModule, RouterLink, RouterLinkActive, SettingsPanelComponent, BrandLogoComponent],
     templateUrl: './navbar.component.html',
     styleUrl: './navbar.component.css'
 })

@@ -15,9 +15,10 @@ import { AiCoachMessage, AiCoachService } from './core/services/ai-coach.service
 import { SeoService } from './core/services/seo.service';
 import { APP_SIDEBAR_LINKS, isPrivatePath } from './core/navigation';
 
+import { BrandLogoComponent } from './shared/components/brand-logo/brand-logo.component';
 @Component({
     selector: 'app-root',
-    imports: [CommonModule, FormsModule, RouterOutlet, RouterLink, RouterLinkActive, NavbarComponent, FooterComponent, ToastContainerComponent],
+    imports: [CommonModule, FormsModule, RouterOutlet, RouterLink, RouterLinkActive, NavbarComponent, FooterComponent, ToastContainerComponent, BrandLogoComponent],
     templateUrl: './app.component.html',
     styleUrl: './app.component.css'
 })

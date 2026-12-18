@@ -7,9 +7,10 @@ import { CommunicationsService } from '../../services/communications.service';
 import { ToastService } from '../../services/toast.service';
 import { COMPANY_LINKS, LEGAL_LINKS, PRODUCT_LINKS, RESOURCE_LINKS } from '../../navigation';
 
+import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
 @Component({
     selector: 'app-footer',
-    imports: [CommonModule, FormsModule, RouterLink],
+    imports: [CommonModule, FormsModule, RouterLink, BrandLogoComponent],
     templateUrl: './footer.component.html',
     styleUrl: './footer.component.css'
 })
