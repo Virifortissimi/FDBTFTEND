@@ -15,7 +15,7 @@ import { UserService } from '../../../../core/services/user.service';
 
         @if (loading()) {
           <div class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4" style="background: var(--surface-base);">
-            <div class="w-10 h-10 border-4 border-green-100 border-t-green-500 rounded-full animate-spin"></div>
+            <div class="w-10 h-10 border-4 border-[var(--green-100)] border-t-[var(--accent)] rounded-full animate-spin"></div>
             <div class="text-center space-y-1">
               <p class="type-title" style="margin: 0; font-size: 1rem;">Building your plan</p>
               <p class="type-body-s" style="margin: 0;">Balancing calories, preferences, and your week.</p>
@@ -85,7 +85,7 @@ import { UserService } from '../../../../core/services/user.service';
               </button>
               <button type="submit" [disabled]="loading()" class="flex-[1.8] btn-green">
                 @if (loading()) {
-                  <span class="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                  <span class="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
                   Generating...
                 } @else {
                   Generate plan

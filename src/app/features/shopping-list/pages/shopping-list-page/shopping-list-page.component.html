@@ -118,7 +118,7 @@
                         [class.is-checked]="isCategoryChecked(category)"
                         [class.is-indeterminate]="isCategoryIndeterminate(category)">
                         <svg *ngIf="isCategoryChecked(category)" xmlns="http://www.w3.org/2000/svg" width="12" height="12"
-                            viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"
                             stroke-linejoin="round">
                             <polyline points="20 6 9 17 4 12" />
                         </svg>
@@ -137,11 +137,11 @@
                 <li *ngFor="let item of category.items" class="flex items-center gap-4 group shopping-row"
                     style="padding: 0.875rem 1.5rem; border-bottom: 1px solid var(--border-faint); cursor: pointer; transition: background 130ms;"
                     (click)="toggleItem(item)">
-                    <div style="width: 1.25rem; height: 1.25rem; border-radius: var(--radius); border: 1px solid; display: flex; align-items: center; justify-content: center; transition: all 150ms; flex-shrink: 0;"
+                    <div style="width: 1.25rem; height: 1.25rem; border-radius: var(--radius); border: 1px solid; display: flex; align-items: center; justify-content: center; transition: all 150ms; flex-shrink: 0; color: var(--on-accent);"
                         [style.borderColor]="item.isChecked ? 'var(--accent)' : 'var(--border-strong)'"
                         [style.background]="item.isChecked ? 'var(--accent)' : 'transparent'">
                         <svg *ngIf="item.isChecked" xmlns="http://www.w3.org/2000/svg" width="12" height="12"
-                            viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"
                             stroke-linejoin="round">
                             <polyline points="20 6 9 17 4 12" />
                         </svg>
@@ -295,13 +295,14 @@
     .shopping-section-toggle__box.is-indeterminate {
         border-color: var(--green-500);
         background: var(--green-500);
+        color: var(--on-accent);
     }
 
     .shopping-section-toggle__dash {
         width: 0.55rem;
         height: 2px;
         border-radius: var(--radius);
-        background: white;
+        background: var(--on-accent);
     }
 
     .shopping-section-toggle__label {

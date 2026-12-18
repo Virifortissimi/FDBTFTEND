@@ -91,7 +91,7 @@
                 <div style="width: 5rem; height: 5rem; position: relative; margin-bottom: 0.75rem;">
                     <svg viewBox="0 0 36 36" style="width: 100%; height: 100%; transform: rotate(-90deg);">
                         <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--border-faint)" stroke-width="3"></circle>
-                        <circle cx="18" cy="18" r="15.9" fill="none" [attr.stroke]="m.color" stroke-width="3"
+                        <circle cx="18" cy="18" r="15.9" fill="none" [style.stroke]="m.color" stroke-width="3"
                             stroke-dasharray="100"
                             [attr.stroke-dashoffset]="m.goal > 0 ? 100 - (m.current / m.goal * 100) : 100"
                             stroke-linecap="round" style="transition: stroke-dashoffset 600ms ease;"></circle>

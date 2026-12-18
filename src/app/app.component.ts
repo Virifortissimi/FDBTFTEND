@@ -76,7 +76,7 @@ export class AppComponent {
     private seoService: SeoService,
     @Inject(PLATFORM_ID) private platformId: object
   ) {
-    this.themeService.setTheme('light');
+    this.themeService.init();
     // Use the address bar on first load so embeds never flash the full site while the router starts.
     this.currentUrl.set(isPlatformBrowser(this.platformId) ? window.location.pathname + window.location.search : this.router.url);
 

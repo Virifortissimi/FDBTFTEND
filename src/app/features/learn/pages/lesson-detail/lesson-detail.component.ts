@@ -34,7 +34,7 @@ import { LearningHubService } from '../../../../core/services/learning-hub.servi
 
           <div style="margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-subtle);">
             <button type="button" (click)="markComplete(lesson.id)" [disabled]="completing || lesson.isCompleted" class="btn-green">
-              <span *ngIf="completing" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+              <span *ngIf="completing" class="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
               {{ lesson.isCompleted ? 'Lesson completed' : 'Mark as complete' }}
             </button>
           </div>

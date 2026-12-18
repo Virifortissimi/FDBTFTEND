@@ -85,7 +85,7 @@
                         <div *ngIf="msg.recipe" class="mt-4 space-y-6">
                             <div class="card overflow-hidden" style="padding: 0;">
                                 <!-- Recipe Header with Image if available -->
-                                <div class="relative h-48 bg-neutral-100" *ngIf="msg.recipe.imageUrl">
+                                <div class="relative h-48 bg-[var(--surface-hover)]" *ngIf="msg.recipe.imageUrl">
                                     <img [src]="msg.recipe.imageUrl" [alt]="msg.recipe.name"
                                         class="w-full h-full object-cover">
                                 </div>
@@ -160,7 +160,7 @@
                                     <div class="pt-6" style="border-top: 1px solid var(--border-subtle);">
                                         <h4 class="chat-section-title">Where the calories come from</h4>
                                         <div
-                                            class="h-2 w-full bg-neutral-100 rounded overflow-hidden flex">
+                                            class="h-2 w-full bg-[var(--surface-hover)] rounded overflow-hidden flex">
                                             <div [style.width.%]="getMacroPercentage(msg.recipe, parseJson(msg.recipe.nutrition).Protein)"
                                                 style="background: var(--chart-1);" [appTooltip]="'Protein Calories'">
                                             </div>
@@ -191,7 +191,7 @@
 
             <!-- Agent tool status -->
             <div *ngIf="chatService.toolStatus() as status" class="chat-tool-status" role="status" aria-live="polite">
-                <span class="w-3 h-3 border-2 border-green-100 border-t-green-500 rounded-full animate-spin"></span>
+                <span class="w-3 h-3 border-2 border-[var(--green-100)] border-t-[var(--accent)] rounded-full animate-spin"></span>
                 {{ status }}
             </div>
 
@@ -200,7 +200,7 @@
                 <div class="chat-avatar chat-avatar--bot" aria-hidden="true">CK</div>
                 <div class="card" style="padding: 0.75rem 1rem;" aria-label="Chef Kora is typing">
                     <div style="display: flex; align-items: center; justify-content: center;">
-                        <span class="w-5 h-5 border-2 border-green-100 border-t-green-500 rounded-full animate-spin"></span>
+                        <span class="w-5 h-5 border-2 border-[var(--green-100)] border-t-[var(--accent)] rounded-full animate-spin"></span>
                     </div>
                 </div>
             </div>
