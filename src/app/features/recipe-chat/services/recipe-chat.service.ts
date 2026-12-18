@@ -36,7 +36,36 @@ interface BackendRecipe {
     dietaryTags?: string[];
 }
 
-type RecipeChatMessage = { sender: string, content: string, recipe?: Recipe, createdAt?: string };
+/** A write the agent proposed; it runs only when the user confirms. */
+export interface AgentActionCard {
+    actionId: string;
+    tool: string;
+    summary: string;
+    expiresAt: string;
+    state: 'pending' | 'working' | 'confirmed' | 'rejected' | 'failed';
+    resultMessage?: string;
+}
+
+export type RecipeChatMessage = {
+    sender: string;
+    content: string;
+    recipe?: Recipe;
+    createdAt?: string;
+    /** Server message id while an agent reply is streaming. */
+    streamId?: string;
+    streaming?: boolean;
+    action?: AgentActionCard;
+};
+
+export type ChatMode = 'unknown' | 'agent' | 'basic';
+
+const TOOL_LABELS: Record<string, string> = {
+    search_recipes: 'Searching recipes…',
+    get_recipe_details: 'Reading the recipe…',
+    get_nutrition_info: 'Checking nutrition…',
+    get_user_profile: 'Checking your preferences…',
+    present_recipes: 'Preparing recipe cards…'
+};
 
 @Injectable({
     providedIn: 'root'
@@ -58,6 +87,12 @@ export class RecipeChatService {
     messages = signal<RecipeChatMessage[]>([]);
     isConnected = signal(false);
     isTyping = signal(false);
+    /** 'agent' when the AI agent answers, 'basic' for the rule-based fallback. */
+    mode = signal<ChatMode>('unknown');
+    writeToolsEnabled = signal(false);
+    /** e.g. "Searching recipes…" while the agent runs a tool. */
+    toolStatus = signal<string | null>(null);
+    private static readonly SESSION_KEY_PREFIX = 'foodbot.recipe-chat.session.v1';
     private toastService = inject(ToastService);
 
     constructor(
@@ -75,9 +110,60 @@ export class RecipeChatService {
                 .build();
 
             this.hubConnection.on('ReceiveMessage', (sender: string, content: string) => {
+                const streamingIndex = this.messages().findIndex(message => message.streaming);
+                if (streamingIndex >= 0) {
+                    // The final text replaces the streamed one (it can carry a server-added allergy warning).
+                    this.isTyping.set(false);
+                    this.toolStatus.set(null);
+                    this.updateMessage(streamingIndex, { sender, content, streaming: false });
+                    return;
+                }
+
                 void this.queueAssistantRender(() => {
+                    this.toolStatus.set(null);
                     this.appendMessage({ sender, content });
                 });
+            });
+
+            this.hubConnection.on('ReceiveDelta', (_sessionId: string, messageId: string, chunk: string) => {
+                this.isTyping.set(false);
+                const index = this.messages().findIndex(message => message.streamId === messageId);
+                if (index >= 0) {
+                    const current = this.messages()[index];
+                    this.updateMessage(index, { content: current.content + chunk, streaming: true }, false);
+                } else {
+                    this.appendMessage({ sender: 'Chef Ada', content: chunk, streamId: messageId, streaming: true }, false);
+                }
+            });
+
+            this.hubConnection.on('ToolStatus', (_messageId: string, tool: string, state: string) => {
+                this.toolStatus.set(state === 'running' ? (TOOL_LABELS[tool] ?? 'Working…') : null);
+            });
+
+            this.hubConnection.on('ConfirmAction', (action: { actionId: string; tool: string; summary: string; expiresAt: string }) => {
+                this.isTyping.set(false);
+                this.appendMessage({
+                    sender: 'Chef Ada',
+                    content: action.summary,
+                    action: { actionId: action.actionId, tool: action.tool, summary: action.summary, expiresAt: action.expiresAt, state: 'pending' }
+                });
+            });
+
+            this.hubConnection.on('ActionResult', (actionId: string, ok: boolean, message: string) => {
+                const index = this.messages().findIndex(item => item.action?.actionId === actionId);
+                if (index >= 0) {
+                    const action = this.messages()[index].action!;
+                    const state: AgentActionCard['state'] = ok ? 'confirmed' : action.state === 'working' ? 'failed' : 'rejected';
+                    this.updateMessage(index, { action: { ...action, state, resultMessage: message } });
+                }
+
+                if (ok) {
+                    this.toastService.success(message || 'Done.');
+                }
+            });
+
+            this.hubConnection.on('ReceiveMode', (_sessionId: string, mode: string) => {
+                this.mode.set(mode === 'basic' ? 'basic' : 'agent');
             });
 
             this.hubConnection.on('ReceiveRecipe', (recipe: BackendRecipe) => {
@@ -100,6 +186,7 @@ export class RecipeChatService {
                 this.stopRequested = false;
                 await this.hubConnection.start();
                 this.isConnected.set(true);
+                void this.refreshMode();
                 if (this.reconnectAttempts > 0) {
                     this.toastService.success('Reconnected to Chef Kora.');
                 }
@@ -148,19 +235,112 @@ export class RecipeChatService {
             this.isTyping.set(true);
 
             try {
-                await this.hubConnection.invoke('SendMessage', user, message);
+                if (this.mode() === 'agent') {
+                    const sessionId = await this.hubConnection.invoke<string>('SendAgentMessage', this.readSessionId(), message, ['confirm']);
+                    this.storeSessionId(sessionId);
+                } else {
+                    await this.hubConnection.invoke('SendMessage', user, message);
+                }
             } catch (error) {
                 this.isTyping.set(false);
+                this.toolStatus.set(null);
+                this.finishStreaming();
                 const messageText = this.extractErrorMessage(error);
                 this.toastService.error(messageText || 'Could not send your message. Please try again.');
                 throw error;
+            } finally {
+                this.toolStatus.set(null);
             }
+        }
+    }
+
+    /** Runs a write the agent proposed (save to plan, shopping list, log meal). */
+    async confirmAction(actionId: string) {
+        await this.decideAction(actionId, 'ConfirmAction');
+    }
+
+    async rejectAction(actionId: string) {
+        await this.decideAction(actionId, 'RejectAction');
+    }
+
+    private async decideAction(actionId: string, method: 'ConfirmAction' | 'RejectAction') {
+        const index = this.messages().findIndex(item => item.action?.actionId === actionId);
+        if (index < 0 || !this.hubConnection || this.messages()[index].action?.state !== 'pending') {
+            return;
+        }
+
+        const action = this.messages()[index].action!;
+        if (Date.parse(action.expiresAt) < Date.now()) {
+            this.updateMessage(index, { action: { ...action, state: 'failed', resultMessage: 'This suggestion expired. Ask again.' } });
+            return;
+        }
+
+        this.updateMessage(index, { action: { ...action, state: method === 'ConfirmAction' ? 'working' : 'rejected' } });
+        try {
+            await this.hubConnection.invoke(method, actionId);
+        } catch (error) {
+            this.updateMessage(index, { action: { ...action, state: 'pending' } });
+            this.toastService.error(this.extractErrorMessage(error) || 'Could not complete that action.');
+        }
+    }
+
+    private async refreshMode(): Promise<void> {
+        try {
+            const result = await this.hubConnection!.invoke<{ mode: string; writeTools: boolean }>('GetChatMode');
+            this.mode.set(result?.mode === 'agent' ? 'agent' : 'basic');
+            this.writeToolsEnabled.set(!!result?.writeTools);
+        } catch {
+            // Older servers have no GetChatMode: keep the rule-based SendMessage path.
+            this.mode.set('basic');
+        }
+    }
+
+    private finishStreaming(): void {
+        const index = this.messages().findIndex(message => message.streaming);
+        if (index >= 0) {
+            this.updateMessage(index, { streaming: false });
+        }
+    }
+
+    private updateMessage(index: number, patch: Partial<RecipeChatMessage>, persist = true): void {
+        const next = [...this.messages()];
+        next[index] = { ...next[index], ...patch };
+        this.messages.set(next);
+        if (persist) {
+            this.persistMessages();
+        }
+    }
+
+    private sessionStorageKey(): string {
+        return `${RecipeChatService.SESSION_KEY_PREFIX}.${this.authService.user()?.id || 'anonymous'}`;
+    }
+
+    private readSessionId(): string | null {
+        try {
+            return sessionStorage.getItem(this.sessionStorageKey());
+        } catch {
+            return null;
+        }
+    }
+
+    private storeSessionId(sessionId: string | null | undefined): void {
+        try {
+            if (sessionId) {
+                sessionStorage.setItem(this.sessionStorageKey(), sessionId);
+            }
+        } catch {
+            // Storage can be unavailable (private mode); the server starts a new session.
         }
     }
 
     clearHistory(): void {
         this.messages.set([]);
         this.persistMessages();
+        try {
+            sessionStorage.removeItem(this.sessionStorageKey());
+        } catch {
+            // Ignore unavailable storage.
+        }
     }
 
     private queueAssistantRender(render: () => void) {
@@ -178,7 +358,7 @@ export class RecipeChatService {
         return this.assistantRenderQueue;
     }
 
-    private appendMessage(message: RecipeChatMessage): void {
+    private appendMessage(message: RecipeChatMessage, persist = true): void {
         const next = this.trimMessages([
             ...this.messages(),
             {
@@ -187,7 +367,9 @@ export class RecipeChatService {
             }
         ]);
         this.messages.set(next);
-        this.persistMessages();
+        if (persist) {
+            this.persistMessages();
+        }
     }
 
     private restoreMessages(): void {
@@ -203,6 +385,7 @@ export class RecipeChatService {
                     .filter(item => item?.sender && item?.content)
                     .map(item => ({
                         ...item,
+                        streaming: false,
                         createdAt: item.createdAt || new Date().toISOString()
                     }))));
             }

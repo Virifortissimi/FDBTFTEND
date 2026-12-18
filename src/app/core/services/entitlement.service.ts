@@ -31,6 +31,8 @@ export interface SubscriptionEntitlements {
     shoppingListGeneration: FeatureEntitlement;
     shoppingListInteraction: FeatureEntitlement;
     recipeFavorites: FeatureEntitlement;
+    mealPlanRegeneration: FeatureEntitlement;
+    photoMealEstimate: FeatureEntitlement;
     dashboardAnalyticsLevel: 'basic' | 'advanced' | 'coach';
     coursesAccessLevel: 'partial' | 'full';
     apiAccessRequiresApproval: boolean;
@@ -100,6 +102,9 @@ export class EntitlementService {
             shoppingListGeneration: this.normalizeFeature(features.shoppingListGeneration ?? raw?.shoppingListGeneration),
             shoppingListInteraction: this.normalizeFeature(features.shoppingListInteraction ?? raw?.shoppingListInteraction),
             recipeFavorites: this.normalizeFeature(features.recipeFavorites ?? raw?.recipeFavorites),
+            mealPlanRegeneration: this.normalizeFeature(features.mealPlanRegeneration ?? raw?.mealPlanRegeneration),
+            // Off unless the server says so: older servers do not send it.
+            photoMealEstimate: this.normalizeFeature(features.photoMealEstimate ?? raw?.photoMealEstimate, false),
             dashboardAnalyticsLevel: raw?.dashboardAnalyticsLevel ?? raw?.DashboardAnalyticsLevel ?? 'basic',
             coursesAccessLevel: raw?.coursesAccessLevel ?? raw?.CoursesAccessLevel ?? 'partial',
             apiAccessRequiresApproval: raw?.apiAccessRequiresApproval ?? raw?.ApiAccessRequiresApproval ?? true

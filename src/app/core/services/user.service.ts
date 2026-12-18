@@ -45,6 +45,33 @@ export class UserService {
         private cache: ClientCacheService
     ) { }
 
+    /**
+     * Sends the browser's IANA time zone (e.g. Africa/Lagos) once per browser session so the server
+     * uses the user's local day for weeks and "today". Failures are ignored.
+     */
+    syncTimeZone(): void {
+        let timeZone = '';
+        try {
+            timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? '';
+            if (!timeZone || sessionStorage.getItem('foodbot.time-zone.synced') === timeZone) {
+                return;
+            }
+        } catch {
+            return;
+        }
+
+        this.http.put<any>(`${this.apiUrl}/time-zone`, { timeZone }).subscribe({
+            next: () => {
+                try {
+                    sessionStorage.setItem('foodbot.time-zone.synced', timeZone);
+                } catch {
+                    // Ignore unavailable storage.
+                }
+            },
+            error: () => undefined
+        });
+    }
+
     getProfile(): Observable<any> {
         const cached = this.cache.get<UserProfile>(this.profileCacheKey);
         if (cached?.data) {

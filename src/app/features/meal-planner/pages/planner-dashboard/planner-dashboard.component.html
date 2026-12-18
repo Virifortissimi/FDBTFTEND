@@ -188,6 +188,14 @@
                     <small>{{ meal.type }} · {{ meal.time }}m · {{ meal.calories }} kcal</small>
                 </button>
             </div>
+
+            <div *ngIf="hasStructuredPlan" class="planner-regenerate-row">
+                <button type="button" class="btn-outline" [disabled]="regenerating() || !canRegenerate()"
+                    (click)="regenerate(selectedDay()!)">
+                    {{ regenerating() ? 'Regenerating…' : '↻ Regenerate this day' }}
+                </button>
+                <small class="type-body-s">Uses a daily regeneration, not a plan credit.</small>
+            </div>
         </div>
     </div>
 
@@ -211,6 +219,42 @@
                     <span>Time</span>
                     <strong>{{ selectedMeal()?.time || 0 }}m</strong>
                 </div>
+                <div *ngIf="selectedMeal()?.proteinG != null">
+                    <span>Protein</span>
+                    <strong>{{ selectedMeal()?.proteinG | number:'1.0-1' }}g</strong>
+                </div>
+                <div *ngIf="selectedMeal()?.carbsG != null">
+                    <span>Carbs</span>
+                    <strong>{{ selectedMeal()?.carbsG | number:'1.0-1' }}g</strong>
+                </div>
+                <div *ngIf="selectedMeal()?.fatG != null">
+                    <span>Fat</span>
+                    <strong>{{ selectedMeal()?.fatG | number:'1.0-1' }}g</strong>
+                </div>
+                <div *ngIf="selectedMeal()?.servings">
+                    <span>Servings</span>
+                    <strong>{{ selectedMeal()?.servings }}</strong>
+                </div>
+            </div>
+
+            <div *ngIf="selectedMeal()?.ingredients?.length" class="planner-ingredients">
+                <p class="type-overline">Ingredients
+                    <small *ngIf="selectedMeal()?.ingredientsSource === 'ai'">(AI estimate)</small>
+                    <small *ngIf="selectedMeal()?.ingredientsSource === 'recipe'">(from the recipe)</small>
+                </p>
+                <ul>
+                    <li *ngFor="let ingredient of selectedMeal()?.ingredients">
+                        {{ formatIngredient(ingredient) }}<span *ngIf="ingredient.approx" class="type-body-s"> (approx.)</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div *ngIf="hasStructuredPlan && dayFor(selectedMeal()!) as mealDay" class="planner-regenerate-row">
+                <button type="button" class="btn-outline" [disabled]="regenerating() || !canRegenerate()"
+                    (click)="regenerate(mealDay, selectedMeal()!)">
+                    {{ regenerating() ? 'Regenerating…' : '↻ Regenerate this meal' }}
+                </button>
+                <a *ngIf="selectedMeal()?.recipeSlug" class="btn-outline" [routerLink]="['/recipes', selectedMeal()?.recipeSlug]">View recipe</a>
             </div>
         </div>
     </div>

@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpEvent } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { catchError, defer, Observable, tap, throwError } from 'rxjs';
 import { ClientCacheService } from './client-cache.service';
@@ -72,6 +72,23 @@ export class NutritionService {
             logs => [{ ...meal, id: this.optimisticId(), time: new Date().toISOString(), source: 'manual' }, ...logs],
             () => this.http.post<any>(`${this.apiUrl}/log`, meal)
         );
+    }
+
+    /** Logs a meal confirmed from a photo estimate. The estimate id is the idempotency key, so retries never double-log. */
+    logPhotoMeal(meal: { name: string; type: string; calories: number; protein: number; carbs: number; fat: number }, estimateId: string): Observable<any> {
+        const idempotencyKey = `photo:${estimateId}`;
+        const body = { ...meal, source: 'photo_ai', estimateId, idempotencyKey };
+        return this.optimisticMutation(
+            logs => [{ ...meal, id: this.optimisticId(), time: new Date().toISOString(), source: 'photo_ai' }, ...logs],
+            () => this.http.post<any>(`${this.apiUrl}/log`, body, { headers: { 'Idempotency-Key': idempotencyKey } })
+        );
+    }
+
+    /** Uploads a (client-resized) meal photo for an itemised estimate. Emits upload progress events. */
+    estimatePhoto(photo: Blob): Observable<HttpEvent<any>> {
+        const form = new FormData();
+        form.append('photo', photo, 'meal.jpg');
+        return this.http.post<any>(`${this.apiUrl}/photo-estimate`, form, { reportProgress: true, observe: 'events' });
     }
 
     logWater(input: { amountMl: number; loggedAt?: string | null }): Observable<any> {

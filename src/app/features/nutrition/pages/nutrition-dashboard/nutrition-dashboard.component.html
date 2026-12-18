@@ -16,6 +16,9 @@
                 <button (click)="showExerciseModal = true" class="btn-outline">
                     Log Exercise
                 </button>
+                <button *ngIf="photoLogVisible()" (click)="showPhotoLog = true" class="btn-outline" id="photo-log-btn">
+                    📷 Log with photo
+                </button>
                 <button (click)="showAddModal = true" id="add-food-btn" class="btn-green">
                     Log Food
                 </button>
@@ -381,3 +384,7 @@
         </div>
     </div>
 </div>
+
+@if (showPhotoLog) {
+<app-photo-meal-log (close)="showPhotoLog = false" (logged)="onPhotoMealLogged()"></app-photo-meal-log>
+}

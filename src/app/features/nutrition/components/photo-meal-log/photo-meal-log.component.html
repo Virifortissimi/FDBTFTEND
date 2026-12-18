@@ -1,0 +1,97 @@
+<div class="photo-log-backdrop" (click)="close.emit()">
+    <div class="card photo-log-panel animate-slide-up" role="dialog" aria-modal="true" aria-labelledby="photo-log-title"
+        (click)="$event.stopPropagation()">
+        <div class="photo-log-header">
+            <div>
+                <p class="type-overline">Log with photo</p>
+                <h3 id="photo-log-title" class="type-title">
+                    {{ step() === 'review' ? 'Check the estimate' : 'Snap your plate' }}
+                </h3>
+            </div>
+            <button type="button" class="photo-log-close" aria-label="Close" (click)="close.emit()">✕</button>
+        </div>
+
+        @switch (step()) {
+        @case ('consent') {
+        <p class="type-body-s">
+            Your photo is sent to our AI provider (Groq) to estimate nutrition and is not stored by FoodBot.
+            We keep only the estimate, for 7 days, so you can edit it before logging.
+        </p>
+        <p class="type-body-s">Estimates are approximate. You always review and confirm before anything is logged.</p>
+        <div class="photo-log-actions">
+            <button type="button" class="btn-outline" (click)="close.emit()">Not now</button>
+            <button type="button" class="btn-green" (click)="acceptConsent()">I understand</button>
+        </div>
+        }
+        @case ('pick') {
+        <label class="photo-log-drop">
+            <input type="file" accept="image/*" capture="environment" (change)="onFileSelected($event)" hidden>
+            <span class="photo-log-drop-icon" aria-hidden="true">📷</span>
+            <strong>Take or choose a photo</strong>
+            <small class="type-body-s">One plate, good light, from above works best.</small>
+        </label>
+        }
+        @case ('uploading') {
+        <div class="photo-log-progress" role="status" aria-live="polite">
+            <p class="type-body-s">{{ progress() < 100 ? 'Uploading ' + progress() + '%' : 'Estimating your meal…' }}</p>
+            <div class="photo-log-bar"><div [style.width.%]="progress()"></div></div>
+            <button type="button" class="btn-outline btn-sm" (click)="cancelUpload()">Cancel</button>
+        </div>
+        }
+        @case ('error') {
+        <p class="photo-log-error" role="alert">{{ errorMessage() }}</p>
+        <div class="photo-log-actions">
+            <a *ngIf="showUpgrade()" routerLink="/pricing" class="btn-outline">See plans</a>
+            <button type="button" class="btn-green" (click)="retry()">Try another photo</button>
+        </div>
+        }
+        @case ('review') {
+        <div class="photo-log-meta">
+            <span class="tag" [class.tag-green]="estimate()?.confidence === 'high'">Confidence: {{ estimate()?.confidence }}</span>
+            <small class="type-body-s">AI estimate. Edit anything that looks wrong.</small>
+        </div>
+
+        <ul *ngIf="estimate()?.warnings?.length" class="photo-log-warnings" role="alert">
+            <li *ngFor="let warning of estimate()?.warnings">⚠️ {{ warning }}</li>
+        </ul>
+
+        <div class="photo-log-items">
+            <div *ngFor="let item of items(); let i = index" class="photo-log-item">
+                <div class="photo-log-item-head">
+                    <input class="form-input" [(ngModel)]="item.name" (ngModelChange)="touch()" aria-label="Food name">
+                    <button type="button" class="photo-log-remove" (click)="removeItem(i)" [attr.aria-label]="'Remove ' + item.name">✕</button>
+                </div>
+                <small class="type-body-s">{{ item.portionDescription }}<span *ngIf="item.flags.includes('macro_mismatch')"> · figures don't add up</span></small>
+                <div class="photo-log-grid">
+                    <label>g<input type="number" min="0" class="form-input" [(ngModel)]="item.estimatedGrams" (ngModelChange)="touch()"></label>
+                    <label>kcal<input type="number" min="0" class="form-input" [(ngModel)]="item.calories" (ngModelChange)="touch()"></label>
+                    <label>P<input type="number" min="0" class="form-input" [(ngModel)]="item.proteinG" (ngModelChange)="touch()"></label>
+                    <label>C<input type="number" min="0" class="form-input" [(ngModel)]="item.carbsG" (ngModelChange)="touch()"></label>
+                    <label>F<input type="number" min="0" class="form-input" [(ngModel)]="item.fatG" (ngModelChange)="touch()"></label>
+                </div>
+            </div>
+        </div>
+
+        <p *ngIf="estimate()?.notes" class="type-body-s">{{ estimate()?.notes }}</p>
+
+        <div class="photo-log-totals">
+            <strong>{{ totals().calories | number:'1.0-0' }} kcal</strong>
+            <span>P {{ totals().proteinG | number:'1.0-0' }}g · C {{ totals().carbsG | number:'1.0-0' }}g · F {{ totals().fatG | number:'1.0-0' }}g</span>
+        </div>
+
+        <label class="photo-log-type">Meal
+            <select class="form-input" [(ngModel)]="mealType">
+                <option *ngFor="let type of mealTypes" [value]="type">{{ type }}</option>
+            </select>
+        </label>
+
+        <div class="photo-log-actions">
+            <button type="button" class="btn-outline" (click)="close.emit()">Discard</button>
+            <button type="button" class="btn-green" [disabled]="logging() || !items().length" (click)="logMeal()">
+                {{ logging() ? 'Logging…' : 'Log meal' }}
+            </button>
+        </div>
+        }
+        }
+    </div>
+</div>

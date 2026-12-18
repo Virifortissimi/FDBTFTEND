@@ -158,8 +158,8 @@ export class RecipeChatPageComponent implements OnInit, OnDestroy, AfterViewChec
                 this.savingRecipe = false;
                 const data = response?.data;
                 this.savePlanName = data?.name || 'Weekly Plan';
-                this.savePlanWeekStart = data?.weekStart || new Date().toISOString().split('T')[0];
-                this.savePlanDays = this.normalizePlanDays(data);
+                this.savePlanWeekStart = MealPlanService.dateOnly(data?.weekStart || new Date().toISOString());
+                this.savePlanDays = MealPlanService.toDayPlans(data) ?? this.normalizePlanDays(data);
                 this.selectedSaveDayName = this.savePlanDays[0]?.name || '';
 
                 if (!this.savePlanDays.length) {
@@ -195,14 +195,16 @@ export class RecipeChatPageComponent implements OnInit, OnDestroy, AfterViewChec
             {
                 id: this.createClientId(),
                 title: this.recipeToSave.name,
-                type: 'Saved Recipe',
+                type: 'Dinner',
                 calories: this.getRecipeCalories(this.recipeToSave),
-                time: Number(this.recipeToSave.prepTimeMin || 0) + Number(this.recipeToSave.cookTimeMin || 0)
+                time: Number(this.recipeToSave.prepTimeMin || 0) + Number(this.recipeToSave.cookTimeMin || 0),
+                recipeId: this.recipeToSave.id || null,
+                servings: 1
             }
         ];
 
         this.savingRecipe = true;
-        this.mealPlanService.updatePlan(this.savePlanName, JSON.stringify({ weekDays: this.savePlanDays }), this.savePlanWeekStart).subscribe({
+        this.mealPlanService.updateDays(this.savePlanName, this.savePlanWeekStart, MealPlanService.toDayInputs(this.savePlanDays)).subscribe({
             next: () => {
                 this.savingRecipe = false;
                 this.toastService.success('Recipe saved to your meal plan.');
@@ -213,6 +215,14 @@ export class RecipeChatPageComponent implements OnInit, OnDestroy, AfterViewChec
                 this.toastService.error('Could not save recipe to meal plan.');
             }
         });
+    }
+
+    confirmAction(actionId: string): void {
+        void this.chatService.confirmAction(actionId);
+    }
+
+    rejectAction(actionId: string): void {
+        void this.chatService.rejectAction(actionId);
     }
 
     private scrollToBottom(): void {

@@ -10,17 +10,20 @@ Use `Feature Builder` and `UI Steward`.
 
 ## Coding Rules
 
-- Preserve the rule-based conversational model unless a task explicitly changes the backend behavior.
+- The backend runs either the AI agent or the rule-based chat (config flag `Ai:Agent:Enabled`). Ask the hub with `GetChatMode()` and use `SendAgentMessage` only in agent mode; keep `SendMessage` working for basic mode and older servers.
+- Writes (save to plan, shopping list, log meal) never happen from a model reply. They arrive as `ConfirmAction` cards and run only after the user presses Confirm (`ConfirmAction(actionId)`); Cancel calls `RejectAction`.
+- Be honest about the model: in agent mode say answers are AI-generated and may be wrong; in basic mode do not imply AI.
 - Loading, typing, and scroll behavior should support reading comfort, not just message delivery.
 - Do not force-scroll users to the bottom if they have intentionally moved upward to read older messages.
-- Brand language should reflect the product direction and not imply AI where the experience is intentionally rule-based.
 
 ## Integration Rules
 
 - If auth token handling changes, verify hub or chat connection behavior.
 - If message shape changes, verify the UI service, page state, and branding copy together.
+- Hub events are additive: `ReceiveMessage`/`ReceiveRecipe` stay the final reply and recipe cards; `ReceiveDelta`, `ToolStatus`, `ConfirmAction`, `ActionResult` and `ReceiveMode` are agent-only. The Flutter app consumes the same hub, so do not rename events.
 
 ## Learned Constraints
 
 - Auto-scroll rules must respect user intent or the chat becomes frustrating during longer sessions.
-- “Thinking” or typing states are a UX layer and should not falsely imply a different backend model than what is actually implemented.
+- The final `ReceiveMessage` replaces the streamed text: the server may append an allergy warning the stream did not contain.
+- The agent session id lives in `sessionStorage` per user; clearing the chat also clears it so the next message starts a fresh server session.
