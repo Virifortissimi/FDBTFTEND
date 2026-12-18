@@ -26,10 +26,6 @@ const PUBLIC_PAGE_META: Record<string, { title: string; description: string; noi
         title: 'Contact Us',
         description: 'Get help with your FoodBot account, send feedback, or talk to us about partnerships and API access.'
     },
-    '/careers': {
-        title: 'Careers',
-        description: 'Work with the team building practical nutrition tools for African food.'
-    },
     '/privacy-policy': {
         title: 'Privacy Policy',
         description: 'How FoodBot collects, uses and protects your personal information.'

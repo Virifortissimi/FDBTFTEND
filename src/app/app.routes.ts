@@ -56,7 +56,8 @@ export const routes: Routes = [
     { path: 'api-docs', loadComponent: () => import('./features/developers/pages/api-docs-page/api-docs-page.component').then(m => m.ApiDocsPageComponent) },
     { path: 'about', loadComponent: () => import('./features/corporate/pages/about-page/about-page.component').then(m => m.AboutPageComponent) },
     { path: 'contact', loadComponent: () => import('./features/corporate/pages/contact-page/contact-page.component').then(m => m.ContactPageComponent) },
-    { path: 'careers', loadComponent: () => import('./features/corporate/pages/careers-page/careers-page.component').then(m => m.CareersPageComponent) },
+    // Careers had no open roles; old links land on the about page.
+    { path: 'careers', redirectTo: 'about', pathMatch: 'full' },
     { path: 'help', loadComponent: () => import('./features/corporate/pages/help-center/help-center.component').then(m => m.HelpCenterComponent) },
     { path: 'legal', loadComponent: () => import('./features/corporate/pages/legal-page/legal-page.component').then(m => m.LegalPageComponent) },
     { path: 'privacy-policy', loadComponent: () => import('./features/corporate/pages/legal-page/legal-page.component').then(m => m.LegalPageComponent) },

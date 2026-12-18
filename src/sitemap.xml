@@ -9,7 +9,6 @@
   <url><loc>https://foodbot.ng/help</loc><priority>0.6</priority></url>
   <url><loc>https://foodbot.ng/contact</loc><priority>0.5</priority></url>
   <url><loc>https://foodbot.ng/auth/register</loc><priority>0.5</priority></url>
-  <url><loc>https://foodbot.ng/careers</loc><priority>0.3</priority></url>
   <url><loc>https://foodbot.ng/api-docs</loc><priority>0.3</priority></url>
   <url><loc>https://foodbot.ng/privacy-policy</loc><priority>0.2</priority></url>
   <url><loc>https://foodbot.ng/terms-of-service</loc><priority>0.2</priority></url>

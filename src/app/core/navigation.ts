@@ -30,7 +30,6 @@ export const RESOURCE_LINKS: NavLink[] = [
 
 export const COMPANY_LINKS: NavLink[] = [
   { label: 'About', link: '/about' },
-  { label: 'Careers', link: '/careers' },
   { label: 'Contact', link: '/contact' }
 ];
 
