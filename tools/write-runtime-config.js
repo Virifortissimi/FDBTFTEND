@@ -26,6 +26,12 @@ const runtimeConfig = compact({
     expiresAtUtc: env.FOODBOT_AUTH_FALLBACK_EXPIRES_AT_UTC,
   }),
   authSigningPublicKeySpkiBase64: env.FOODBOT_AUTH_SIGNING_PUBLIC_KEY_SPKI_BASE64,
+  sentry: compact({
+    dsn: env.FOODBOT_SENTRY_DSN,
+    environment: env.FOODBOT_SENTRY_ENVIRONMENT,
+    release: env.FOODBOT_SENTRY_RELEASE,
+    tracesSampleRate: parseNumber(env.FOODBOT_SENTRY_TRACES_SAMPLE_RATE),
+  }),
 });
 
 fs.writeFileSync(
@@ -87,6 +93,15 @@ function compact(value) {
       return true;
     })
   );
+}
+
+function parseNumber(value) {
+  if (value == null || value === '') {
+    return undefined;
+  }
+
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : undefined;
 }
 
 function parseBoolean(value) {

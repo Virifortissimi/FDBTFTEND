@@ -11,6 +11,12 @@ type RuntimeConfig = {
         expiresAtUtc?: string;
     };
     authSigningPublicKeySpkiBase64?: string;
+    sentry?: {
+        dsn?: string;
+        environment?: string;
+        release?: string;
+        tracesSampleRate?: number;
+    };
 };
 
 const runtimeConfig = (globalThis as typeof globalThis & { __FOODBOT_CONFIG__?: RuntimeConfig }).__FOODBOT_CONFIG__ || {};
@@ -24,8 +30,24 @@ export const environment = {
         whatsappUrl: runtimeConfig.aiCoach?.whatsappUrl || processEnv['FOODBOT_AI_COACH_WHATSAPP_URL'] || ''
     },
     authEncryptionFallback: runtimeConfig.authEncryptionFallback,
-    authSigningPublicKeySpkiBase64: runtimeConfig.authSigningPublicKeySpkiBase64
+    authSigningPublicKeySpkiBase64: runtimeConfig.authSigningPublicKeySpkiBase64,
+    // Error reporting stays off while dsn is empty (the default). Set it per environment through runtime config.
+    sentry: {
+        dsn: runtimeConfig.sentry?.dsn || processEnv['FOODBOT_SENTRY_DSN'] || '',
+        environment: runtimeConfig.sentry?.environment || processEnv['FOODBOT_SENTRY_ENVIRONMENT'] || 'production',
+        release: runtimeConfig.sentry?.release || processEnv['FOODBOT_SENTRY_RELEASE'] || '',
+        tracesSampleRate: runtimeConfig.sentry?.tracesSampleRate ?? parseRuntimeNumber(processEnv['FOODBOT_SENTRY_TRACES_SAMPLE_RATE']) ?? 0
+    }
 };
+
+function parseRuntimeNumber(value: string | undefined): number | undefined {
+    if (value == null || value === '') {
+        return undefined;
+    }
+
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : undefined;
+}
 
 function parseRuntimeBoolean(value: string | undefined): boolean | undefined {
     if (value == null || value === '') {

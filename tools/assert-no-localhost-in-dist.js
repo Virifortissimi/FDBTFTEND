@@ -11,6 +11,11 @@ const blockedPatterns = [
   /https?:\/\/0\.0\.0\.0\b/i,
   /https?:\/\/\[::1\]/i,
 ];
+// Known library defaults that are never used as the app's API address. Sentry's Spotlight
+// integration (a local debugging sidecar, off unless enabled) ships this default URL.
+const allowedLocalUrls = [
+  'http://localhost:8969/stream',
+];
 const scannedExtensions = new Set([
   '.html',
   '.js',
@@ -32,7 +37,10 @@ function scanFile(filePath) {
     return;
   }
 
-  const content = fs.readFileSync(filePath, 'utf8');
+  let content = fs.readFileSync(filePath, 'utf8');
+  for (const allowed of allowedLocalUrls) {
+    content = content.split(allowed).join('');
+  }
   const matchedPattern = blockedPatterns.find((pattern) => pattern.test(content));
   if (matchedPattern) {
     offenders.push(path.relative(distRoot, filePath));

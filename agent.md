@@ -29,3 +29,4 @@ Use `Docs Keeper` for API docs and developer-facing content.
 - Some page-specific styles are better placed in global styles to avoid Angular component CSS budget warnings.
 - Logged-in shell changes affect many routes at once, so navigation, footer, sidebar, and modal behavior should be considered together.
 - The custom API docs are first-class UI, not generated output, so content structure matters as much as visuals.
+- Error reporting lives in `core/observability/error-reporting.ts`. Import `@sentry/angular` only there and only through the lazy `import()`: a static import adds about 170 kB to the initial bundle even when no DSN is set. Sentry stays off unless `sentry.dsn` is set in runtime config, and breadcrumbs must never keep query strings or headers.
