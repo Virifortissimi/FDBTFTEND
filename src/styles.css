@@ -2211,6 +2211,10 @@
     flex-shrink: 0;
 }
 
+.app-sidebar__brand-mark {
+    background: var(--accent);
+}
+
 .app-sidebar__brand-mark img {
     width: 1.35rem;
     height: 1.35rem;

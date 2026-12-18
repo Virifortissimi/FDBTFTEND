@@ -11,15 +11,9 @@ import { ToastService } from '../../../core/services/toast.service';
       @for (toast of toastService.toasts$ | async; track toast.id) {
         <div class="toast" [class]="toast.type" @slideIn>
           <div class="toast-content">
-            <span class="toast-icon">
-              @if (toast.type === 'success') { ✅ }
-              @else if (toast.type === 'error') { ❌ }
-              @else if (toast.type === 'warning') { ⚠️ }
-              @else { ℹ️ }
-            </span>
             <span class="toast-message">{{ toast.message }}</span>
           </div>
-          <button class="toast-close" (click)="toastService.remove(toast.id)">
+          <button type="button" class="toast-close" aria-label="Dismiss" (click)="toastService.remove(toast.id)">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
           </button>
         </div>
@@ -77,7 +71,7 @@ import { ToastService } from '../../../core/services/toast.service';
     .toast-close {
       background: transparent;
       border: none;
-      color: rgba(255, 255, 255, 0.7);
+      color: var(--ink-secondary);
       cursor: pointer;
       padding: 0.25rem;
       border-radius: var(--radius);

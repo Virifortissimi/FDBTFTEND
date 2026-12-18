@@ -13,11 +13,11 @@ export interface NavLink {
 
 /** Product pages, shown in the navbar's Product menu and the footer. */
 export const PRODUCT_LINKS: NavLink[] = [
-  { label: 'Meal Planner', link: '/meal-planner', icon: 'calendar' },
+  { label: 'Meal planner', link: '/meal-planner', icon: 'calendar' },
   { label: 'Recipes', link: '/recipes', icon: 'book' },
-  { label: 'Recipe Chat', link: '/recipe-chat', icon: 'chat' },
-  { label: 'Health Tracking', link: '/nutrition', icon: 'heart' },
-  { label: 'Shopping List', link: '/shopping-list', icon: 'cart' }
+  { label: 'Recipe chat', link: '/recipe-chat', icon: 'chat' },
+  { label: 'Health tracking', link: '/nutrition', icon: 'heart' },
+  { label: 'Shopping list', link: '/shopping-list', icon: 'cart' }
 ];
 
 /** Resource pages, shown in the navbar's Resources menu and the footer. */
@@ -25,19 +25,19 @@ export const RESOURCE_LINKS: NavLink[] = [
   { label: 'Pricing', link: '/pricing', icon: 'sparkles' },
   { label: 'Learn', link: '/learn' },
   { label: 'Integrations', link: '/integrations' },
-  { label: 'API Reference', link: '/api-docs' }
+  { label: 'API reference', link: '/api-docs' }
 ];
 
 export const COMPANY_LINKS: NavLink[] = [
-  { label: 'About Us', link: '/about' },
+  { label: 'About', link: '/about' },
   { label: 'Careers', link: '/careers' },
   { label: 'Contact', link: '/contact' }
 ];
 
 export const LEGAL_LINKS: NavLink[] = [
-  { label: 'Privacy Policy', link: '/privacy-policy' },
-  { label: 'Terms of Service', link: '/terms-of-service' },
-  { label: 'Help Center', link: '/help' }
+  { label: 'Privacy policy', link: '/privacy-policy' },
+  { label: 'Terms of service', link: '/terms-of-service' },
+  { label: 'Help center', link: '/help' }
 ];
 
 /** The signed-in sidebar: the dashboard, every product page, courses and pricing. */

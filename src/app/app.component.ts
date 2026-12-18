@@ -24,7 +24,7 @@ import { APP_SIDEBAR_LINKS, isPrivatePath } from './core/navigation';
 export class AppComponent {
   title = 'FoodbotUI';
   protected readonly sidebarItems = APP_SIDEBAR_LINKS;
-  protected readonly coachButtonLabel = 'Chat with AI Coach';
+  protected readonly coachButtonLabel = 'Ask the AI coach';
   protected readonly aiCoachEnabled = environment.aiCoach.enabled;
   protected readonly coachActionLoading = signal(false);
   protected readonly coachModalOpen = signal(false);

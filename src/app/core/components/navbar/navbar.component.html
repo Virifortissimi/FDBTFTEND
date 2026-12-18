@@ -67,15 +67,15 @@
         </div>
       </div>
 
-      <a routerLink="/about" routerLinkActive="active" class="nav-link">About Us</a>
-      <a routerLink="/contact" routerLinkActive="active" class="nav-link">Contact Us</a>
+      <a routerLink="/about" routerLinkActive="active" class="nav-link">About</a>
+      <a routerLink="/contact" routerLinkActive="active" class="nav-link">Contact</a>
     </div>
 
     <!-- Desktop Auth / Profile -->
     <div class="hidden md:flex items-center gap-3">
       <ng-container *ngIf="!authService.token(); else signedInActions">
         <a routerLink="/auth/login" class="nav-link">Log in</a>
-        <a routerLink="/auth/register" class="btn-dark btn-sm">Get Started</a>
+        <a routerLink="/auth/register" class="btn-dark btn-sm">Get started</a>
       </ng-container>
 
       <ng-template #signedInActions>
@@ -88,13 +88,13 @@
       <!-- User Dropdown -->
       <div *ngIf="authService.token()" class="relative">
         <button type="button" (click)="userDropdownOpen = !userDropdownOpen" aria-label="Account menu" aria-haspopup="true" [attr.aria-expanded]="userDropdownOpen"
-          class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold shadow-lg hover:scale-105 transition-transform"
-          style="background: var(--green-600);">
+          class="w-10 h-10 flex items-center justify-center font-semibold"
+          style="border-radius: 50%; background: var(--accent); color: var(--on-accent);">
           {{userInitial}}
         </button>
 
-        <div *ngIf="userDropdownOpen" class="card-glass absolute right-0 mt-2 w-48 py-2 animate-slide-up"
-          style="z-index: 200;">
+        <div *ngIf="userDropdownOpen" class="card-glass absolute right-0 mt-2 w-48 animate-slide-up"
+          style="z-index: 200; padding: 0.25rem; box-shadow: var(--shadow-overlay);">
           <a routerLink="/dashboard" (click)="userDropdownOpen=false"
             class="block px-4 py-2 text-sm hover:bg-[var(--surface-hover)] transition-colors"
             style="color: var(--ink-secondary);">Dashboard</a>
@@ -103,7 +103,7 @@
             style="color: var(--ink-secondary);">Settings</a>
           <a routerLink="/shopping-list" (click)="userDropdownOpen=false"
             class="block px-4 py-2 text-sm hover:bg-[var(--surface-hover)] transition-colors"
-            style="color: var(--ink-secondary);">Shopping List</a>
+            style="color: var(--ink-secondary);">Shopping list</a>
         </div>
       </div>
 
@@ -120,7 +120,7 @@
     </div>
 
     <!-- Mobile Hamburger -->
-    <button type="button" class="md:hidden p-2 rounded-lg transition-colors" style="color: var(--ink-secondary);"
+    <button type="button" class="md:hidden p-2 rounded transition-colors" style="color: var(--ink-secondary);"
       (click)="mobileOpen = !mobileOpen" aria-label="Toggle menu" [attr.aria-expanded]="mobileOpen">
       <svg *ngIf="!mobileOpen" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -143,7 +143,7 @@
 
     <ng-container *ngIf="authService.token()">
       <a routerLink="/dashboard" (click)="mobileOpen=false" class="nav-link block">Dashboard</a>
-      <a routerLink="/shopping-list" (click)="mobileOpen=false" class="nav-link block">Shopping List</a>
+      <a routerLink="/shopping-list" (click)="mobileOpen=false" class="nav-link block">Shopping list</a>
     </ng-container>
 
     <div class="nav-mobile-group">
@@ -160,21 +160,20 @@
       </a>
     </div>
 
-    <a routerLink="/about" (click)="mobileOpen=false" class="nav-link block">About Us</a>
-    <a routerLink="/contact" (click)="mobileOpen=false" class="nav-link block">Contact Us</a>
+    <a routerLink="/about" (click)="mobileOpen=false" class="nav-link block">About</a>
+    <a routerLink="/contact" (click)="mobileOpen=false" class="nav-link block">Contact</a>
 
     <hr style="border-color: var(--border-subtle);" />
 
     <ng-container *ngIf="!authService.token()">
       <a routerLink="/auth/login" (click)="mobileOpen=false" class="btn-outline block text-center w-full">Log in</a>
-      <a routerLink="/auth/register" (click)="mobileOpen=false" class="btn-green block text-center w-full mt-2">Get
-        Started</a>
+      <a routerLink="/auth/register" (click)="mobileOpen=false" class="btn-green block text-center w-full mt-2">Get started</a>
     </ng-container>
 
     <ng-container *ngIf="authService.token()">
       <a routerLink="/profile" (click)="mobileOpen=false" class="nav-link block">Settings</a>
       <button (click)="logout()" class="btn-outline w-full mt-2"
-        style="color: var(--color-error); border-color: var(--color-error);">Sign Out</button>
+        style="color: var(--color-error); border-color: var(--color-error);">Log out</button>
     </ng-container>
   </div>
 </nav>

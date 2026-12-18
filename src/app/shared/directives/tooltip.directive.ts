@@ -47,15 +47,15 @@ export class TooltipDirective implements OnDestroy {
         this.renderer.appendChild(this.tooltipEl, this.renderer.createText(this.tooltipContent));
 
         this.renderer.setStyle(this.tooltipEl, 'position', 'absolute');
-        this.renderer.setStyle(this.tooltipEl, 'background', '#1a1a1a');
+        this.renderer.setStyle(this.tooltipEl, 'background', '#171717');
         this.renderer.setStyle(this.tooltipEl, 'color', '#fff');
         this.renderer.setStyle(this.tooltipEl, 'padding', '8px 12px');
-        this.renderer.setStyle(this.tooltipEl, 'border-radius', '8px');
+        this.renderer.setStyle(this.tooltipEl, 'border-radius', '6px');
         this.renderer.setStyle(this.tooltipEl, 'font-size', '12px');
         this.renderer.setStyle(this.tooltipEl, 'z-index', '1000');
         this.renderer.setStyle(this.tooltipEl, 'width', '200px');
         this.renderer.setStyle(this.tooltipEl, 'pointer-events', 'none');
-        this.renderer.setStyle(this.tooltipEl, 'box-shadow', '0 4px 6px -1px rgb(0 0 0 / 0.1)');
+        this.renderer.setStyle(this.tooltipEl, 'box-shadow', '0 8px 24px rgba(0, 0, 0, 0.08)');
 
         this.renderer.appendChild(this.doc.body, this.tooltipEl);
 

@@ -12,7 +12,7 @@
   <div class="beta-banner__inner">
     <span class="beta-banner__label">Beta</span>
     <a href="https://forms.gle/hBsdampcdc9gS6z38" target="_blank" rel="noopener noreferrer">
-      FoodBot is in beta. Drop your thoughts and suggestions here.
+      FoodBot is in beta. Tell us what you think.
     </a>
   </div>
 </div>
@@ -32,7 +32,6 @@
             </span>
             <span *ngIf="!sidebarCollapsed()" class="app-sidebar__brand-copy">
               <strong>FoodBot</strong>
-              <small>App Navigation</small>
             </span>
           </a>
 
@@ -123,8 +122,8 @@
             <button
               type="button"
               class="app-sidebar__utility app-sidebar__utility--danger"
-              aria-label="Logout"
-              title="Logout"
+              aria-label="Log out"
+              title="Log out"
               (click)="signOut()">
               <span class="app-sidebar__utility-icon" aria-hidden="true">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -133,7 +132,7 @@
                   <path d="M21 12H9" />
                 </svg>
               </span>
-              <span *ngIf="!sidebarCollapsed()">Logout</span>
+              <span *ngIf="!sidebarCollapsed()">Log out</span>
             </button>
           </div>
         </div>
@@ -141,7 +140,7 @@
 
       <main class="app-shell__content">
         <div class="app-shell__mobile-topbar">
-          <button type="button" class="app-shell__menu-btn" (click)="toggleMobileSidebar()">
+          <button type="button" class="app-shell__menu-btn" aria-label="Open menu" (click)="toggleMobileSidebar()">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
               stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 12h18" />
@@ -158,7 +157,7 @@
   </ng-container>
 
   <ng-template #publicShell>
-    <main class="min-h-screen bg-neutral-50">
+    <main class="min-h-screen" style="background: var(--surface-base);">
       <router-outlet></router-outlet>
     </main>
   </ng-template>
@@ -214,8 +213,7 @@
   [class.is-maximized]="coachModalMaximized()">
   <header class="coach-modal__header">
     <div>
-      <p class="coach-modal__eyebrow">Premium Coach</p>
-      <h2 class="coach-modal__title">AI Coach</h2>
+      <h2 class="coach-modal__title">AI coach</h2>
     </div>
     <div class="coach-modal__actions">
       <button
@@ -295,7 +293,7 @@
         [(ngModel)]="coachDraft"
         rows="3"
         class="coach-modal__input"
-        placeholder="Ask about meals, cravings, macros, or healthy habits..."
+        placeholder="Ask about meals, macros or habits"
         (keydown)="onCoachComposerKeydown($event)"></textarea>
       <button
         type="button"

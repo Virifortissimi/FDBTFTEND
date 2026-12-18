@@ -1,70 +1,52 @@
-<footer style="background: var(--surface-base); border-top: 1px solid var(--border-subtle); padding: 5rem 0 3rem;">
-  <div style="max-width: 1280px; margin: 0 auto; padding: 0 2rem;">
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-12">
-      <!-- Brand -->
-      <div class="space-y-5">
-        <div class="flex items-center gap-2">
-          <img
-            src="https://res.cloudinary.com/virifortissimi/image/upload/v1780138048/Foodbot/logo-colored.png"
-            alt="FoodBot"
-            width="36"
-            height="36"
-            loading="lazy"
-            decoding="async"
-            style="display: block; height: 2.25rem; width: auto;">
-          <div>
-            <span class="type-body-s" style="display: block;">by <a href="https://scalefort.africa" target="_blank" rel="noreferrer" style="color: var(--green-600); text-decoration: none; font-weight: 700;">Scalefort</a></span>
-          </div>
-        </div>
-        <p class="type-body-s" style="max-width: 260px;">
-          AI meal planning and nutrition tracking built for Nigerian and African food. Plan meals, shop smarter and eat better.
-        </p>
-        <div class="flex flex-wrap gap-4">
-          <a href="https://foodbot.ng" target="_blank" rel="noreferrer" class="type-body-s" style="text-decoration: none; color: var(--green-600); font-weight: 700;">foodbot.ng</a>
-        </div>
-        <!-- Newsletter -->
-        <div style="padding-top: 0.5rem;">
-          <label class="form-label" for="footer-newsletter-email">Join our newsletter</label>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__grid">
+      <div class="site-footer__brand">
+        <img
+          src="https://res.cloudinary.com/virifortissimi/image/upload/v1780138048/Foodbot/logo-colored.png"
+          alt="FoodBot"
+          width="36"
+          height="36"
+          loading="lazy"
+          decoding="async"
+          style="display: block; height: 2rem; width: auto;">
+        <p class="type-body-s">Meal planning and nutrition tracking for Nigerian and African food.</p>
+        <div>
+          <label class="form-label" for="footer-newsletter-email">Newsletter</label>
           <div class="flex gap-2">
-            <input id="footer-newsletter-email" [(ngModel)]="newsletterEmail" type="email" autocomplete="email" placeholder="Email address" class="form-input" style="height: 42px; flex: 1;">
-            <button class="btn-green btn-sm" type="button" [disabled]="subscribing || !newsletterEmail.trim()" (click)="joinNewsletter()">
+            <input id="footer-newsletter-email" [(ngModel)]="newsletterEmail" type="email" autocomplete="email" placeholder="Email address" class="form-input" style="flex: 1;">
+            <button class="btn-dark" type="button" [disabled]="subscribing || !newsletterEmail.trim()" (click)="joinNewsletter()">
               {{ subscribing ? 'Joining...' : 'Join' }}
             </button>
           </div>
         </div>
       </div>
 
-      <div class="space-y-5">
+      <nav aria-label="Product">
         <p class="footer-section-label">Product</p>
-        <ul class="space-y-3" style="list-style: none; padding: 0;">
-          <li *ngFor="let item of productLinks.concat(resourceLinks)">
-            <a [routerLink]="item.link" class="type-body-s" style="text-decoration: none;">{{ item.label }}</a>
-          </li>
+        <ul class="site-footer__list">
+          <li *ngFor="let item of productLinks"><a [routerLink]="item.link">{{ item.label }}</a></li>
         </ul>
-      </div>
+      </nav>
 
-      <div class="space-y-5">
+      <nav aria-label="Resources">
+        <p class="footer-section-label">Resources</p>
+        <ul class="site-footer__list">
+          <li *ngFor="let item of resourceLinks"><a [routerLink]="item.link">{{ item.label }}</a></li>
+        </ul>
+      </nav>
+
+      <nav aria-label="Company">
         <p class="footer-section-label">Company</p>
-        <ul class="space-y-3" style="list-style: none; padding: 0;">
-          <li *ngFor="let item of companyLinks">
-            <a [routerLink]="item.link" class="type-body-s" style="text-decoration: none;">{{ item.label }}</a>
-          </li>
+        <ul class="site-footer__list">
+          <li *ngFor="let item of companyLinks"><a [routerLink]="item.link">{{ item.label }}</a></li>
+          <li *ngFor="let item of legalLinks"><a [routerLink]="item.link">{{ item.label }}</a></li>
         </ul>
-      </div>
-
-      <div class="space-y-5">
-        <p class="footer-section-label">Legal</p>
-        <ul class="space-y-3" style="list-style: none; padding: 0;">
-          <li *ngFor="let item of legalLinks">
-            <a [routerLink]="item.link" class="type-body-s" style="text-decoration: none;">{{ item.label }}</a>
-          </li>
-        </ul>
-      </div>
+      </nav>
     </div>
 
-    <div class="flex flex-col md:flex-row justify-between items-center gap-4"
-      style="border-top: 1px solid var(--border-subtle); margin-top: 4rem; padding-top: 2rem;">
-      <p class="type-body-s">&copy; 2026 FoodBot by Scalefort. All rights reserved.</p>
-    </div>
+    <p class="site-footer__legal type-body-s">
+      &copy; 2026 FoodBot by <a href="https://scalefort.africa" target="_blank" rel="noreferrer">Scalefort</a>.
+    </p>
   </div>
 </footer>
