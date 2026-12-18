@@ -2,18 +2,18 @@
 .photo-log-panel { width: 100%; max-width: 34rem; max-height: 90vh; overflow-y: auto; display: flex; flex-direction: column; gap: 1rem; }
 .photo-log-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
 .photo-log-close, .photo-log-remove { border: none; background: none; cursor: pointer; color: var(--ink-placeholder); padding: 0.4rem; }
-.photo-log-drop { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; padding: 2rem 1rem; border: 2px dashed var(--border-default); border-radius: 1rem; cursor: pointer; text-align: center; }
+.photo-log-drop { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; padding: 2rem 1rem; border: 2px dashed var(--border-default); border-radius: var(--radius); cursor: pointer; text-align: center; }
 .photo-log-drop:hover, .photo-log-drop:focus-within { border-color: var(--green-500); }
 .photo-log-drop-icon { font-size: 2rem; }
 .photo-log-progress { display: flex; flex-direction: column; gap: 0.75rem; align-items: flex-start; }
-.photo-log-bar { width: 100%; height: 0.5rem; border-radius: 999px; background: var(--surface-subtle); overflow: hidden; }
+.photo-log-bar { width: 100%; height: 0.5rem; border-radius: var(--radius); background: var(--surface-subtle); overflow: hidden; }
 .photo-log-bar div { height: 100%; background: var(--green-500); transition: width 150ms ease; }
 .photo-log-error { color: var(--color-error); }
 .photo-log-actions { display: flex; justify-content: flex-end; gap: 0.75rem; flex-wrap: wrap; }
 .photo-log-meta { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
-.photo-log-warnings { margin: 0; padding: 0.75rem; border-radius: 0.75rem; background: #fff7ed; color: #9a3412; list-style: none; font-size: 0.85rem; }
+.photo-log-warnings { margin: 0; padding: 0.75rem; border-radius: var(--radius); background: #fff7ed; color: #9a3412; list-style: none; font-size: 0.85rem; }
 .photo-log-items { display: flex; flex-direction: column; gap: 0.75rem; }
-.photo-log-item { border: 1px solid var(--border-subtle); border-radius: 0.75rem; padding: 0.75rem; display: flex; flex-direction: column; gap: 0.4rem; }
+.photo-log-item { border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: 0.75rem; display: flex; flex-direction: column; gap: 0.4rem; }
 .photo-log-item-head { display: flex; gap: 0.5rem; align-items: center; }
 .photo-log-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.4rem; }
 .photo-log-grid label { display: flex; flex-direction: column; font-size: 0.7rem; color: var(--ink-secondary); }

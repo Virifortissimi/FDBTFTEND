@@ -14,7 +14,7 @@
             <div class="flex items-center gap-4">
                 <div class="hidden md:flex flex-col items-end">
                     <span class="type-overline">Weekly Total</span>
-                    <span style="font-size: 1.25rem; font-weight: 800; color: var(--ink-primary);">{{
+                    <span style="font-size: 1.25rem; font-weight: 700; color: var(--ink-primary);">{{
                         weeklyCalories.toLocaleString() }}
                         <span class="type-body-s" style="color: var(--green-600);">kcal</span>
                     </span>
@@ -107,7 +107,7 @@
                 </div>
 
                 <div cdkDropList [cdkDropListData]="day.meals" (cdkDropListDropped)="drop($event)"
-                    style="min-height: 28rem; display: flex; flex-direction: column; gap: 0.5rem; padding: 0.5rem; border-radius: 1rem; border: 1.5px dashed var(--border-subtle); background: var(--surface-subtle); transition: border-color 200ms, background 200ms;"
+                    style="min-height: 28rem; display: flex; flex-direction: column; gap: 0.5rem; padding: 0.5rem; border-radius: var(--radius); border: 1.5px dashed var(--border-subtle); background: var(--surface-subtle); transition: border-color 200ms, background 200ms;"
                     class="group hover:border-green-300">
                     @for (meal of day.meals; track meal.id) {
                     <div cdkDrag class="card card-hover meal-card"
@@ -146,7 +146,7 @@
                         </button>
 
                         <div *cdkDragPlaceholder
-                            style="border: 2px dashed var(--green-200); border-radius: 0.75rem; height: 5rem; background: var(--green-50); opacity: 0.5;">
+                            style="border: 2px dashed var(--green-200); border-radius: var(--radius); height: 5rem; background: var(--green-50); opacity: 0.5;">
                         </div>
                     </div>
                     }
@@ -289,7 +289,7 @@
         background: transparent;
         color: var(--green-700);
         font-size: 0.72rem;
-        font-weight: 900;
+        font-weight: 700;
         cursor: pointer;
     }
 
@@ -297,14 +297,14 @@
         width: 9rem;
         height: 9rem;
         margin-bottom: 1.25rem;
-        border-radius: 50%;
+        border-radius: var(--radius);
         background: var(--green-50);
         color: var(--green-600);
         display: flex;
         align-items: center;
         justify-content: center;
         font-size: 3rem;
-        font-weight: 800;
+        font-weight: 700;
         border: 1px solid var(--green-100);
     }
 
@@ -339,7 +339,7 @@
     .planner-modal-close {
         width: 2rem;
         height: 2rem;
-        border-radius: 999px;
+        border-radius: var(--radius);
         border: 1px solid var(--border-subtle);
         background: var(--surface-base);
         color: var(--ink-secondary);
@@ -353,11 +353,11 @@
 
     .day-detail-summary span,
     .meal-detail-grid div {
-        border-radius: 1rem;
+        border-radius: var(--radius);
         background: var(--green-50);
         color: var(--green-800);
         padding: 0.875rem;
-        font-weight: 900;
+        font-weight: 700;
         text-align: center;
     }
 
@@ -368,7 +368,7 @@
         width: 100%;
         padding: 0.9rem;
         border: 1px solid var(--border-subtle);
-        border-radius: 1rem;
+        border-radius: var(--radius);
         background: var(--surface-base);
         text-align: left;
     }
@@ -401,8 +401,6 @@
 
     .meal-detail-grid span {
         font-size: 0.7rem;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
         color: var(--green-700);
     }
 

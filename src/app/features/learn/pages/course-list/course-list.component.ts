@@ -28,10 +28,10 @@ import { StaggerDirective } from '../../../../shared/directives/stagger.directiv
               <span class="tag" 
                     [style.background]="course.tierRequired === 'Pro' ? 'var(--green-500)' : 'var(--green-50)'"
                     [style.color]="course.tierRequired === 'Pro' ? 'white' : 'var(--green-600)'"
-                    style="font-size: 0.625rem; font-weight: 800; padding: 0.25rem 0.75rem;">
+                    style="font-size: 0.625rem; font-weight: 700; padding: 0.25rem 0.75rem;">
                 {{ course.tierRequired }}
               </span>
-              <div style="width: 3.5rem; height: 3.5rem; border-radius: 1.25rem; background: var(--surface-subtle); display: flex; items-center; justify-content: center; font-size: 1.5rem; transition: transform 300ms;" class="group-hover:scale-110">
+              <div style="width: 3.5rem; height: 3.5rem; border-radius: var(--radius); background: var(--surface-subtle); display: flex; items-center; justify-content: center; font-size: 1.5rem; transition: transform 300ms;" class="group-hover:scale-110">
                 📚
               </div>
             </div>
@@ -44,12 +44,12 @@ import { StaggerDirective } from '../../../../shared/directives/stagger.directiv
             <div class="space-y-4" style="margin-top: auto;">
               <div style="display: flex; justify-content: space-between; align-items: center;">
                 <span class="type-overline" style="font-size: 0.625rem;">Progress</span>
-                <span class="type-body-s" style="font-weight: 800; color: var(--ink-primary);">
+                <span class="type-body-s" style="font-weight: 700; color: var(--ink-primary);">
                   {{ (course.completedCount / course.lessonCount * 100) | number:'1.0-0' }}%
                 </span>
               </div>
-              <div style="height: 0.5rem; width: 100%; background: var(--surface-subtle); border-radius: 100px; overflow: hidden; box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);">
-                <div style="height: 100%; background: var(--green-500); border-radius: 100px; transition: width 1s ease;" 
+              <div style="height: 0.5rem; width: 100%; background: var(--surface-subtle); border-radius: var(--radius); overflow: hidden; box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);">
+                <div style="height: 100%; background: var(--green-500); border-radius: var(--radius); transition: width 1s ease;" 
                      [style.width.%]="(course.completedCount / course.lessonCount * 100)"></div>
               </div>
               

@@ -31,11 +31,11 @@ import { SeoService } from '../../../../core/services/seo.service';
             
             <div style="padding-top: 1.25rem; border-top: 1px solid var(--border-faint);" class="space-y-4">
               <div class="flex gap-3">
-                <span style="font-size: 0.625rem; font-weight: 800; color: var(--ink-placeholder); text-transform: uppercase; tracking: 0.1em; shrink-0; margin-top: 0.25rem;">Why it matters:</span>
+                <span style="font-size: 0.625rem; font-weight: 700; color: var(--ink-placeholder); tracking: 0.1em; shrink-0; margin-top: 0.25rem;">Why it matters:</span>
                 <p class="type-body-s" style="font-size: 0.75rem; font-style: italic; color: var(--ink-secondary);">{{ term.whyItMatters }}</p>
               </div>
               
-              <div class="card-accent" style="padding: 1rem; border-radius: 1.25rem; display: flex; gap: 0.75rem; background: var(--green-50); border: 1px solid var(--green-100);">
+              <div class="card-accent" style="padding: 1rem; border-radius: var(--radius); display: flex; gap: 0.75rem; background: var(--green-50); border: 1px solid var(--green-100);">
                 <span style="font-size: 1.25rem; flex-shrink: 0;">💡</span>
                 <p class="type-body-s" style="color: var(--green-800); font-weight: 600; line-height: 1.4; font-size: 0.75rem;">{{ term.foodBotTip }}</p>
               </div>

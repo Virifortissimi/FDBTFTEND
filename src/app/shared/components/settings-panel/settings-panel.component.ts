@@ -32,9 +32,9 @@ import { DeviceModeService } from '../../../core/services/device-mode.service';
               </div>
               <button
                 (click)="togglePCMode()"
-                class="w-12 h-6 rounded-full transition-colors relative"
+                class="w-12 h-6 rounded transition-colors relative"
                 [style.backgroundColor]="deviceModeService.pcMode() ? 'var(--green-500)' : 'var(--border-default)'">
-                <div class="absolute top-1 w-4 h-4 bg-white rounded-full transition-all"
+                <div class="absolute top-1 w-4 h-4 bg-white rounded-sm transition-all"
                   [style.left]="deviceModeService.pcMode() ? '28px' : '4px'"></div>
               </button>
             </div>

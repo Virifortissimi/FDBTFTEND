@@ -105,8 +105,8 @@ export class PlannerDashboardComponent implements OnInit {
       },
       {
         cardBackground: 'linear-gradient(180deg, rgba(236, 253, 245, 0.98), rgba(255, 255, 255, 0.98))',
-        borderColor: 'rgba(34, 197, 94, 0.22)',
-        shadowColor: '0 14px 30px rgba(34, 197, 94, 0.12)',
+        borderColor: 'rgba(63, 107, 79, 0.22)',
+        shadowColor: '0 14px 30px rgba(63, 107, 79, 0.12)',
         tagBackground: '#dcfce7',
         tagColor: '#15803d',
         metaColor: '#16a34a'

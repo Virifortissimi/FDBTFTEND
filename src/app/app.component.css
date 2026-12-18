@@ -5,7 +5,7 @@
   place-items: center;
   padding: 2rem;
   background:
-    radial-gradient(circle at top right, rgba(34, 197, 94, 0.14), transparent 28%),
+    radial-gradient(circle at top right, rgba(63, 107, 79, 0.14), transparent 28%),
     radial-gradient(circle at bottom left, rgba(59, 130, 246, 0.08), transparent 24%),
     var(--surface-base);
 }
@@ -14,7 +14,7 @@
 .app-bootstrap-loader__card {
   width: min(26rem, 100%);
   padding: 1.5rem;
-  border-radius: 1.5rem;
+  border-radius: var(--radius);
   background: color-mix(in srgb, var(--surface-elevated) 92%, white 8%);
   border: 1px solid var(--border-subtle);
   box-shadow: 0 24px 60px rgba(15, 23, 42, 0.08);
@@ -30,7 +30,7 @@
 .app-bootstrap-loader__brand strong {
   display: block;
   font-size: 1.1rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--ink-primary);
 }
 
@@ -47,12 +47,11 @@
   justify-content: center;
   width: 3rem;
   height: 3rem;
-  border-radius: 1rem;
+  border-radius: var(--radius);
   background: linear-gradient(135deg, var(--green-500), var(--green-400));
   color: white;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  box-shadow: 0 14px 28px rgba(34, 197, 94, 0.22);
+  font-weight: 700;
+  box-shadow: 0 14px 28px rgba(63, 107, 79, 0.22);
 }
 
 .app-bootstrap-loader__mark img {
@@ -67,7 +66,7 @@
   overflow: hidden;
   width: 100%;
   height: 0.5rem;
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: color-mix(in srgb, var(--surface-subtle) 84%, var(--green-100) 16%);
 }
 
@@ -79,7 +78,7 @@
   width: 40%;
   border-radius: inherit;
   background: linear-gradient(90deg, var(--green-400), var(--green-600));
-  box-shadow: 0 0 18px rgba(34, 197, 94, 0.28);
+  box-shadow: 0 0 18px rgba(63, 107, 79, 0.28);
   animation: app-bootstrap-loader-race 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
@@ -92,7 +91,7 @@
 .app-bootstrap-loader__spinner {
   width: 3rem;
   height: 3rem;
-  border-radius: 999px;
+  border-radius: var(--radius);
   border: 3px solid color-mix(in srgb, var(--border-subtle) 70%, transparent 30%);
   border-top-color: var(--green-500);
   border-right-color: var(--green-400);

@@ -15,7 +15,7 @@ import { RevealDirective } from '../../../../shared/directives/reveal.directive'
         <nav *ngIf="learningService.currentLesson() as lesson" fbReveal="left">
           <a [routerLink]="moduleOverviewLink(lesson)" 
              class="type-body-s" 
-             style="font-weight: 800; color: var(--ink-placeholder); display: flex; align-items: center; gap: 0.5rem; text-decoration: none; transition: color 200ms;"
+             style="font-weight: 700; color: var(--ink-placeholder); display: flex; align-items: center; gap: 0.5rem; text-decoration: none; transition: color 200ms;"
              class="hover:text-green-600">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
             Module Overview
@@ -25,20 +25,20 @@ import { RevealDirective } from '../../../../shared/directives/reveal.directive'
         <div *ngIf="learningService.currentLesson() as lesson" class="space-y-12 animate-fade-in">
           <header class="space-y-4" fbReveal="up">
             <div class="flex items-center gap-3">
-              <span style="width: 2.5rem; height: 2.5rem; background: var(--green-500); color: white; border-radius: 0.875rem; display: flex; items-center; justify-content: center; font-size: 0.875rem; font-weight: 900;">
+              <span style="width: 2.5rem; height: 2.5rem; background: var(--green-500); color: white; border-radius: var(--radius); display: flex; items-center; justify-content: center; font-size: 0.875rem; font-weight: 700;">
                 {{ lesson.orderIndex }}
               </span>
               <h1 class="type-display" style="font-size: 2.5rem; line-height: 1.2;">{{ lesson.title }}</h1>
             </div>
           </header>
 
-          <article class="card" style="padding: 3rem; border-radius: 2rem;" fbReveal="up">
+          <article class="card" style="padding: 3rem; border-radius: var(--radius);" fbReveal="up">
             <div class="type-body" style="line-height: 1.8; color: var(--ink-secondary); margin-bottom: 3rem;">
                {{ lesson.content }}
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div class="card-accent" style="padding: 2rem; background: var(--green-50); border: 1px solid var(--green-100); border-radius: 1.5rem;">
+              <div class="card-accent" style="padding: 2rem; background: var(--green-50); border: 1px solid var(--green-100); border-radius: var(--radius);">
                 <div class="flex items-center gap-3 mb-4">
                   <span style="font-size: 1.5rem;">💡</span>
                   <h4 class="type-overline" style="color: var(--green-800); letter-spacing: 0.1em;">Did you know?</h4>
@@ -48,7 +48,7 @@ import { RevealDirective } from '../../../../shared/directives/reveal.directive'
                 </p>
               </div>
 
-              <div class="card-accent" style="padding: 2rem; background: var(--green-500); border-radius: 1.5rem;">
+              <div class="card-accent" style="padding: 2rem; background: var(--green-500); border-radius: var(--radius);">
                 <div class="flex items-center gap-3 mb-4">
                   <span style="font-size: 1.5rem;">🚀</span>
                   <h4 class="type-overline" style="color: white; opacity: 0.8; letter-spacing: 0.1em;">Try this today</h4>

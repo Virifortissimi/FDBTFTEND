@@ -20,7 +20,7 @@ type LegalSection = {
     imports: [CommonModule, RouterLink],
     template: `
     <section style="padding: 8rem 1rem 5rem; background:
-      radial-gradient(circle at top left, rgba(22, 198, 90, 0.1), transparent 28%),
+      radial-gradient(circle at top left, rgba(63, 107, 79, 0.1), transparent 28%),
       linear-gradient(180deg, var(--surface-base), var(--surface-subtle));">
       <div style="max-width: 72rem; margin: 0 auto;" class="space-y-8">
         <div class="card" style="padding: 2rem;">

@@ -2,21 +2,18 @@ import { Component, EventEmitter, OnInit, Output, signal, inject } from '@angula
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MealPlanService } from '../../services/meal-plan.service';
-import { ParticleFieldComponent } from '../../../../shared/components/particle-field/particle-field.component';
 import { RevealDirective } from '../../../../shared/directives/reveal.directive';
 import { ToastService } from '../../../../core/services/toast.service';
 import { UserService } from '../../../../core/services/user.service';
 
 @Component({
     selector: 'app-meal-plan-generation',
-    imports: [CommonModule, FormsModule, ParticleFieldComponent, RevealDirective],
+    imports: [CommonModule, FormsModule, RevealDirective],
     template: `
     <div class="fixed inset-0 z-50 flex items-center justify-center p-6 bg-white/60 backdrop-blur-xl" (click)="close.emit()">
       <div class="relative w-full max-w-2xl overflow-hidden bg-white border border-[#E8E8E8] shadow-2xl rounded-3xl" 
            (click)="$event.stopPropagation()" fbReveal="scale-up">
         <!-- Ambient Design Layer -->
-        <div class="dot-grid-section" aria-hidden="true"></div>
-        <fb-particle-field density="sparse" variant="light" />
 
         @if (loading()) {
           <div class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 bg-white/88 backdrop-blur-sm">
@@ -121,7 +118,7 @@ import { UserService } from '../../../../core/services/user.service';
       gap: 0.875rem;
       padding: 1rem;
       border: 1px solid color-mix(in srgb, var(--green-500) 30%, #E8E8E8);
-      border-radius: 1rem;
+      border-radius: var(--radius);
       background: color-mix(in srgb, var(--green-500) 6%, white);
     }
     .profile-preference-chips {
@@ -134,7 +131,7 @@ import { UserService } from '../../../../core/services/user.service';
       align-items: center;
       min-height: 2rem;
       padding: 0.35rem 0.75rem;
-      border-radius: 999px;
+      border-radius: var(--radius);
       border: 1px solid color-mix(in srgb, var(--green-500) 35%, #E8E8E8);
       background: white;
       color: var(--ink-primary);

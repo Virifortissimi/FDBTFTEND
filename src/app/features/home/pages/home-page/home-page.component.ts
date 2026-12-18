@@ -3,13 +3,12 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { RevealDirective } from '../../../../shared/directives/reveal.directive';
 import { StaggerDirective } from '../../../../shared/directives/stagger.directive';
-import { ParticleFieldComponent } from '../../../../shared/components/particle-field/particle-field.component';
 import { AuthService } from '../../../../core/services/auth.service';
 import { SeoService } from '../../../../core/services/seo.service';
 
 @Component({
     selector: 'app-home-page',
-    imports: [CommonModule, RouterLink, RevealDirective, StaggerDirective, ParticleFieldComponent],
+    imports: [CommonModule, RouterLink, RevealDirective, StaggerDirective],
     templateUrl: './home-page.component.html'
 })
 export class HomePageComponent implements OnInit, AfterViewInit {

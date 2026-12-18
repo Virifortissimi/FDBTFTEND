@@ -15,7 +15,7 @@ import { CommonModule } from '@angular/common';
             {{ icon }}
           </div>
           <div class="space-y-1">
-            <h3 class="text-lg font-black tracking-tight">{{ title }}</h3>
+            <h3 class="text-lg font-bold tracking-tight">{{ title }}</h3>
             <p class="text-primary-100 text-sm leading-relaxed max-w-md">
               {{ description }}
             </p>
@@ -31,7 +31,7 @@ import { CommonModule } from '@angular/common';
       </div>
       
       <div class="mt-4 flex gap-2">
-        <button class="px-5 py-2 bg-white text-primary-600 text-xs font-black rounded-xl hover:bg-primary-50 transition-colors">
+        <button class="px-5 py-2 bg-white text-primary-600 text-xs font-bold rounded-xl hover:bg-primary-50 transition-colors">
           Try Now
         </button>
       </div>

@@ -1,7 +1,6 @@
 import { Component, OnInit, signal, inject, computed } from '@angular/core';
 import { CommonModule, NgOptimizedImage, ViewportScroller } from '@angular/common';
 import { RecipeService, Recipe } from '../../../../core/services/recipe.service';
-import { ParticleFieldComponent } from '../../../../shared/components/particle-field/particle-field.component';
 import { Router, RouterModule } from '@angular/router';
 import { ToastService } from '../../../../core/services/toast.service';
 import { RevealDirective } from '../../../../shared/directives/reveal.directive';
@@ -13,12 +12,10 @@ type RecipeViewMode = 'cards' | 'list' | 'maze' | 'compact' | 'bento' | 'split';
 
 @Component({
     selector: 'app-recipe-list',
-    imports: [CommonModule, NgOptimizedImage, ParticleFieldComponent, RouterModule, RevealDirective, StaggerDirective],
+    imports: [CommonModule, NgOptimizedImage, RouterModule, RevealDirective, StaggerDirective],
     template: `
     <div style="min-height: 100vh; background: var(--surface-base);">
       <section class="relative overflow-hidden" style="padding: 7rem 2rem 4rem;">
-        <div class="dot-grid-section" aria-hidden="true"></div>
-        <fb-particle-field density="sparse" variant="light" />
 
         <div class="relative z-10" style="max-width: 1280px; margin: 0 auto;">
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
@@ -48,7 +45,7 @@ type RecipeViewMode = 'cards' | 'list' | 'maze' | 'compact' | 'bento' | 'split';
             </div>
             <div class="hidden lg:block" fbReveal="right">
               <img src="assets/images/optimized/hero-bowl.webp" alt="A colourful healthy meal bowl" width="640" height="640"
-                style="width: 100%; max-width: 400px; border-radius: 1.5rem; box-shadow: 0 20px 60px rgba(0,0,0,0.1); display: block; margin-left: auto;">
+                style="width: 100%; max-width: 400px; border-radius: var(--radius); box-shadow: 0 20px 60px rgba(0,0,0,0.1); display: block; margin-left: auto;">
             </div>
           </div>
         </div>
@@ -86,7 +83,7 @@ type RecipeViewMode = 'cards' | 'list' | 'maze' | 'compact' | 'bento' | 'split';
         @if (loading()) {
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             @for (i of skeletonItems; track i) {
-              <div style="height: 400px; background: var(--surface-subtle); border-radius: 1rem;" class="animate-pulse"></div>
+              <div style="height: 400px; background: var(--surface-subtle); border-radius: var(--radius);" class="animate-pulse"></div>
             }
           </div>
         } @else if (recipes().length === 0) {
@@ -387,14 +384,14 @@ type RecipeViewMode = 'cards' | 'list' | 'maze' | 'compact' | 'bento' | 'split';
       width: 8rem;
       height: 8rem;
       margin-bottom: 1rem;
-      border-radius: 50%;
+      border-radius: var(--radius);
       background: var(--green-50);
       color: var(--green-600);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 3rem;
-      font-weight: 800;
+      font-weight: 700;
       border: 1px solid var(--green-100);
     }
   `]

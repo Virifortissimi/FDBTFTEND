@@ -45,10 +45,10 @@ import { DashboardInsight, InsightAction } from '../../../../core/services/insig
     .insight-card {
       position: relative;
       overflow: hidden;
-      border: 1px solid rgba(22, 198, 90, 0.18);
-      border-radius: 1.6rem;
+      border: 1px solid rgba(63, 107, 79, 0.18);
+      border-radius: var(--radius);
       background:
-        radial-gradient(circle at top right, rgba(22, 198, 90, 0.12), transparent 30%),
+        radial-gradient(circle at top right, rgba(63, 107, 79, 0.12), transparent 30%),
         linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(247, 251, 248, 0.98));
       box-shadow: 0 12px 34px rgba(15, 23, 42, 0.06);
       padding: 1.3rem 1.5rem;
@@ -60,8 +60,8 @@ import { DashboardInsight, InsightAction } from '../../../../core/services/insig
       top: -2rem;
       width: 9rem;
       height: 9rem;
-      border-radius: 999px;
-      background: rgba(22, 198, 90, 0.12);
+      border-radius: var(--radius);
+      background: rgba(63, 107, 79, 0.12);
       filter: blur(42px);
       pointer-events: none;
     }
@@ -76,7 +76,7 @@ import { DashboardInsight, InsightAction } from '../../../../core/services/insig
     .insight-card__icon-shell {
       width: 3rem;
       height: 3rem;
-      border-radius: 1rem;
+      border-radius: var(--radius);
       background: #1f2937;
       display: inline-flex;
       align-items: center;
@@ -118,7 +118,7 @@ import { DashboardInsight, InsightAction } from '../../../../core/services/insig
       justify-content: center;
       min-height: 2.3rem;
       padding: 0.55rem 1rem;
-      border-radius: 0.85rem;
+      border-radius: var(--radius);
       border: 1px solid transparent;
       font-size: 0.8rem;
       font-weight: 700;
@@ -132,13 +132,13 @@ import { DashboardInsight, InsightAction } from '../../../../core/services/insig
     }
 
     .insight-card__action--primary {
-      background: #16c65a;
+      background: #3F6B4F;
       color: #ffffff;
-      box-shadow: 0 10px 24px rgba(22, 198, 90, 0.18);
+      box-shadow: 0 10px 24px rgba(63, 107, 79, 0.18);
     }
 
     .insight-card__action--primary:hover {
-      background: #10b44f;
+      background: #34593F;
     }
 
     .insight-card__action--secondary {
@@ -155,13 +155,13 @@ import { DashboardInsight, InsightAction } from '../../../../core/services/insig
     :host-context(.dark) .insight-card {
       border-color: rgba(209, 250, 223, 0.8);
       background:
-        radial-gradient(circle at top right, rgba(22, 198, 90, 0.08), transparent 32%),
+        radial-gradient(circle at top right, rgba(63, 107, 79, 0.08), transparent 32%),
         linear-gradient(180deg, rgba(10, 12, 10, 0.96), rgba(13, 16, 13, 0.96));
       box-shadow: none;
     }
 
     :host-context(.dark) .insight-card__glow {
-      background: rgba(22, 198, 90, 0.08);
+      background: rgba(63, 107, 79, 0.08);
     }
 
     :host-context(.dark) .insight-card__message {

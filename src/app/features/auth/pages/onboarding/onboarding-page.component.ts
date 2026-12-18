@@ -6,7 +6,6 @@ import { UserService } from '../../../../core/services/user.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { RevealDirective } from '../../../../shared/directives/reveal.directive';
 import { StaggerDirective } from '../../../../shared/directives/stagger.directive';
-import { ParticleFieldComponent } from '../../../../shared/components/particle-field/particle-field.component';
 import { ToastService } from '../../../../core/services/toast.service';
 import { firstValueFrom } from 'rxjs';
 
@@ -31,18 +30,16 @@ type Recommendation = {
 
 @Component({
     selector: 'app-onboarding',
-    imports: [CommonModule, FormsModule, RevealDirective, StaggerDirective, ParticleFieldComponent],
+    imports: [CommonModule, FormsModule, RevealDirective, StaggerDirective],
     template: `
     <div style="min-height: 100vh; background: var(--surface-base); display: flex; align-items: center; justify-content: center; padding: 2rem; position: relative; overflow: hidden;">
-      <div class="dot-grid-section" aria-hidden="true"></div>
-      <fb-particle-field density="normal" variant="light" />
 
-      <div style="position: absolute; top: 10%; left: 5%; width: 400px; height: 400px; background: radial-gradient(circle, var(--green-100) 0%, transparent 70%); border-radius: 50%; opacity: 0.4; filter: blur(60px); z-index: 0;"></div>
-      <div style="position: absolute; bottom: 10%; right: 5%; width: 300px; height: 300px; background: radial-gradient(circle, #0ea5e911 0%, transparent 70%); border-radius: 50%; opacity: 0.4; filter: blur(60px); z-index: 0;"></div>
+      <div style="position: absolute; top: 10%; left: 5%; width: 400px; height: 400px; background: radial-gradient(circle, var(--green-100) 0%, transparent 70%); border-radius: var(--radius); opacity: 0.4; filter: blur(60px); z-index: 0;"></div>
+      <div style="position: absolute; bottom: 10%; right: 5%; width: 300px; height: 300px; background: radial-gradient(circle, #0ea5e911 0%, transparent 70%); border-radius: var(--radius); opacity: 0.4; filter: blur(60px); z-index: 0;"></div>
 
-      <div class="card" style="width: 100%; max-width: 720px; padding: 3rem; position: relative; z-index: 10; border-radius: 2.5rem; box-shadow: var(--shadow-xl);">
+      <div class="card" style="width: 100%; max-width: 720px; padding: 3rem; position: relative; z-index: 10; border-radius: var(--radius); box-shadow: var(--shadow-xl);">
         <div style="margin-bottom: 3rem;">
-          <div style="height: 6px; background: var(--surface-subtle); border-radius: 100px; overflow: hidden; display: flex;">
+          <div style="height: 6px; background: var(--surface-subtle); border-radius: var(--radius); overflow: hidden; display: flex;">
             <div [style.width.%]="(visibleStep() / 4) * 100" style="height: 100%; background: var(--green-500); transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);"></div>
           </div>
           <div class="progress-labels">
@@ -75,7 +72,7 @@ type Recommendation = {
           </div>
 
           <div class="flex justify-end mt-12">
-            <button (click)="nextStep()" class="btn-green" style="width: 100%; border-radius: 1rem; padding: 1.25rem;">Next: Your Details</button>
+            <button (click)="nextStep()" class="btn-green" style="width: 100%; border-radius: var(--radius); padding: 1.25rem;">Next: Your Details</button>
           </div>
         </div>
 
@@ -127,8 +124,8 @@ type Recommendation = {
           </div>
 
           <div class="flex gap-4 mt-12">
-            <button (click)="prevStep()" class="btn-outline" style="flex: 1; border-radius: 1rem; padding: 1.25rem;">Back</button>
-            <button (click)="nextStep()" class="btn-green" style="flex: 2; border-radius: 1rem; padding: 1.25rem;" [disabled]="!canCalculateRecommendation()">Next: Personalized Calories</button>
+            <button (click)="prevStep()" class="btn-outline" style="flex: 1; border-radius: var(--radius); padding: 1.25rem;">Back</button>
+            <button (click)="nextStep()" class="btn-green" style="flex: 2; border-radius: var(--radius); padding: 1.25rem;" [disabled]="!canCalculateRecommendation()">Next: Personalized Calories</button>
           </div>
         </div>
 
@@ -149,7 +146,7 @@ type Recommendation = {
             <div class="recommendation-card__stats">
               <p>BMR {{ rec.bmr }} kcal</p>
               <p>TDEE {{ rec.tdee }} kcal</p>
-              <button type="button" class="btn-outline" style="border-radius: 999px; margin-top: 0.75rem;" (click)="resetToRecommendation()">Reset to recommendation</button>
+              <button type="button" class="btn-outline" style="border-radius: var(--radius); margin-top: 0.75rem;" (click)="resetToRecommendation()">Reset to recommendation</button>
             </div>
           </section>
 
@@ -179,7 +176,7 @@ type Recommendation = {
             <div class="manual-edit-card">
               <div class="flex justify-between items-center mb-2">
                 <label class="form-label" style="margin: 0;">Daily Calories</label>
-                <span style="font-weight: 800; color: var(--green-600);">{{ goals.calories }} kcal</span>
+                <span style="font-weight: 700; color: var(--green-600);">{{ goals.calories }} kcal</span>
               </div>
               <input type="number" class="form-input" [ngModel]="goals.calories" (ngModelChange)="updateGoalField('calories', $event)" min="1200" max="4200" step="10">
               <input type="range" [ngModel]="goals.calories" (ngModelChange)="updateGoalField('calories', $event)" min="1200" max="4200" step="10" class="w-full accent-green-600" style="margin-top: 1rem;">
@@ -202,8 +199,8 @@ type Recommendation = {
           </div>
 
           <div class="flex gap-4 mt-12">
-            <button (click)="prevStep()" class="btn-outline" style="flex: 1; border-radius: 1rem; padding: 1.25rem;">Back</button>
-            <button (click)="nextStep()" class="btn-green" style="flex: 2; border-radius: 1rem; padding: 1.25rem;">Next: Preferences</button>
+            <button (click)="prevStep()" class="btn-outline" style="flex: 1; border-radius: var(--radius); padding: 1.25rem;">Back</button>
+            <button (click)="nextStep()" class="btn-green" style="flex: 2; border-radius: var(--radius); padding: 1.25rem;">Next: Preferences</button>
           </div>
         </div>
 
@@ -227,8 +224,8 @@ type Recommendation = {
           </p>
 
           <div class="flex gap-4 mt-12">
-            <button (click)="prevStep()" class="btn-outline" style="flex: 1; border-radius: 1rem; padding: 1.25rem;">Back</button>
-            <button (click)="nextStep()" class="btn-green" style="flex: 2; border-radius: 1rem; padding: 1.25rem;" [disabled]="loading()">
+            <button (click)="prevStep()" class="btn-outline" style="flex: 1; border-radius: var(--radius); padding: 1.25rem;">Back</button>
+            <button (click)="nextStep()" class="btn-green" style="flex: 2; border-radius: var(--radius); padding: 1.25rem;" [disabled]="loading()">
               {{ loading() ? 'Saving...' : 'Finish Setup' }}
             </button>
           </div>
@@ -243,7 +240,7 @@ type Recommendation = {
             Your goal, profile details, calorie target, and food preferences are saved.
           </p>
 
-          <button (click)="finish()" class="btn-green" style="width: 100%; border-radius: 1rem; padding: 1.25rem;">Go to Dashboard</button>
+          <button (click)="finish()" class="btn-green" style="width: 100%; border-radius: var(--radius); padding: 1.25rem;">Go to Dashboard</button>
         </div>
       </div>
     </div>
@@ -260,7 +257,7 @@ type Recommendation = {
       width: 8rem;
       height: 8rem;
       margin: -0.5rem auto 1.75rem;
-      border-radius: 50%;
+      border-radius: var(--radius);
       background: var(--green-50);
       color: var(--green-700);
       border: 1px solid var(--green-100);
@@ -268,7 +265,7 @@ type Recommendation = {
       align-items: center;
       justify-content: center;
       font-size: 1.4rem;
-      font-weight: 900;
+      font-weight: 700;
     }
     .goal-grid {
       display: grid;
@@ -281,7 +278,7 @@ type Recommendation = {
       gap: 0.5rem;
       text-align: left;
       padding: 1.25rem;
-      border-radius: 1.5rem;
+      border-radius: var(--radius);
       border: 1.5px solid var(--border-default);
       background: linear-gradient(180deg, var(--surface-base) 0%, var(--surface-subtle) 100%);
       transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
@@ -293,14 +290,12 @@ type Recommendation = {
     }
     .goal-card.active {
       border-color: var(--green-500);
-      box-shadow: 0 16px 30px -18px rgba(22, 198, 90, 0.75);
+      box-shadow: 0 16px 30px -18px rgba(63, 107, 79, 0.75);
       background: linear-gradient(180deg, #f7fff9 0%, #edfff2 100%);
     }
     .goal-card__eyebrow,
     .recommendation-card__eyebrow {
       font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
       color: var(--ink-secondary);
     }
     .goal-card__title {
@@ -321,7 +316,7 @@ type Recommendation = {
       align-items: flex-start;
       gap: 1rem;
       padding: 1.5rem;
-      border-radius: 1.75rem;
+      border-radius: var(--radius);
       background: linear-gradient(135deg, #f1fff5 0%, #f8fffb 100%);
       border: 1px solid #cfeeda;
     }
@@ -344,7 +339,7 @@ type Recommendation = {
     .manual-edit-card,
     .helper-details {
       padding: 1rem 1.25rem;
-      border-radius: 1.25rem;
+      border-radius: var(--radius);
       border: 1px solid var(--border-default);
       background: var(--surface-base);
     }
@@ -363,7 +358,7 @@ type Recommendation = {
     }
     .tag-selection {
       padding: 0.75rem 1.25rem;
-      border-radius: 100px;
+      border-radius: var(--radius);
       border: 1.5px solid var(--border-default);
       background: var(--surface-base);
       color: var(--ink-secondary);
@@ -380,7 +375,7 @@ type Recommendation = {
       background: var(--green-500);
       border-color: var(--green-500);
       color: white;
-      box-shadow: 0 10px 15px -3px rgba(22, 198, 90, 0.3);
+      box-shadow: 0 10px 15px -3px rgba(63, 107, 79, 0.3);
     }
     .tag-selection.disabled {
       opacity: 0.45;
@@ -390,7 +385,7 @@ type Recommendation = {
       height: 6px;
       -webkit-appearance: none;
       background: var(--surface-subtle);
-      border-radius: 100px;
+      border-radius: var(--radius);
     }
     input[type='range']::-webkit-slider-thumb {
       -webkit-appearance: none;
@@ -398,7 +393,7 @@ type Recommendation = {
       height: 24px;
       background: white;
       border: 3px solid var(--green-500);
-      border-radius: 50%;
+      border-radius: var(--radius);
       cursor: pointer;
       box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
     }

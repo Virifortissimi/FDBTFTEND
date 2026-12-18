@@ -71,13 +71,13 @@
                             stroke-linecap="round" style="transition: stroke-dashoffset 600ms ease;"></circle>
                     </svg>
                     <div class="absolute inset-0 flex flex-col items-center justify-center">
-                        <span style="font-size: 1.25rem; font-weight: 900; color: var(--ink-primary);">{{totals.calories}}</span>
+                        <span style="font-size: 1.25rem; font-weight: 700; color: var(--ink-primary);">{{totals.calories}}</span>
                         <span class="type-body-s" style="font-size: 0.625rem;">kcal</span>
                     </div>
                 </div>
                 <p class="type-overline" style="margin-bottom: 0.25rem;">Calories</p>
-                <div style="width: 100%; background: var(--surface-subtle); border-radius: 100px; height: 6px; margin-top: 0.5rem; overflow: hidden;">
-                    <div style="height: 100%; background: var(--green-500); border-radius: 100px; transition: width 600ms ease;"
+                <div style="width: 100%; background: var(--surface-subtle); border-radius: var(--radius); height: 6px; margin-top: 0.5rem; overflow: hidden;">
+                    <div style="height: 100%; background: var(--green-500); border-radius: var(--radius); transition: width 600ms ease;"
                         [style.width]="calorieProgress + '%'"></div>
                 </div>
                 <p class="type-body-s" style="margin-top: 0.5rem;" *ngIf="goals.calories > totals.calories">
@@ -100,7 +100,7 @@
                             stroke-linecap="round" style="transition: stroke-dashoffset 600ms ease;"></circle>
                     </svg>
                     <div class="absolute inset-0 flex flex-col items-center justify-center">
-                        <span style="font-size: 0.875rem; font-weight: 800; color: var(--ink-primary);">
+                        <span style="font-size: 0.875rem; font-weight: 700; color: var(--ink-primary);">
                             {{m.goal > 0 ? (m.current / m.goal * 100 | number:'1.0-0') : 0}}%
                         </span>
                     </div>
@@ -199,9 +199,9 @@
                     </div>
                     <div class="text-right hidden sm:block">
                         <div class="flex items-center gap-3">
-                            <div class="text-center"><p style="font-size: 0.625rem; color: var(--ink-placeholder); text-transform: uppercase;">PRO</p><p style="font-size: 0.8125rem; font-weight: 600; color: var(--ink-primary);">{{entry.protein}}g</p></div>
-                            <div class="text-center"><p style="font-size: 0.625rem; color: var(--ink-placeholder); text-transform: uppercase;">CARB</p><p style="font-size: 0.8125rem; font-weight: 600; color: var(--ink-primary);">{{entry.carbs}}g</p></div>
-                            <div class="text-center"><p style="font-size: 0.625rem; color: var(--ink-placeholder); text-transform: uppercase;">FAT</p><p style="font-size: 0.8125rem; font-weight: 600; color: var(--ink-primary);">{{entry.fat}}g</p></div>
+                            <div class="text-center"><p style="font-size: 0.625rem; color: var(--ink-placeholder);">PRO</p><p style="font-size: 0.8125rem; font-weight: 600; color: var(--ink-primary);">{{entry.protein}}g</p></div>
+                            <div class="text-center"><p style="font-size: 0.625rem; color: var(--ink-placeholder);">CARB</p><p style="font-size: 0.8125rem; font-weight: 600; color: var(--ink-primary);">{{entry.carbs}}g</p></div>
+                            <div class="text-center"><p style="font-size: 0.625rem; color: var(--ink-placeholder);">FAT</p><p style="font-size: 0.8125rem; font-weight: 600; color: var(--ink-primary);">{{entry.fat}}g</p></div>
                         </div>
                     </div>
                     <div class="text-right" style="min-width: 5rem;">

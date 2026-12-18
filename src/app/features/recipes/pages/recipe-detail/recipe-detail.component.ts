@@ -6,20 +6,19 @@ import { SeoService } from '../../../../core/services/seo.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ToastService } from '../../../../core/services/toast.service';
 import { RevealDirective } from '../../../../shared/directives/reveal.directive';
-import { ParticleFieldComponent } from '../../../../shared/components/particle-field/particle-field.component';
 
 @Component({
     selector: 'app-recipe-detail',
-    imports: [CommonModule, RouterModule, RevealDirective, ParticleFieldComponent],
+    imports: [CommonModule, RouterModule, RevealDirective],
     styles: [`
       .recipe-fact { padding: 1rem 1.25rem; }
-      .recipe-fact__label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--ink-tertiary); text-transform: uppercase; margin-bottom: 0.35rem; }
-      .recipe-fact__value { font-size: 1.25rem; font-weight: 800; color: var(--ink-primary); }
+      .recipe-fact__label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--ink-tertiary); margin-bottom: 0.35rem; }
+      .recipe-fact__value { font-size: 1.25rem; font-weight: 700; color: var(--ink-primary); }
       .recipe-ingredient { display: flex; justify-content: space-between; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--border-faint); }
       .recipe-step { display: grid; grid-template-columns: 2.25rem 1fr; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--border-faint); }
-      .recipe-step__number { width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--green-50); color: var(--green-700); font-weight: 800; display: flex; align-items: center; justify-content: center; }
+      .recipe-step__number { width: 2.25rem; height: 2.25rem; border-radius: var(--radius); background: var(--green-50); color: var(--green-700); font-weight: 700; display: flex; align-items: center; justify-content: center; }
       .recipe-hero-image { position: relative; }
-      .recipe-macro-bar { height: 6px; background: var(--surface-subtle); border-radius: 100px; overflow: hidden; margin-bottom: 0.5rem; }
+      .recipe-macro-bar { height: 6px; background: var(--surface-subtle); border-radius: var(--radius); overflow: hidden; margin-bottom: 0.5rem; }
     `],
     template: `
     @if (loading()) {
@@ -36,8 +35,6 @@ import { ParticleFieldComponent } from '../../../../shared/components/particle-f
     @if (recipe(); as r) {
       <div style="min-height: 100vh; background: var(--surface-base);">
         <section class="relative overflow-hidden" style="padding: 8rem 2rem 4rem;">
-          <div class="dot-grid-section" aria-hidden="true"></div>
-          <fb-particle-field density="sparse" variant="light" />
 
           <div class="relative z-10" style="max-width: 1280px; margin: 0 auto;">
             <nav class="flex items-center gap-2 mb-8" aria-label="Breadcrumb" fbReveal="up">
@@ -80,7 +77,7 @@ import { ParticleFieldComponent } from '../../../../shared/components/particle-f
               </div>
 
               <div class="recipe-hero-image" fbReveal="right">
-                <div class="card" style="padding: 0; overflow: hidden; border-radius: 2rem;">
+                <div class="card" style="padding: 0; overflow: hidden; border-radius: var(--radius);">
                   <img [src]="r.imageUrl || 'assets/images/optimized/african-dish.webp'"
                        [alt]="r.imageUrl ? r.name : ''" width="640" height="480" decoding="async"
                        style="width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block;">

@@ -43,7 +43,7 @@ import { ToastService } from '../../../core/services/toast.service';
       min-width: 300px;
       max-width: 450px;
       padding: 1rem;
-      border-radius: 1rem;
+      border-radius: var(--radius);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -54,7 +54,7 @@ import { ToastService } from '../../../core/services/toast.service';
       color: white;
     }
 
-    .toast.success { background: rgba(34, 197, 94, 0.9); }
+    .toast.success { background: rgba(63, 107, 79, 0.9); }
     .toast.error { background: rgba(239, 68, 68, 0.9); }
     .toast.info { background: rgba(59, 130, 246, 0.9); }
     .toast.warning { background: rgba(245, 158, 11, 0.9); }
@@ -80,7 +80,7 @@ import { ToastService } from '../../../core/services/toast.service';
       color: rgba(255, 255, 255, 0.7);
       cursor: pointer;
       padding: 0.25rem;
-      border-radius: 0.375rem;
+      border-radius: var(--radius);
       transition: all 0.2s;
     }
 

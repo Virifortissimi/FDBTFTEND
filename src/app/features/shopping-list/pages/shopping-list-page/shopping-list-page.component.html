@@ -99,8 +99,8 @@
                     <span style="font-weight: 700; color: var(--green-600);">{{checkedCount}}/{{totalCount}}
                         items</span>
                 </div>
-                <div style="height: 8px; background: var(--surface-subtle); border-radius: 100px; overflow: hidden;">
-                    <div style="height: 100%; background: var(--green-500); border-radius: 100px; transition: width 300ms;"
+                <div style="height: 8px; background: var(--surface-subtle); border-radius: var(--radius); overflow: hidden;">
+                    <div style="height: 100%; background: var(--green-500); border-radius: var(--radius); transition: width 300ms;"
                         [style.width]="progressPercent + '%'"></div>
                 </div>
             </div>
@@ -146,7 +146,7 @@
                     style="padding: 0.875rem 1.5rem; border-bottom: 1px solid var(--border-faint); cursor: pointer; transition: background 130ms;"
                     (click)="toggleItem(item)" onmouseenter="this.style.background='var(--surface-hover)'"
                     onmouseleave="this.style.background='transparent'">
-                    <div style="width: 1.25rem; height: 1.25rem; border-radius: 0.375rem; border: 2px solid; display: flex; align-items: center; justify-content: center; transition: all 150ms; flex-shrink: 0;"
+                    <div style="width: 1.25rem; height: 1.25rem; border-radius: var(--radius); border: 2px solid; display: flex; align-items: center; justify-content: center; transition: all 150ms; flex-shrink: 0;"
                         [style.borderColor]="item.isChecked ? 'var(--green-500)' : 'var(--border-default)'"
                         [style.background]="item.isChecked ? 'var(--green-500)' : 'transparent'">
                         <svg *ngIf="item.isChecked" xmlns="http://www.w3.org/2000/svg" width="12" height="12"
@@ -280,14 +280,14 @@
     .shopping-empty-icon {
         width: 8rem;
         height: 8rem;
-        border-radius: 50%;
+        border-radius: var(--radius);
         background: var(--green-50);
         color: var(--green-600);
         display: flex;
         align-items: center;
         justify-content: center;
         font-size: 3rem;
-        font-weight: 800;
+        font-weight: 700;
         border: 1px solid var(--green-100);
     }
 
@@ -295,14 +295,14 @@
         width: 4rem;
         height: 4rem;
         flex: 0 0 auto;
-        border-radius: 50%;
+        border-radius: var(--radius);
         background: var(--green-50);
         color: var(--green-700);
         display: flex;
         align-items: center;
         justify-content: center;
         font-size: 0.8rem;
-        font-weight: 900;
+        font-weight: 700;
         border: 1px solid var(--green-100);
     }
 
@@ -318,7 +318,7 @@
     .shopping-section-toggle__box {
         width: 1.3rem;
         height: 1.3rem;
-        border-radius: 0.4rem;
+        border-radius: var(--radius);
         border: 2px solid var(--border-default);
         display: inline-flex;
         align-items: center;
@@ -337,7 +337,7 @@
     .shopping-section-toggle__dash {
         width: 0.55rem;
         height: 2px;
-        border-radius: 999px;
+        border-radius: var(--radius);
         background: white;
     }
 
@@ -379,12 +379,12 @@
 
     .shopping-icon-btn {
         border: 1px solid var(--border-default);
-        border-radius: 999px;
+        border-radius: var(--radius);
         background: var(--surface-base);
         color: var(--ink-secondary);
         padding: 0.35rem 0.65rem;
         font-size: 0.72rem;
-        font-weight: 800;
+        font-weight: 700;
         cursor: pointer;
     }
 
@@ -419,7 +419,7 @@
         gap: 0.45rem;
         margin-top: 1rem;
         font-size: 0.78rem;
-        font-weight: 800;
+        font-weight: 700;
         color: var(--ink-secondary);
     }
 
@@ -432,12 +432,12 @@
 
     .shopping-chip {
         border: 1px solid var(--green-100);
-        border-radius: 999px;
+        border-radius: var(--radius);
         background: var(--green-50);
         color: var(--green-700);
         padding: 0.45rem 0.75rem;
         font-size: 0.78rem;
-        font-weight: 800;
+        font-weight: 700;
         cursor: pointer;
     }
 
