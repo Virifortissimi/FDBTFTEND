@@ -2,8 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
-import { RevealDirective } from '../../../../shared/directives/reveal.directive';
-import { StaggerDirective } from '../../../../shared/directives/stagger.directive';
 import { AuthService } from '../../../../core/services/auth.service';
 import {
   SubscriptionMarketContext,
@@ -15,7 +13,7 @@ import { UserService } from '../../../../core/services/user.service';
 
 @Component({
     selector: 'app-pricing-page',
-    imports: [CommonModule, RouterLink, RevealDirective, StaggerDirective],
+    imports: [CommonModule, RouterLink],
     templateUrl: './pricing-page.component.html',
     styleUrl: './pricing-page.component.css'
 })
@@ -32,56 +30,45 @@ export class PricingPageComponent implements OnInit {
   timeZone: string | null = null;
 
   freeFeatures = [
-    '1 meal plan/month',
-    'Unlimited manual meal-plan editing',
-    'Browse up to 20 recipes',
-    'Up to 10 saved recipes',
-    '10 recipe chat messages/day, 200/month',
-    '1 shopping list/month',
-    'Unlimited shopping-list interaction',
-    'Basic nutrition tracking',
-    'Basic dashboard overview',
-    'Partially open learning library',
-    'Community recipes'
+    '1 AI meal plan a month',
+    '20 recipes, 10 saved',
+    '10 recipe chat messages a day',
+    '1 shopping list a month',
+    'Basic nutrition tracking'
   ];
   proFeatures = [
-    '3 meal plans/week, 10/month',
-    'Unlimited manual meal-plan editing',
-    'Browse up to 100 recipes',
-    'Up to 50 saved recipes',
+    '10 AI meal plans a month',
+    '100 recipes, 50 saved',
     'Unlimited recipe chat',
-    '3 shopping lists/week, 10/month',
-    'Advanced dashboard analytics',
-    'Full learning library',
-    'AI Coach access'
+    '10 shopping lists a month',
+    'Advanced analytics and the AI coach',
+    'Full learning library'
   ];
   coachFeatures = [
-    'Unlimited meal plans',
-    'Unlimited recipe browse and saved recipes',
-    'Unlimited shopping lists',
-    'Unlimited recipe chat',
-    'Full AI Coach access',
+    'Unlimited meal plans and shopping lists',
+    'Unlimited recipes and recipe chat',
+    'Full AI coach access',
     'Dedicated support',
-    'API access by separate approval'
+    'API access by approval'
   ];
 
   comparisonRows = [
-    { feature: 'Meal Planner', free: '1/month', pro: '3/week, 10/month', coach: 'Unlimited' },
-    { feature: 'Manual Meal Plan Editing', free: 'Unlimited', pro: 'Unlimited', coach: 'Unlimited' },
-    { feature: 'Recipe Browse', free: '20 recipes', pro: '100 recipes', coach: 'Unlimited' },
-    { feature: 'Saved Recipes', free: '10', pro: '50', coach: 'Unlimited' },
-    { feature: 'Recipe Chat', free: '10/day, 200/month', pro: 'Unlimited', coach: 'Unlimited' },
-    { feature: 'AI Coach', free: 'No', pro: 'Limited', coach: 'Full' },
-    { feature: 'Shopping List Generation', free: '1/month', pro: '3/week, 10/month', coach: 'Unlimited' },
-    { feature: 'Shopping List Interaction', free: 'Unlimited', pro: 'Unlimited', coach: 'Unlimited' },
-    { feature: 'Dashboard Analytics', free: 'Basic', pro: 'Advanced', coach: 'Coach-grade' },
-    { feature: 'Courses / Learn', free: 'Partial', pro: 'Full', coach: 'Full' },
-    { feature: 'API Access', free: 'No', pro: 'By approval', coach: 'By approval' },
+    { feature: 'Meal plans', free: '1/month', pro: '3/week, 10/month', coach: 'Unlimited' },
+    { feature: 'Manual meal plan editing', free: 'Unlimited', pro: 'Unlimited', coach: 'Unlimited' },
+    { feature: 'Recipes you can browse', free: '20 recipes', pro: '100 recipes', coach: 'Unlimited' },
+    { feature: 'Saved recipes', free: '10', pro: '50', coach: 'Unlimited' },
+    { feature: 'Recipe chat', free: '10/day, 200/month', pro: 'Unlimited', coach: 'Unlimited' },
+    { feature: 'AI coach', free: 'No', pro: 'Limited', coach: 'Full' },
+    { feature: 'Shopping lists', free: '1/month', pro: '3/week, 10/month', coach: 'Unlimited' },
+    { feature: 'Shopping list editing', free: 'Unlimited', pro: 'Unlimited', coach: 'Unlimited' },
+    { feature: 'Dashboard analytics', free: 'Basic', pro: 'Advanced', coach: 'Coach-grade' },
+    { feature: 'Courses', free: 'Partial', pro: 'Full', coach: 'Full' },
+    { feature: 'API access', free: 'No', pro: 'By approval', coach: 'By approval' },
     { feature: 'Support', free: 'Standard', pro: 'Priority', coach: 'Dedicated' }
   ];
 
   faqs = [
-    { q: 'Can I really use FoodBot for free?', a: 'Absolutely. The Free plan has no card required and lets you test the core features before upgrading.', open: false },
+    { q: 'Can I really use FoodBot for free?', a: 'Yes. The Free plan needs no card and covers the core features.', open: false },
     { q: 'What happens if I cancel my Pro subscription?', a: 'Your account stays active until the current billing cycle ends, then it moves to Free without deleting your data.', open: false },
     { q: 'Can I switch between monthly and annual billing?', a: 'Yes. You can switch billing cadence at any time and the new cycle starts from your next renewal.', open: false },
     { q: 'Is there a student discount?', a: 'Contact support with your student ID and we will apply an education discount where available.', open: false },
@@ -256,7 +243,7 @@ export class PricingPageComponent implements OnInit {
 
   getPlanButtonLabel(plan: 'free' | 'pro' | 'coach'): string {
     if (this.isCurrentPlan(plan)) {
-      return 'Current Plan';
+      return 'Current plan';
     }
 
     if (this.isPlanMuted(plan)) {
@@ -264,14 +251,14 @@ export class PricingPageComponent implements OnInit {
     }
 
     if (plan === 'free') {
-      return this.isLoggedIn ? 'Downgrade unavailable' : 'Get Started - It\'s Free';
+      return this.isLoggedIn ? 'Downgrade unavailable' : 'Start for free';
     }
 
     if (plan === 'pro') {
-      return this.isLoggedIn ? 'Upgrade to Pro' : 'Start Pro Checkout';
+      return this.isLoggedIn ? 'Upgrade to Pro' : 'Choose Pro';
     }
 
-    return this.isLoggedIn ? 'Upgrade to Coach' : 'Start Coach Checkout';
+    return this.isLoggedIn ? 'Upgrade to Coach' : 'Choose Coach';
   }
 
   getPlanPrice(planKey: 'pro' | 'coach'): number {

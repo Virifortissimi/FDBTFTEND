@@ -8,7 +8,7 @@
  *   <script src="https://foodbot.ng/embed.js" async></script>
  *
  * Optional attributes on the element:
- *   data-accent="087A35"   accent colour, hex without the #
+ *   data-accent="3F6B4F"   accent colour, hex without the #
  *   data-ref="your-name"   your partner reference, added to links back to FoodBot
  *   data-mode="test"       shows a "Test mode" label while you are building
  */

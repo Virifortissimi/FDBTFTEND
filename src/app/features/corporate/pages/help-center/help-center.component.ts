@@ -15,31 +15,31 @@ interface HelpSection {
     .help-item { border-bottom: 1px solid var(--border-faint); }
     .help-item summary { cursor: pointer; padding: 0.75rem 0; font-weight: 600; color: var(--ink-primary); list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
     .help-item summary::-webkit-details-marker { display: none; }
-    .help-item summary::after { content: '+'; color: var(--ink-tertiary); font-weight: 700; flex: 0 0 auto; }
+    .help-item summary::after { content: '+'; color: var(--ink-secondary); font-weight: 600; flex: 0 0 auto; }
     .help-item[open] summary::after { content: '–'; }
-    .help-item p { padding: 0 0 1rem; margin: 0; line-height: 1.7; }
+    .help-item p { padding: 0 0 1rem; margin: 0; }
   `],
     template: `
-    <section style="padding: 8rem 1rem 5rem; background: var(--surface-base);">
-      <div style="max-width: 56rem; margin: 0 auto;">
-        <p class="type-overline" style="margin-bottom: 1rem;">Support</p>
-        <h1 class="type-display" style="margin-bottom: 1rem;">How can we help?</h1>
-        <p class="type-body" style="margin-bottom: 3rem;">Quick answers to the questions we hear most. Can't find yours? Send us a message.</p>
+    <section class="page">
+      <div class="page__inner">
+        <div class="page__header">
+          <h1 class="type-display">Help center</h1>
+          <p class="type-body page__lede">Answers to common questions.</p>
+        </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10" style="margin-bottom: 5rem;">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10" style="margin-bottom: 4rem;">
           <div *ngFor="let section of sections">
             <h2 class="type-title" style="margin-bottom: 0.5rem;">{{section.title}}</h2>
             <details *ngFor="let item of section.items" class="help-item">
-              <summary class="type-body-s">{{item.question}}</summary>
+              <summary>{{item.question}}</summary>
               <p class="type-body-s">{{item.answer}}</p>
             </details>
           </div>
         </div>
 
-        <div class="card card-accent text-center" style="padding: 3rem;">
-          <h2 class="type-title" style="margin-bottom: 0.5rem;">Still need help?</h2>
-          <p class="type-body" style="margin-bottom: 1.5rem;">Tell us what happened and we'll get back to you by email.</p>
-          <a routerLink="/contact" class="btn-green" style="display: inline-flex;">Contact Support</a>
+        <div class="card flex flex-wrap items-center justify-between gap-4">
+          <p class="type-body" style="margin: 0;">Can't find your answer? Tell us what happened.</p>
+          <a routerLink="/contact" class="btn-green">Contact support</a>
         </div>
       </div>
     </section>

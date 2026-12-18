@@ -4,8 +4,6 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { UserService } from '../../../../core/services/user.service';
 import { AuthService } from '../../../../core/services/auth.service';
-import { RevealDirective } from '../../../../shared/directives/reveal.directive';
-import { StaggerDirective } from '../../../../shared/directives/stagger.directive';
 import { ToastService } from '../../../../core/services/toast.service';
 import { firstValueFrom } from 'rxjs';
 
@@ -30,89 +28,85 @@ type Recommendation = {
 
 @Component({
     selector: 'app-onboarding',
-    imports: [CommonModule, FormsModule, RevealDirective, StaggerDirective],
+    imports: [CommonModule, FormsModule],
     template: `
-    <div style="min-height: 100vh; background: var(--surface-base); display: flex; align-items: center; justify-content: center; padding: 2rem; position: relative; overflow: hidden;">
+    <div style="min-height: 100vh; background: var(--surface-base); display: flex; align-items: center; justify-content: center; padding: calc(var(--public-chrome-height) + 2rem) 1.5rem 3rem; background: var(--surface-subtle);">
 
-      <div style="position: absolute; top: 10%; left: 5%; width: 400px; height: 400px; background: radial-gradient(circle, var(--green-100) 0%, transparent 70%); border-radius: var(--radius); opacity: 0.4; filter: blur(60px); z-index: 0;"></div>
-      <div style="position: absolute; bottom: 10%; right: 5%; width: 300px; height: 300px; background: radial-gradient(circle, #0ea5e911 0%, transparent 70%); border-radius: var(--radius); opacity: 0.4; filter: blur(60px); z-index: 0;"></div>
-
-      <div class="card" style="width: 100%; max-width: 720px; padding: 3rem; position: relative; z-index: 10; border-radius: var(--radius); box-shadow: var(--shadow-xl);">
-        <div style="margin-bottom: 3rem;">
-          <div style="height: 6px; background: var(--surface-subtle); border-radius: var(--radius); overflow: hidden; display: flex;">
-            <div [style.width.%]="(visibleStep() / 4) * 100" style="height: 100%; background: var(--green-500); transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);"></div>
+      <div class="card" style="width: 100%; max-width: 680px; padding: 2.5rem;">
+        <div style="margin-bottom: 2.5rem;">
+          <div style="height: 4px; background: var(--surface-subtle); border-radius: var(--radius); overflow: hidden; display: flex;">
+            <div [style.width.%]="(visibleStep() / 4) * 100" style="height: 100%; background: var(--accent); transition: width 0.3s ease;"></div>
           </div>
           <div class="progress-labels">
-            <span class="type-overline" [class.text-green-600]="visibleStep() >= 1">Goal</span>
-            <span class="type-overline" [class.text-green-600]="visibleStep() >= 2">Profile</span>
-            <span class="type-overline" [class.text-green-600]="visibleStep() >= 3">Calories</span>
-            <span class="type-overline" [class.text-green-600]="visibleStep() >= 4">Preferences</span>
+            <span class="type-body-s" [class.progress-label--done]="visibleStep() >= 1">Goal</span>
+            <span class="type-body-s" [class.progress-label--done]="visibleStep() >= 2">Profile</span>
+            <span class="type-body-s" [class.progress-label--done]="visibleStep() >= 3">Calories</span>
+            <span class="type-body-s" [class.progress-label--done]="visibleStep() >= 4">Preferences</span>
           </div>
         </div>
 
-        <div *ngIf="currentStep() === 1" fbReveal="up">
+        <div *ngIf="currentStep() === 1">
           <header style="margin-bottom: 2rem;">
-            <h1 class="type-display" style="font-size: 2.5rem; margin-bottom: 0.75rem;">Choose Your Goal</h1>
+            <h1 class="type-display" style="margin-bottom: 0.5rem;">Choose your goal</h1>
             <p class="type-body" style="color: var(--ink-secondary);">
               Pick the outcome you want most. FoodBot will use it to personalize your calorie target.
             </p>
           </header>
 
-          <div class="goal-grid" fbStagger>
+          <div class="goal-grid">
             <button
               *ngFor="let goal of goalOptions"
               type="button"
               class="goal-card"
               [class.active]="selectedGoal() === goal.key"
               (click)="selectGoal(goal.key)">
-              <span class="goal-card__eyebrow">Goal</span>
               <strong class="goal-card__title">{{ goal.label }}</strong>
               <span class="goal-card__body">{{ goal.summary }}</span>
             </button>
           </div>
 
-          <div class="flex justify-end mt-12">
-            <button (click)="nextStep()" class="btn-green" style="width: 100%; border-radius: var(--radius); padding: 1.25rem;">Next: Your Details</button>
+          <div class="flex justify-end mt-8">
+            <button (click)="nextStep()" class="btn-green" style="width: 100%;">Next: your details</button>
           </div>
         </div>
 
-        <div *ngIf="currentStep() === 2" fbReveal="up">
+        <div *ngIf="currentStep() === 2">
           <header style="margin-bottom: 2rem;">
-            <h1 class="type-display" style="font-size: 2.5rem; margin-bottom: 0.75rem;">Tell Us About You</h1>
+            <h1 class="type-display" style="margin-bottom: 0.5rem;">Tell us about you</h1>
             <p class="type-body" style="color: var(--ink-secondary);">
               These details help estimate your BMR and TDEE so your calorie target feels personal rather than guessed.
             </p>
           </header>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" fbStagger>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="form-label">Sex</label>
-              <select [(ngModel)]="personalMetrics.sex" class="form-input">
+              <label class="form-label" for="ob-sex">Sex</label>
+              <select id="ob-sex" [(ngModel)]="personalMetrics.sex" class="form-input">
                 <option [ngValue]="null">Select sex</option>
                 <option *ngFor="let option of sexOptions" [ngValue]="option.key">{{ option.label }}</option>
               </select>
             </div>
             <div>
-              <label class="form-label">Activity level</label>
-              <select [(ngModel)]="personalMetrics.activityLevel" class="form-input">
+              <label class="form-label" for="ob-activity">Activity level</label>
+              <select id="ob-activity" [(ngModel)]="personalMetrics.activityLevel" class="form-input">
                 <option *ngFor="let option of activityOptions" [ngValue]="option.key">{{ option.label }}</option>
               </select>
             </div>
             <div>
-              <label class="form-label">Age</label>
-              <input [(ngModel)]="personalMetrics.ageYears" type="number" class="form-input" min="16" max="100" placeholder="e.g. 29">
+              <label class="form-label" for="ob-age">Age</label>
+              <input id="ob-age" [(ngModel)]="personalMetrics.ageYears" type="number" class="form-input" min="16" max="100" placeholder="e.g. 29">
             </div>
             <div>
-              <label class="form-label">Height</label>
+              <label class="form-label" for="ob-height">Height</label>
               <div class="relative">
-                <input [(ngModel)]="personalMetrics.heightCm" type="number" class="form-input" min="120" max="230" placeholder="e.g. 170" style="padding-right: 3rem;">
+                <input id="ob-height" [(ngModel)]="personalMetrics.heightCm" type="number" class="form-input" min="120" max="230" placeholder="e.g. 170" style="padding-right: 3rem;">
                 <span class="field-unit">cm</span>
               </div>
             </div>
             <div class="sm:col-span-2">
-              <label class="form-label">Weight</label>
+              <label class="form-label" for="ob-weight">Weight</label>
               <div class="relative">
-                <input [(ngModel)]="personalMetrics.weightKg" type="number" class="form-input" min="35" max="300" step="0.1" placeholder="e.g. 72.5" style="padding-right: 3rem;">
+                <input id="ob-weight" [(ngModel)]="personalMetrics.weightKg" type="number" class="form-input" min="35" max="300" step="0.1" placeholder="e.g. 72.5" style="padding-right: 3rem;">
                 <span class="field-unit">kg</span>
               </div>
             </div>
@@ -123,15 +117,15 @@ type Recommendation = {
             <p>FoodBot uses your age, height, weight, sex, and activity level to estimate your daily energy needs before adjusting for your goal.</p>
           </div>
 
-          <div class="flex gap-4 mt-12">
-            <button (click)="prevStep()" class="btn-outline" style="flex: 1; border-radius: var(--radius); padding: 1.25rem;">Back</button>
-            <button (click)="nextStep()" class="btn-green" style="flex: 2; border-radius: var(--radius); padding: 1.25rem;" [disabled]="!canCalculateRecommendation()">Next: Personalized Calories</button>
+          <div class="flex gap-4 mt-8">
+            <button (click)="prevStep()" class="btn-outline" style="flex: 1;">Back</button>
+            <button (click)="nextStep()" class="btn-green" style="flex: 2;" [disabled]="!canCalculateRecommendation()">Next: your target</button>
           </div>
         </div>
 
-        <div *ngIf="currentStep() === 3" fbReveal="up">
+        <div *ngIf="currentStep() === 3">
           <header style="margin-bottom: 2rem;">
-            <h1 class="type-display" style="font-size: 2.5rem; margin-bottom: 0.75rem;">Your Personalized Recommendation</h1>
+            <h1 class="type-display" style="margin-bottom: 0.5rem;">Your daily target</h1>
             <p class="type-body" style="color: var(--ink-secondary);">
               Calories are the energy your body gets from food. This daily total helps FoodBot guide your tracker, meal plan, and dashboard.
             </p>
@@ -146,7 +140,7 @@ type Recommendation = {
             <div class="recommendation-card__stats">
               <p>BMR {{ rec.bmr }} kcal</p>
               <p>TDEE {{ rec.tdee }} kcal</p>
-              <button type="button" class="btn-outline" style="border-radius: var(--radius); margin-top: 0.75rem;" (click)="resetToRecommendation()">Reset to recommendation</button>
+              <button type="button" class="btn-outline" style="margin-top: 0.75rem;" (click)="resetToRecommendation()">Reset to recommendation</button>
             </div>
           </section>
 
@@ -172,45 +166,45 @@ type Recommendation = {
             Not sure? Start with our recommendation. You can change this later in Profile.
           </p>
 
-          <div class="space-y-6" style="margin-top: 2rem;" fbStagger>
+          <div class="space-y-6" style="margin-top: 2rem;">
             <div class="manual-edit-card">
               <div class="flex justify-between items-center mb-2">
-                <label class="form-label" style="margin: 0;">Daily Calories</label>
-                <span style="font-weight: 700; color: var(--green-600);">{{ goals.calories }} kcal</span>
+                <label class="form-label" style="margin: 0;">Daily calories</label>
+                <span style="font-weight: 600; color: var(--ink-primary);">{{ goals.calories }} kcal</span>
               </div>
               <input type="number" class="form-input" [ngModel]="goals.calories" (ngModelChange)="updateGoalField('calories', $event)" min="1200" max="4200" step="10">
-              <input type="range" [ngModel]="goals.calories" (ngModelChange)="updateGoalField('calories', $event)" min="1200" max="4200" step="10" class="w-full accent-green-600" style="margin-top: 1rem;">
+              <input type="range" [ngModel]="goals.calories" (ngModelChange)="updateGoalField('calories', $event)" min="1200" max="4200" step="10" class="w-full" style="margin-top: 1rem;">
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div class="card-stat" style="padding: 1rem;">
-                <label class="form-label" style="font-size: 0.7rem;">Protein (g)</label>
+                <label class="form-label" style="font-size: 0.8125rem;">Protein (g)</label>
                 <input type="number" class="form-input" style="text-align: center;" [ngModel]="goals.protein" (ngModelChange)="updateGoalField('protein', $event)">
               </div>
               <div class="card-stat" style="padding: 1rem;">
-                <label class="form-label" style="font-size: 0.7rem;">Carbs (g)</label>
+                <label class="form-label" style="font-size: 0.8125rem;">Carbs (g)</label>
                 <input type="number" class="form-input" style="text-align: center;" [ngModel]="goals.carbs" (ngModelChange)="updateGoalField('carbs', $event)">
               </div>
               <div class="card-stat" style="padding: 1rem;">
-                <label class="form-label" style="font-size: 0.7rem;">Fat (g)</label>
+                <label class="form-label" style="font-size: 0.8125rem;">Fat (g)</label>
                 <input type="number" class="form-input" style="text-align: center;" [ngModel]="goals.fat" (ngModelChange)="updateGoalField('fat', $event)">
               </div>
             </div>
           </div>
 
-          <div class="flex gap-4 mt-12">
-            <button (click)="prevStep()" class="btn-outline" style="flex: 1; border-radius: var(--radius); padding: 1.25rem;">Back</button>
-            <button (click)="nextStep()" class="btn-green" style="flex: 2; border-radius: var(--radius); padding: 1.25rem;">Next: Preferences</button>
+          <div class="flex gap-4 mt-8">
+            <button (click)="prevStep()" class="btn-outline" style="flex: 1;">Back</button>
+            <button (click)="nextStep()" class="btn-green" style="flex: 2;">Next: preferences</button>
           </div>
         </div>
 
-        <div *ngIf="currentStep() === 4" fbReveal="up">
+        <div *ngIf="currentStep() === 4">
           <header style="margin-bottom: 2.5rem;">
-            <h1 class="type-display" style="font-size: 2.5rem; margin-bottom: 0.75rem;">Dietary Preferences</h1>
+            <h1 class="type-display" style="margin-bottom: 0.5rem;">Dietary preferences</h1>
             <p class="type-body" style="color: var(--ink-secondary);">Select up to {{ maxDietaryPreferences }} dietary patterns you follow or prefer.</p>
           </header>
 
-          <div class="flex flex-wrap gap-2" fbStagger>
+          <div class="flex flex-wrap gap-2">
             <button *ngFor="let pref of dietaryOptions" (click)="togglePref(pref.key)"
                     class="tag-selection"
                     [class.active]="preferences.includes(pref.key)"
@@ -223,24 +217,24 @@ type Recommendation = {
             {{ preferences.length }} / {{ maxDietaryPreferences }} selected
           </p>
 
-          <div class="flex gap-4 mt-12">
-            <button (click)="prevStep()" class="btn-outline" style="flex: 1; border-radius: var(--radius); padding: 1.25rem;">Back</button>
-            <button (click)="nextStep()" class="btn-green" style="flex: 2; border-radius: var(--radius); padding: 1.25rem;" [disabled]="loading()">
+          <div class="flex gap-4 mt-8">
+            <button (click)="prevStep()" class="btn-outline" style="flex: 1;">Back</button>
+            <button (click)="nextStep()" class="btn-green" style="flex: 2;" [disabled]="loading()">
               {{ loading() ? 'Saving...' : 'Finish Setup' }}
             </button>
           </div>
         </div>
 
-        <div *ngIf="currentStep() === 5" style="text-align: center;" fbReveal="scale-up">
+        <div *ngIf="currentStep() === 5" style="text-align: center;">
           <div class="onboarding-complete-icon" role="img" aria-label="FoodBot setup complete">
             <span>OK</span>
           </div>
-          <h1 class="type-display" style="font-size: 2.5rem; margin-bottom: 1rem;">You're All Set</h1>
+          <h1 class="type-display" style="margin-bottom: 0.75rem;">You're all set</h1>
           <p class="type-body" style="color: var(--ink-secondary); margin-bottom: 3rem;">
             Your goal, profile details, calorie target, and food preferences are saved.
           </p>
 
-          <button (click)="finish()" class="btn-green" style="width: 100%; border-radius: var(--radius); padding: 1.25rem;">Go to Dashboard</button>
+          <button (click)="finish()" class="btn-green" style="width: 100%;">Go to dashboard</button>
         </div>
       </div>
     </div>
@@ -253,10 +247,11 @@ type Recommendation = {
       margin-top: 0.75rem;
       flex-wrap: wrap;
     }
+    .progress-label--done { color: var(--accent); font-weight: 600; }
     .onboarding-complete-icon {
-      width: 8rem;
-      height: 8rem;
-      margin: -0.5rem auto 1.75rem;
+      width: 4rem;
+      height: 4rem;
+      margin: 0 auto 1.5rem;
       border-radius: var(--radius);
       background: var(--green-50);
       color: var(--green-700);
@@ -279,19 +274,16 @@ type Recommendation = {
       text-align: left;
       padding: 1.25rem;
       border-radius: var(--radius);
-      border: 1.5px solid var(--border-default);
-      background: linear-gradient(180deg, var(--surface-base) 0%, var(--surface-subtle) 100%);
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      border: 1px solid var(--border-default);
+      background: var(--surface-base);
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
     .goal-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--green-300);
-      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
     }
     .goal-card.active {
-      border-color: var(--green-500);
-      box-shadow: 0 16px 30px -18px rgba(63, 107, 79, 0.75);
-      background: linear-gradient(180deg, #f7fff9 0%, #edfff2 100%);
+      border-color: var(--accent);
+      background: var(--accent-tint);
     }
     .goal-card__eyebrow,
     .recommendation-card__eyebrow {
@@ -317,18 +309,18 @@ type Recommendation = {
       gap: 1rem;
       padding: 1.5rem;
       border-radius: var(--radius);
-      background: linear-gradient(135deg, #f1fff5 0%, #f8fffb 100%);
-      border: 1px solid #cfeeda;
+      background: var(--accent-tint);
+      border: 1px solid var(--green-100);
     }
     .recommendation-card__stats {
       text-align: right;
       min-width: 10rem;
     }
     .recommendation-card__value {
-      font-size: clamp(2rem, 6vw, 3rem);
+      font-size: 2rem;
       line-height: 1;
       margin: 0.5rem 0;
-      color: var(--green-700);
+      color: var(--accent);
     }
     .helper-grid {
       display: grid;
@@ -345,7 +337,7 @@ type Recommendation = {
     }
     .helper-details summary {
       cursor: pointer;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--ink-primary);
     }
     .field-unit {
@@ -357,45 +349,42 @@ type Recommendation = {
       font-size: 0.75rem;
     }
     .tag-selection {
-      padding: 0.75rem 1.25rem;
+      padding: 0.5rem 0.875rem;
       border-radius: var(--radius);
-      border: 1.5px solid var(--border-default);
+      border: 1px solid var(--border-default);
       background: var(--surface-base);
       color: var(--ink-secondary);
       font-weight: 600;
       font-size: 0.9375rem;
       cursor: pointer;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: border-color 0.15s, background 0.15s;
     }
     .tag-selection:hover {
-      border-color: var(--green-300);
-      background: var(--green-50);
+      border-color: var(--border-strong);
     }
     .tag-selection.active {
-      background: var(--green-500);
-      border-color: var(--green-500);
-      color: white;
-      box-shadow: 0 10px 15px -3px rgba(63, 107, 79, 0.3);
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
     }
     .tag-selection.disabled {
       opacity: 0.45;
       cursor: not-allowed;
     }
     input[type='range'] {
-      height: 6px;
+      height: 4px;
       -webkit-appearance: none;
-      background: var(--surface-subtle);
+      background: var(--border-subtle);
       border-radius: var(--radius);
     }
     input[type='range']::-webkit-slider-thumb {
       -webkit-appearance: none;
-      width: 24px;
-      height: 24px;
-      background: white;
-      border: 3px solid var(--green-500);
+      width: 20px;
+      height: 20px;
+      background: var(--accent);
+      border: 2px solid var(--surface-base);
       border-radius: var(--radius);
       cursor: pointer;
-      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
     }
     @media (max-width: 640px) {
       .recommendation-card {

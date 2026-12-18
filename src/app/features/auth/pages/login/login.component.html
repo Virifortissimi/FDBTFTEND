@@ -1,77 +1,20 @@
-<div style="min-height: 100vh; background: var(--surface-base);" class="grid lg:grid-cols-2">
+<div class="auth-layout">
 
-    <div class="hidden lg:flex flex-col items-center justify-center relative overflow-hidden"
-        style="background: var(--surface-subtle); padding: 4rem;">
-
-        <div class="relative z-10 text-center" style="max-width: 420px;">
-            <h1 class="type-display" style="margin-bottom: 1.5rem; font-size: 2.5rem;">
-                Welcome back.<br>
-                <span style="color: var(--green-600);">Your meals missed you.</span>
-            </h1>
-            <p class="type-body" style="margin-bottom: 2.5rem;">
-                Pick up right where you left off - your meal plans, recipes, and nutrition goals are all here waiting.
-            </p>
-
-            <div style="position: relative;">
-                <div role="img" aria-label="FoodBot meal planning illustration"
-                    style="width: 100%; max-width: 360px; height: 360px; border-radius: var(--radius); box-shadow: 0 20px 60px rgba(0,0,0,0.12); display: flex; align-items: center; justify-content: center; margin: 0 auto; background: linear-gradient(180deg, var(--green-50), #ffffff); overflow: hidden;">
-                    <img src="assets/images/optimized/happy-user.webp" alt="Happy FoodBot user"
-                        style="width: 100%; height: 100%; object-fit: cover; display: block;">
-                </div>
-
-                <div class="card-glass"
-                    style="position: absolute; top: -0.5rem; left: 0; padding: 0.5rem 0.875rem; display: flex; align-items: center; gap: 0.5rem; animation: float-soft 5s ease-in-out infinite;">
-                    <span style="font-size: 1rem;">Locked</span>
-                    <span style="font-weight: 600; font-size: 0.75rem; color: var(--ink-primary);">256-bit
-                        encrypted</span>
-                </div>
-                <div class="card-glass"
-                    style="position: absolute; bottom: 1rem; right: -0.5rem; padding: 0.5rem 0.875rem; display: flex; align-items: center; gap: 0.5rem; animation: float-soft 6s ease-in-out 1s infinite;">
-                    <span style="font-size: 1rem;">Fast</span>
-                    <span style="font-weight: 600; font-size: 0.75rem; color: var(--ink-primary);">Instant sync</span>
-                </div>
-            </div>
-
-            <div class="flex justify-center gap-6" style="margin-top: 2.5rem;">
-                <div class="text-center">
-                    <p style="font-size: 1.25rem; font-weight: 700; color: var(--ink-primary);">10K+</p>
-                    <p class="type-body-s">Active Users</p>
-                </div>
-                <div style="width: 1px; background: var(--border-subtle);"></div>
-                <div class="text-center">
-                    <p style="font-size: 1.25rem; font-weight: 700; color: var(--ink-primary);">4.9 star</p>
-                    <p class="type-body-s">User Rating</p>
-                </div>
-                <div style="width: 1px; background: var(--border-subtle);"></div>
-                <div class="text-center">
-                    <p style="font-size: 1.25rem; font-weight: 700; color: var(--ink-primary);">99.9%</p>
-                    <p class="type-body-s">Uptime</p>
-                </div>
-            </div>
+    <div class="auth-aside">
+        <img class="auth-aside__photo" src="assets/images/optimized/happy-user.webp" alt="A person smiling while eating a healthy meal" width="640" height="640" decoding="async">
+        <div class="auth-aside__copy">
+            <p class="type-heading">Welcome back</p>
+            <p class="type-body">Your meal plans, recipes and nutrition goals are where you left them.</p>
         </div>
     </div>
 
-    <div class="flex items-center justify-center p-8 sm:p-16">
-        <div style="max-width: 26rem; width: 100%;" class="space-y-8">
-            <div class="lg:hidden flex items-center gap-2" routerLink="/">
-                <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-lg"
-                    style="background: var(--green-500);">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2">
-                        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-                        <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
-                    </svg>
-                </div>
-                <span
-                    style="font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; color: var(--ink-primary);">FoodBot</span>
-            </div>
-
+    <div class="auth-main">
+        <div style="max-width: 26rem; width: 100%;" class="space-y-6">
             <div>
-                <h2 class="type-heading" style="margin-bottom: 0.5rem;">Sign in to your account</h2>
-                <p class="type-body-s">Welcome back! Enter your details below.</p>
+                <h1 class="type-display" style="margin-bottom: 0.5rem;">Log in</h1>
             </div>
 
-            <form class="space-y-5" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+            <form class="space-y-4" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
                 <div>
                     <label for="email-address" class="form-label">Email address</label>
                     <input id="email-address" name="email" type="email" autocomplete="email" required
@@ -98,53 +41,30 @@
                         </button>
                     </div>
                     <div class="flex justify-end" style="margin-top: 0.5rem;">
-                        <a href="#" (click)="onForgotPassword($event)"
-                            style="color: var(--green-600); font-size: 0.8125rem; font-weight: 500; text-decoration: none;">Forgot
-                            password?</a>
+                        <a href="#" (click)="onForgotPassword($event)" class="auth-link" style="font-size: 0.875rem;">Forgot password?</a>
                     </div>
                 </div>
 
                 <button type="submit" [disabled]="loading || loginForm.invalid" class="btn-green w-full btn-lg">
-                    <span *ngIf="!loading">Sign In</span>
+                    <span *ngIf="!loading">Log in</span>
                     <span *ngIf="loading" class="flex items-center justify-center gap-2">
                         <span
                             style="width: 1.25rem; height: 1.25rem; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; display: inline-block;"
                             class="animate-spin"></span>
-                        Signing in...
+                        Logging in...
                     </span>
                 </button>
 
             </form>
 
-            <div style="text-align: center;">
-                <p class="type-body-s">
-                    New to FoodBot?
-                    <a routerLink="/auth/register"
-                        style="font-weight: 700; color: var(--green-600); text-decoration: none; margin-left: 0.25rem;">Create
-                        a free account -></a>
-                </p>
-                <p class="type-body-s" style="margin-top: 0.75rem;">
-                    Product home:
-                    <a href="https://foodbot.ng" target="_blank" rel="noreferrer" style="color: var(--green-600); font-weight: 700; text-decoration: none;">foodbot.ng</a>
-                </p>
-            </div>
+            <p class="type-body-s" style="text-align: center;">
+                New to FoodBot? <a routerLink="/auth/register" class="auth-link">Create a free account</a>
+            </p>
         </div>
     </div>
 </div>
 
 <style>
-    @keyframes float-soft {
-
-        0%,
-        100% {
-            transform: translateY(0);
-        }
-
-        50% {
-            transform: translateY(-8px);
-        }
-    }
-
     @keyframes spin {
         to {
             transform: rotate(360deg);

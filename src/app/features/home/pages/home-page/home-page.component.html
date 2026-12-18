@@ -1,49 +1,30 @@
 <!-- HERO -->
-<section class="hero-section home-hero relative overflow-hidden">
-
-    <div class="home-container relative z-10">
+<section class="hero-section home-hero">
+    <div class="home-container">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div class="home-hero__copy" fbReveal="up">
-                <span class="hero-overline type-overline home-hero__overline">
-                    <span class="home-hero__dot" aria-hidden="true"></span>
-                    AI meal planning for African food
-                </span>
+            <div class="home-hero__copy">
+                <p class="hero-overline type-overline home-hero__overline">Meal planning for African food</p>
 
-                <h1 class="hero-headline type-display-xl" style="margin-bottom: 1.5rem;">
-                    Healthy eating<br>
-                    <span style="color: var(--green-600);">shouldn't be hard.</span>
+                <h1 class="hero-headline type-display-xl" style="margin-bottom: 1rem;">
+                    Healthy eating shouldn't be hard.
                 </h1>
 
                 <p class="hero-body home-hero__body">
-                    Tell FoodBot what you like and it handles the rest:
-                    <strong style="color: var(--ink-primary);">a weekly meal plan, recipes, a shopping list and
-                        nutrition tracking</strong>, built around the food you actually eat.
+                    FoodBot plans your week, gives you the recipes and a shopping list, and tracks your
+                    nutrition, all around the food you already eat.
                 </p>
 
-                <div class="hero-ctas flex flex-wrap gap-4" style="margin-bottom: 1.5rem;">
-                    <a [routerLink]="primaryHeroCta.link" class="btn-green btn-lg">
-                        {{primaryHeroCta.label}}
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
-                            aria-hidden="true">
-                            <path d="M5 12h14" />
-                            <path d="m12 5 7 7-7 7" />
-                        </svg>
-                    </a>
+                <div class="hero-ctas flex flex-wrap gap-3">
+                    <a [routerLink]="primaryHeroCta.link" class="btn-green btn-lg">{{primaryHeroCta.label}}</a>
                     <a [routerLink]="recipeChatCta.link" class="btn-outline btn-lg">{{recipeChatCta.label}}</a>
                 </div>
 
-                <div class="hero-proof flex items-center gap-3" style="flex-wrap: wrap;">
-                    <span class="tag-green tag">Open beta</span>
-                    <span class="type-body-s">Free to start. <strong style="color: var(--ink-primary);">No card
-                            needed.</strong></span>
-                </div>
+                <p class="hero-proof type-body-s" style="margin-top: 1rem;">Free to start. No card needed.</p>
             </div>
 
-            <!-- Food photo with the app in front of it -->
-            <div class="home-hero__visual" fbReveal="up" [revealDelay]="200">
+            <div class="hero-visual home-hero__visual">
                 <img class="home-hero__photo" src="assets/images/optimized/hero-bowl.webp"
-                    alt="A colourful bowl of healthy food" width="640" height="640" loading="eager"
+                    alt="A bowl of rice, vegetables and grilled chicken" width="640" height="640" loading="eager"
                     fetchpriority="high" decoding="async">
                 <div class="phone-frame home-hero__phone">
                     <img src="assets/images/app/dashboard.webp"
@@ -56,160 +37,110 @@
 </section>
 
 <!-- PRODUCT TOUR -->
-<section class="home-section" style="background: var(--surface-subtle);">
+<section class="home-section home-section--subtle">
     <div class="home-container">
-        <div fbReveal="up" class="home-section__intro">
-            <span class="type-overline">A look inside</span>
-            <h2 class="type-heading">Everything you need to eat well, in one place.</h2>
+        <div class="home-section__intro">
+            <h2 class="type-display">Everything you need to eat well</h2>
         </div>
 
         <div class="home-tour">
             <article *ngFor="let item of tour; let i = index" class="home-tour__row"
                 [class.home-tour__row--flip]="i % 2 === 1" fbReveal="up">
                 <div class="home-tour__media">
-                    <div class="home-tour__backdrop" [style.background]="item.tint" aria-hidden="true"></div>
                     <div class="phone-frame">
                         <img [src]="item.image" [alt]="item.alt" width="390" height="844" loading="lazy"
                             decoding="async">
                     </div>
                 </div>
                 <div class="home-tour__copy">
-                    <span class="type-overline">{{item.overline}}</span>
+                    <p class="type-overline">{{item.overline}}</p>
                     <h3 class="type-heading home-tour__title">{{item.title}}</h3>
                     <p class="type-body home-tour__body">{{item.body}}</p>
                     <ul class="home-tour__points">
                         <li *ngFor="let point of item.points">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"
+                                fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
                                 stroke-linejoin="round" aria-hidden="true">
                                 <polyline points="20 6 9 17 4 12" />
                             </svg>
                             <span>{{point}}</span>
                         </li>
                     </ul>
-                    <a [routerLink]="item.link" class="home-link">{{item.linkLabel}} →</a>
+                    <a [routerLink]="item.link" class="home-link">{{item.linkLabel}}</a>
                 </div>
             </article>
         </div>
 
-        <p class="type-body-s home-tour__note" fbReveal="up">
-            Screens from the FoodBot app for Android and iOS, which is on its way. Everything shown works on the web
-            today.
+        <p class="type-body-s home-tour__note">
+            Screens from the Android and iOS app, coming soon. Every feature shown works on the web today.
         </p>
     </div>
 </section>
 
-<!-- AFRICAN CUISINE -->
-<section class="home-section" style="background: var(--surface-base);">
+<!-- LOCAL FOOD -->
+<section class="home-section">
     <div class="home-container">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div fbReveal="left" class="home-photo-stack">
-                <img class="home-photo-stack__main" src="assets/images/optimized/african-dish.webp"
-                    alt="Jollof rice with fried plantain" width="640" height="640" loading="lazy" decoding="async">
-                <img class="home-photo-stack__small" src="assets/images/optimized/breakfast-spread.webp"
-                    alt="A breakfast spread on a table" width="320" height="320" loading="lazy" decoding="async">
-            </div>
+            <img class="home-photo" src="assets/images/optimized/african-dish.webp"
+                alt="Jollof rice with fried plantain" width="640" height="640" loading="lazy" decoding="async">
 
-            <div fbReveal="right" class="space-y-6">
-                <span class="type-overline">Built for the food you eat</span>
-                <h2 class="type-heading">
-                    Jollof? Egusi? Moi moi?<br>
-                    <span style="color: var(--green-600);">We speak your food language.</span>
-                </h2>
-                <p class="type-body" style="font-size: 1.0625rem; line-height: 1.8;">
-                    Most meal planners assume a Western kitchen. FoodBot starts with Nigerian dishes and is growing
-                    across the continent. Tell Chef Kora what is in your kitchen and get a recipe to match.
+            <div class="space-y-4" style="max-width: 30rem;">
+                <h2 class="type-display">Built for the food you eat</h2>
+                <p class="type-body">
+                    Most meal planners assume a Western kitchen. FoodBot starts with Nigerian dishes like jollof,
+                    egusi and moi moi, and is adding more from across Africa. Tell Chef Kora what is in your kitchen
+                    and get a recipe to match.
                 </p>
-                <div class="flex flex-wrap gap-2">
-                    <span class="tag">🇳🇬 Nigerian</span>
-                    <span class="tag">🇬🇭 Ghanaian</span>
-                    <span class="tag">🇪🇹 Ethiopian</span>
-                    <span class="tag">🇸🇳 Senegalese</span>
-                    <span class="tag">🇰🇪 Kenyan</span>
-                </div>
-                <a [routerLink]="africanChefCta.link" class="btn-dark" style="display: inline-flex;">
-                    {{africanChefCta.label}}
-                </a>
+                <a [routerLink]="africanChefCta.link" class="btn-outline">{{africanChefCta.label}}</a>
             </div>
         </div>
     </div>
 </section>
 
 <!-- HOW IT WORKS -->
-<section class="home-section" style="background: var(--surface-subtle);">
+<section class="home-section home-section--subtle">
     <div class="home-container">
-        <div fbReveal="up" class="home-section__intro">
-            <span class="type-overline">Getting started</span>
-            <h2 class="type-heading">Three steps. That's it.</h2>
+        <div class="home-section__intro">
+            <h2 class="type-display">How it works</h2>
         </div>
 
-        <ol class="home-steps" fbStagger>
-            <li *ngFor="let step of steps; let i = index" fbReveal="up" class="card home-step">
+        <ol class="home-steps">
+            <li *ngFor="let step of steps; let i = index" class="card home-step">
                 <span class="home-step__number" aria-hidden="true">{{i + 1}}</span>
                 <h3 class="type-title" style="margin-bottom: 0.5rem;">{{step.title}}</h3>
-                <p class="type-body-s" style="line-height: 1.7;">{{step.body}}</p>
+                <p class="type-body-s">{{step.body}}</p>
             </li>
         </ol>
     </div>
 </section>
 
-<!-- OPEN BETA -->
-<section class="home-section" style="background: var(--surface-base);">
-    <div class="home-container">
-        <div fbReveal="up" class="home-section__intro">
-            <span class="type-overline">Open beta</span>
-            <h2 class="type-heading">We're new, and we're building this with you.</h2>
-            <p class="type-body" style="margin-top: 0.75rem;">Here is exactly where things stand.</p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6" fbStagger>
-            <div *ngFor="let card of betaCards" fbReveal="up" class="card" style="padding: 2rem;">
-                <div class="home-beta__icon" aria-hidden="true">{{card.icon}}</div>
-                <h3 class="type-title" style="margin-bottom: 0.75rem;">{{card.title}}</h3>
-                <ul style="list-style: none; padding: 0;" class="space-y-2">
-                    <li *ngFor="let point of card.points" class="type-body-s home-beta__point">
-                        <span aria-hidden="true" style="color: var(--green-600); font-weight: 700;">✓</span>
-                        <span>{{point}}</span>
-                    </li>
-                </ul>
-                <a *ngIf="card.link" [routerLink]="card.link" class="home-link" style="margin-top: 1.25rem;">
-                    {{card.linkLabel}} →
-                </a>
-            </div>
-        </div>
-
-        <!-- Shown only once there are real, attributable user stories to share. -->
-        <div *ngIf="testimonials.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
-            style="margin-top: 4rem;" fbStagger>
-            <figure *ngFor="let t of testimonials" fbReveal="up" class="card" style="padding: 2rem; margin: 0;">
-                <blockquote class="home-quote">"{{t.quote}}"</blockquote>
-                <figcaption style="border-top: 1px solid var(--border-faint); padding-top: 1rem;">
-                    <p style="font-weight: 700; font-size: 0.875rem; color: var(--ink-primary);">{{t.name}}</p>
-                    <p class="type-body-s" style="font-size: 0.75rem;">{{t.role}}</p>
-                </figcaption>
-            </figure>
-        </div>
+<!-- Shown only once there are real, attributable user stories to share. -->
+<section *ngIf="testimonials.length > 0" class="home-section">
+    <div class="home-container grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <figure *ngFor="let t of testimonials" class="card" style="margin: 0;">
+            <blockquote class="home-quote">"{{t.quote}}"</blockquote>
+            <figcaption style="border-top: 1px solid var(--border-subtle); padding-top: 1rem;">
+                <p style="font-weight: 600; font-size: 0.875rem; color: var(--ink-primary);">{{t.name}}</p>
+                <p class="type-body-s">{{t.role}}</p>
+            </figcaption>
+        </figure>
     </div>
 </section>
 
 <!-- FINAL CALL TO ACTION -->
-<section class="home-section" style="background: var(--surface-base); padding-top: 0;">
+<section class="home-section">
     <div class="home-container">
-        <div class="home-cta" fbReveal="up">
-            <img class="home-cta__photo" src="assets/images/optimized/couple-cooking.webp" alt="" width="640"
-                height="640" loading="lazy" decoding="async">
-            <div class="home-cta__shade" aria-hidden="true"></div>
+        <div class="home-cta">
             <div class="home-cta__copy">
-                <h2 class="type-display" style="color: #fff; line-height: 1.05;">Your kitchen deserves a sidekick.</h2>
-                <p class="home-cta__body">
-                    Free to start: an AI meal plan every month, recipe chat with Chef Kora and daily nutrition
-                    tracking. Paid plans are there when you want more.
+                <h2 class="type-display">Start planning this week</h2>
+                <p class="type-body">
+                    The free plan includes an AI meal plan every month, recipe chat with Chef Kora and daily
+                    nutrition tracking. Upgrade when you want more.
                 </p>
-                <div class="flex flex-wrap gap-3">
-                    <a [routerLink]="finalCta.link" class="btn-green btn-lg">{{finalCta.label}}</a>
-                    <a routerLink="/pricing" class="btn-outline btn-lg">See pricing</a>
-                </div>
-                <p class="home-cta__small">No card needed · No spam · Upgrade only if you want to</p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+                <a [routerLink]="finalCta.link" class="btn-green btn-lg">{{finalCta.label}}</a>
+                <a routerLink="/pricing" class="btn-outline btn-lg">See pricing</a>
             </div>
         </div>
     </div>

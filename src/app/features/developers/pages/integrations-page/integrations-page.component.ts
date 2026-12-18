@@ -49,7 +49,7 @@ export class IntegrationsPageComponent implements OnInit {
   protected readonly embedParameters = [
     { name: 'data-foodbot-embed', values: 'calculator, recipe', description: 'Which widget to show. Required.' },
     { name: 'data-recipe', values: 'A recipe slug, for example jollof-rice', description: 'Which recipe to show. Required for the recipe widget.' },
-    { name: 'data-accent', values: 'A hex colour without the #, for example 087A35', description: 'Colours the button and highlights to match your site.' },
+    { name: 'data-accent', values: 'A hex colour without the #, for example 3F6B4F', description: 'Colours the button and highlights to match your site.' },
     { name: 'data-ref', values: 'Letters, numbers, dashes', description: 'Your partner reference, carried on links back to FoodBot.' },
     { name: 'data-mode', values: 'test', description: 'Shows a "Test mode" label. Leave it out in production.' }
   ];

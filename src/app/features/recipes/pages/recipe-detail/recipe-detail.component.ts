@@ -5,18 +5,17 @@ import { RecipeService, Recipe, RecipeIngredient, formatIngredientAmount } from 
 import { SeoService } from '../../../../core/services/seo.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ToastService } from '../../../../core/services/toast.service';
-import { RevealDirective } from '../../../../shared/directives/reveal.directive';
 
 @Component({
     selector: 'app-recipe-detail',
-    imports: [CommonModule, RouterModule, RevealDirective],
+    imports: [CommonModule, RouterModule],
     styles: [`
       .recipe-fact { padding: 1rem 1.25rem; }
-      .recipe-fact__label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--ink-tertiary); margin-bottom: 0.35rem; }
+      .recipe-fact__label { display: block; font-size: 0.875rem; font-weight: 500; color: var(--ink-secondary); margin-bottom: 0.35rem; }
       .recipe-fact__value { font-size: 1.25rem; font-weight: 700; color: var(--ink-primary); }
       .recipe-ingredient { display: flex; justify-content: space-between; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--border-faint); }
       .recipe-step { display: grid; grid-template-columns: 2.25rem 1fr; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--border-faint); }
-      .recipe-step__number { width: 2.25rem; height: 2.25rem; border-radius: var(--radius); background: var(--green-50); color: var(--green-700); font-weight: 700; display: flex; align-items: center; justify-content: center; }
+      .recipe-step__number { width: 2.25rem; height: 2.25rem; border-radius: var(--radius); background: var(--accent-tint); color: var(--accent); font-weight: 600; display: flex; align-items: center; justify-content: center; }
       .recipe-hero-image { position: relative; }
       .recipe-macro-bar { height: 6px; background: var(--surface-subtle); border-radius: var(--radius); overflow: hidden; margin-bottom: 0.5rem; }
     `],
@@ -34,19 +33,18 @@ import { RevealDirective } from '../../../../shared/directives/reveal.directive'
     } @else {
     @if (recipe(); as r) {
       <div style="min-height: 100vh; background: var(--surface-base);">
-        <section class="relative overflow-hidden" style="padding: 8rem 2rem 4rem;">
-
-          <div class="relative z-10" style="max-width: 1280px; margin: 0 auto;">
-            <nav class="flex items-center gap-2 mb-8" aria-label="Breadcrumb" fbReveal="up">
+        <section style="padding: calc(var(--public-chrome-height) + 2rem) 1.5rem 3rem;">
+          <div style="max-width: var(--page-max); margin: 0 auto;">
+            <nav class="flex items-center gap-2 mb-8" aria-label="Breadcrumb">
               <a routerLink="/recipes" class="nav-link" style="font-size: 0.875rem;">Recipes</a>
-              <span aria-hidden="true" style="color: var(--ink-tertiary);">/</span>
+              <span aria-hidden="true" style="color: var(--ink-muted);">/</span>
               <span style="font-size: 0.875rem; color: var(--ink-secondary); font-weight: 500;" aria-current="page">{{ r.name }}</span>
             </nav>
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
-              <div fbReveal="left">
-                <span class="type-overline" style="display: block; margin-bottom: 1rem;">{{ r.cuisine || 'Recipe' }}</span>
-                <h1 class="type-display" style="margin-bottom: 1.25rem; line-height: 1.1;">{{ r.name }}</h1>
+              <div>
+                <p class="type-overline" style="margin-bottom: 0.5rem;">{{ r.cuisine || 'Recipe' }}</p>
+                <h1 class="type-display" style="margin-bottom: 1rem;">{{ r.name }}</h1>
                 <p class="type-body" style="font-size: 1.125rem; color: var(--ink-secondary); margin-bottom: 2rem;">
                   {{ r.description }}
                 </p>
@@ -70,14 +68,14 @@ import { RevealDirective } from '../../../../shared/directives/reveal.directive'
 
                 <div class="flex flex-wrap gap-3">
                   <button type="button" class="btn-green" [disabled]="saving()" [attr.aria-pressed]="isSaved()" (click)="toggleSaved()">
-                    {{ isSaved() ? 'Saved ♥' : 'Save recipe' }}
+                    {{ isSaved() ? 'Saved' : 'Save recipe' }}
                   </button>
                   <a [routerLink]="planLink().link" class="btn-outline">{{ planLink().label }}</a>
                 </div>
               </div>
 
-              <div class="recipe-hero-image" fbReveal="right">
-                <div class="card" style="padding: 0; overflow: hidden; border-radius: var(--radius);">
+              <div class="recipe-hero-image">
+                <div style="overflow: hidden; border-radius: var(--radius);">
                   <img [src]="r.imageUrl || 'assets/images/optimized/african-dish.webp'"
                        [alt]="r.imageUrl ? r.name : ''" width="640" height="480" decoding="async"
                        style="width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block;">
@@ -90,10 +88,10 @@ import { RevealDirective } from '../../../../shared/directives/reveal.directive'
           </div>
         </section>
 
-        <section style="max-width: 1280px; margin: 0 auto; padding: 0 2rem 8rem;">
+        <section style="max-width: var(--page-max); margin: 0 auto; padding: 0 1.5rem 5rem;">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
             <div class="lg:col-span-5">
-              <h2 class="type-title" style="margin-bottom: 1rem; font-size: 1.5rem;">Ingredients</h2>
+              <h2 class="type-title" style="margin-bottom: 1rem;">Ingredients</h2>
               @if (r.ingredients.length > 0) {
                 <ul style="list-style: none; padding: 0; margin: 0;">
                   @for (ingredient of r.ingredients; track $index) {
@@ -114,21 +112,21 @@ import { RevealDirective } from '../../../../shared/directives/reveal.directive'
 
               @if (r.allergens.length > 0) {
                 <div class="card-inset" style="margin-top: 1.5rem;">
-                  <p class="type-overline" style="margin-bottom: 0.375rem;">Contains</p>
+                  <p style="font-weight: 600; color: var(--ink-primary); margin-bottom: 0.25rem;">Contains</p>
                   <p class="type-body-s">{{ r.allergens.join(', ') }}</p>
                 </div>
               }
             </div>
 
             <div class="lg:col-span-7">
-              <h2 class="type-title" style="margin-bottom: 1rem; font-size: 1.5rem;">Method</h2>
+              <h2 class="type-title" style="margin-bottom: 1rem;">Method</h2>
               @if (r.steps.length > 0) {
                 <ol style="list-style: none; padding: 0; margin: 0;">
                   @for (step of r.steps; track i; let i = $index) {
                     <li class="recipe-step">
                       <span class="recipe-step__number" aria-hidden="true">{{ i + 1 }}</span>
                       <div>
-                        <p class="type-body" style="line-height: 1.7;">{{ step.instruction }}</p>
+                        <p class="type-body">{{ step.instruction }}</p>
                         @if (step.chefTip) {
                           <p class="type-body-s" style="margin-top: 0.5rem;"><strong>Tip:</strong> {{ step.chefTip }}</p>
                         }
@@ -141,9 +139,9 @@ import { RevealDirective } from '../../../../shared/directives/reveal.directive'
               }
 
               @if (r.hasNutrition) {
-                <h2 class="type-title" style="margin: 3rem 0 1rem; font-size: 1.5rem;">Nutrition per serving</h2>
-                <div class="card" style="padding: 2rem;">
-                  <div class="grid grid-cols-3 gap-8">
+                <h2 class="type-title" style="margin: 3rem 0 1rem;">Nutrition per serving</h2>
+                <div class="card">
+                  <div class="grid grid-cols-3 gap-6">
                     @for (macro of macros(); track macro.label) {
                       <div>
                         <span style="display: block; font-size: 0.875rem; color: var(--ink-secondary); margin-bottom: 0.5rem;">{{ macro.label }}</span>
@@ -162,7 +160,7 @@ import { RevealDirective } from '../../../../shared/directives/reveal.directive'
                 </div>
               } @else {
                 <div class="card-inset" style="margin-top: 3rem;">
-                  <p class="type-overline" style="margin-bottom: 0.375rem;">Nutrition facts</p>
+                  <p style="font-weight: 600; color: var(--ink-primary); margin-bottom: 0.25rem;">Nutrition facts</p>
                   <p class="type-body-s">Calories and macros for this recipe are being added. You can still log it by hand in Health Tracking.</p>
                 </div>
               }
@@ -218,9 +216,9 @@ export class RecipeDetailComponent implements OnInit {
         const total = recipe.carbsG + recipe.proteinG + recipe.fatG;
         const share = (grams: number) => total > 0 ? (grams / total) * 100 : 0;
         return [
-            { label: 'Carbohydrates', grams: recipe.carbsG, share: share(recipe.carbsG), colour: '#0ea5e9' },
-            { label: 'Protein', grams: recipe.proteinG, share: share(recipe.proteinG), colour: 'var(--green-600)' },
-            { label: 'Fat', grams: recipe.fatG, share: share(recipe.fatG), colour: '#f59e0b' }
+            { label: 'Carbohydrates', grams: recipe.carbsG, share: share(recipe.carbsG), colour: 'var(--chart-4)' },
+            { label: 'Protein', grams: recipe.proteinG, share: share(recipe.proteinG), colour: 'var(--chart-1)' },
+            { label: 'Fat', grams: recipe.fatG, share: share(recipe.fatG), colour: 'var(--chart-3)' }
         ];
     });
 

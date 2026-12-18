@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router';
 
 type LegalSection = {
   id: 'privacy' | 'terms';
@@ -17,46 +17,31 @@ type LegalSection = {
 
 @Component({
     selector: 'app-legal-page',
-    imports: [CommonModule, RouterLink],
+    imports: [CommonModule, RouterLink, RouterLinkActive],
     template: `
-    <section style="padding: 8rem 1rem 5rem; background:
-      radial-gradient(circle at top left, rgba(63, 107, 79, 0.1), transparent 28%),
-      linear-gradient(180deg, var(--surface-base), var(--surface-subtle));">
-      <div style="max-width: 72rem; margin: 0 auto;" class="space-y-8">
-        <div class="card" style="padding: 2rem;">
-          <p class="type-overline" style="margin-bottom: 1rem;">Legal</p>
-          <h1 class="type-display" style="margin-bottom: 1rem;">{{ pageTitle }}</h1>
-          <p class="type-body" style="max-width: 48rem;">
-            These pages explain how FoodBot handles user information and the rules for using the FoodBot app, website,
-            and related services operated by Scalefort.
-          </p>
-          <div class="flex flex-wrap gap-3" style="margin-top: 1.5rem;">
-            <a routerLink="/privacy-policy" class="btn-outline">Privacy Policy</a>
-            <a routerLink="/terms-of-service" class="btn-outline">Terms of Service</a>
-            <a routerLink="/contact" class="btn-green">Contact Support</a>
-          </div>
-        </div>
+    <section class="page">
+      <div class="page__inner page__inner--narrow">
+        <nav class="legal-tabs" aria-label="Legal pages">
+          <a routerLink="/privacy-policy" routerLinkActive="is-active">Privacy policy</a>
+          <a routerLink="/terms-of-service" routerLinkActive="is-active">Terms of service</a>
+        </nav>
 
-        <article *ngFor="let section of visibleSections" class="card" style="padding: 2rem;" [id]="section.id">
-          <div class="grid grid-cols-1 lg:grid-cols-[0.72fr_1.28fr] gap-6 items-start">
-            <aside class="card-inset" style="position: sticky; top: 6rem;">
-              <p class="type-overline" style="margin-bottom: 0.75rem;">{{section.overline}}</p>
-              <h2 class="type-heading" style="margin-bottom: 0.75rem;">{{section.title}}</h2>
-              <p class="type-body-s" style="margin-bottom: 1rem;">Effective date: {{section.updated}}</p>
-              <p class="type-body-s">{{section.summary}}</p>
-            </aside>
+        <article *ngFor="let section of visibleSections" [id]="section.id" class="legal-article">
+          <h1 *ngIf="visibleSections.length === 1; else sectionHeading" class="type-display">{{section.title}}</h1>
+          <ng-template #sectionHeading><h2 class="type-display">{{section.title}}</h2></ng-template>
+          <p class="type-body-s" style="margin-top: 0.5rem;">Effective {{section.updated}}</p>
+          <p class="type-body page__lede">{{section.summary}}</p>
 
-            <div class="space-y-6">
-              <section *ngFor="let group of section.groups" class="card-inset">
-                <h3 class="type-title" style="margin-bottom: 0.75rem;">{{group.heading}}</h3>
-                <p *ngIf="group.body" class="type-body-s" style="margin-bottom: 0.75rem;">{{group.body}}</p>
-                <ul *ngIf="group.items" class="space-y-2" style="margin: 0; padding-left: 1.2rem;">
-                  <li *ngFor="let item of group.items" class="type-body-s">{{item}}</li>
-                </ul>
-              </section>
-            </div>
-          </div>
+          <section *ngFor="let group of section.groups" class="legal-group">
+            <h3 class="type-title">{{group.heading}}</h3>
+            <p *ngIf="group.body" class="type-body">{{group.body}}</p>
+            <ul *ngIf="group.items" class="page__list">
+              <li *ngFor="let item of group.items">{{item}}</li>
+            </ul>
+          </section>
         </article>
+
+        <p class="type-body" style="margin-top: 3rem;">Questions about these terms? <a routerLink="/contact">Contact us</a>.</p>
       </div>
     </section>
   `
