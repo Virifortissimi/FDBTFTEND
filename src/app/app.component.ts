@@ -1,5 +1,5 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { Component, computed, Inject, PLATFORM_ID, signal } from '@angular/core';
+import { Component, computed, effect, Inject, PLATFORM_ID, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { filter, firstValueFrom } from 'rxjs';
@@ -81,6 +81,14 @@ export class AppComponent {
 
     if (this.authService.user() && !this.userService.profile()) {
       this.userService.getProfile().subscribe();
+    }
+
+    if (isPlatformBrowser(this.platformId)) {
+      effect(() => {
+        if (this.authService.user()) {
+          this.userService.syncTimeZone();
+        }
+      });
     }
 
     this.router.events

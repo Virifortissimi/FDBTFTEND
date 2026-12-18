@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule, DecimalPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -6,10 +6,12 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { NutritionLog, NutritionService } from '../../../../core/services/nutrition.service';
 import { SeoService } from '../../../../core/services/seo.service';
 import { ToastService } from '../../../../core/services/toast.service';
+import { EntitlementService } from '../../../../core/services/entitlement.service';
+import { PhotoMealLogComponent } from '../../components/photo-meal-log/photo-meal-log.component';
 
 @Component({
     selector: 'app-nutrition-dashboard',
-    imports: [CommonModule, FormsModule, DecimalPipe, DatePipe],
+    imports: [CommonModule, FormsModule, DecimalPipe, DatePipe, PhotoMealLogComponent],
     templateUrl: './nutrition-dashboard.component.html',
     styleUrl: './nutrition-dashboard.component.css'
 })
@@ -19,6 +21,14 @@ export class NutritionDashboardComponent implements OnInit {
   private toastService = inject(ToastService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private entitlementService = inject(EntitlementService);
+
+  showPhotoLog = false;
+  /** Shown when the server has photo logging on: allowed, or out of today's allowance (so the upsell can show). */
+  readonly photoLogVisible = computed(() => {
+    const entitlement = this.entitlementService.entitlements()?.photoMealEstimate;
+    return !!entitlement && (entitlement.allowed || entitlement.dailyLimit != null);
+  });
 
   today = new Date();
   showAddModal = false;
@@ -53,7 +63,12 @@ export class NutritionDashboardComponent implements OnInit {
   ngOnInit() {
     this.seoService.setNoIndex();
     this.nutritionService.getTodayData().subscribe();
+    this.entitlementService.fetchEntitlements().subscribe({ error: () => undefined });
     this.handleStravaReturn();
+  }
+
+  onPhotoMealLogged(): void {
+    this.entitlementService.fetchEntitlements().subscribe({ error: () => undefined });
   }
 
   get mealLogs() {
