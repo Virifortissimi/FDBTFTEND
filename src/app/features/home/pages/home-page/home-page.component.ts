@@ -63,7 +63,7 @@ export class HomePageComponent implements OnInit {
       body: 'Log a meal, a glass of water or a walk in seconds and watch your calories, protein, carbs and fat against the targets set for you.',
       points: ['Targets worked out from your goal and activity', 'Food, water and exercise in one place', 'A streak that rewards showing up'],
       image: 'assets/images/app/tracking.webp',
-      alt: 'The FoodBot tracking screen with calories, protein, carbs and fat rings',
+      alt: 'The FoodBot log screen with calories, protein, carbs, fat and water bars',
       link: '/nutrition',
       linkLabel: 'Start tracking'
     },

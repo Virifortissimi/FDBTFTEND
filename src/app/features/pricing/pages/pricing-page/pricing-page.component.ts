@@ -222,11 +222,11 @@ export class PricingPageComponent implements OnInit {
   }
 
   get annualToggleCopy(): string {
-    return `Billed yearly in ${this.market?.currencySymbol ?? '₦'}`;
+    return 'Billed yearly';
   }
 
   get annualDiscountCopy(): string {
-    return 'Annual billing discount applied';
+    return 'Annual discount applied';
   }
 
   isPlanMuted(plan: 'free' | 'pro' | 'coach'): boolean {
