@@ -51,7 +51,7 @@
         </div>
 
         <ul *ngIf="estimate()?.warnings?.length" class="photo-log-warnings" role="alert">
-            <li *ngFor="let warning of estimate()?.warnings">⚠️ {{ warning }}</li>
+            <li *ngFor="let warning of estimate()?.warnings">{{ warning }}</li>
         </ul>
 
         <div class="photo-log-items">

@@ -41,10 +41,10 @@ export class RecipeChatPageComponent implements OnInit, OnDestroy, AfterViewChec
     ];
 
     suggestedPrompts = [
-        '🥘 Jollof Rice',
-        '🥜 Egusi Soup',
-        '🍗 Doro Wat',
-        '🐟 Thieboudienne'
+        'Jollof rice',
+        'Egusi soup',
+        'Doro wat',
+        'Thieboudienne'
     ];
 
 
