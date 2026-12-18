@@ -51,19 +51,19 @@
                     <p class="form-helper">At least 8 characters.</p>
                 </div>
 
+                <p id="register-legal-consent" class="type-body-s" style="margin: 0.5rem 0 0;">
+                    By creating an account you agree to the
+                    <a routerLink="/terms-of-service" class="auth-link">Terms of Service</a> and
+                    <a routerLink="/privacy-policy" class="auth-link">Privacy Policy</a>.
+                </p>
+
                 <button type="submit" [disabled]="loading || registerForm.invalid" class="btn-green w-full btn-lg"
-                    style="margin-top: 0.5rem;">
+                    aria-describedby="register-legal-consent">
                     <span *ngIf="!loading">Create account</span>
                     <div *ngIf="loading"
                         style="width: 1.5rem; height: 1.5rem; border: 3px solid currentColor; border-top-color: transparent; border-radius: 50%; animation: spin 0.6s linear infinite;">
                     </div>
                 </button>
-
-                <p class="type-body-s" style="text-align: center;">
-                    By signing up, you agree to our
-                    <a routerLink="/terms-of-service" class="auth-link">Terms</a> and
-                    <a routerLink="/privacy-policy" class="auth-link">Privacy policy</a>.
-                </p>
             </form>
 
             <p class="type-body-s" style="text-align: center;">
