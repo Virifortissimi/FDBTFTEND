@@ -2,7 +2,7 @@ import { Component, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { DragDropModule, CdkDragDrop, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
-import { MealPlanService, Meal, DayPlan } from '../../services/meal-plan.service';
+import { MealPlanService, Meal, DayPlan, MealPlanDto, PlannedIngredient } from '../../services/meal-plan.service';
 import { MealPlanGenerationComponent } from '../../components/meal-plan-generation/meal-plan-generation.component';
 import { ToastService } from '../../../../core/services/toast.service';
 import { inject } from '@angular/core';
@@ -19,6 +19,10 @@ export class PlannerDashboardComponent implements OnInit {
   shareMenuOpen = signal(false);
   selectedDay = signal<DayPlan | null>(null);
   selectedMeal = signal<Meal | null>(null);
+  regenerating = signal(false);
+  hasStructuredPlan = false;
+  private planName = 'Weekly Plan';
+  private planWeekStart = PlannerDashboardComponent.currentMonday();
   private toastService = inject(ToastService);
   private entitlementService = inject(EntitlementService);
   private readonly dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -309,23 +313,39 @@ export class PlannerDashboardComponent implements OnInit {
 
   loadPlan() {
     const cached = this.mealPlanService.getCachedCurrentPlan();
-    if (cached?.success && cached.data?.planData) {
-      const normalizedPlan = this.normalizePlanPayload(cached.data);
-      if (normalizedPlan) {
-        this.weekDays = normalizedPlan;
-      }
+    if (cached?.success && cached.data) {
+      this.applyPlan(cached.data);
     }
 
     this.mealPlanService.getCurrentPlan().subscribe({
       next: (res) => {
-        if (res.success && res.data?.planData) {
-          const normalizedPlan = this.normalizePlanPayload(res.data);
-          if (normalizedPlan) {
-            this.weekDays = normalizedPlan;
-          }
+        if (res.success && res.data) {
+          this.applyPlan(res.data);
         }
       }
     });
+  }
+
+  /** Structured days are the source of truth; older plans fall back to parsing planData. */
+  private applyPlan(plan: MealPlanDto): void {
+    if (plan.id && plan.id !== '00000000-0000-0000-0000-000000000000') {
+      this.planName = plan.name || this.planName;
+      this.planWeekStart = MealPlanService.dateOnly(plan.weekStart);
+    }
+
+    const structured = MealPlanService.toDayPlans(plan);
+    if (structured) {
+      this.hasStructuredPlan = true;
+      this.weekDays = structured;
+      return;
+    }
+
+    if (plan.planData) {
+      const normalizedPlan = this.normalizePlanPayload(plan);
+      if (normalizedPlan) {
+        this.weekDays = normalizedPlan;
+      }
+    }
   }
 
   drop(event: CdkDragDrop<Meal[]>) {
@@ -348,25 +368,75 @@ export class PlannerDashboardComponent implements OnInit {
       return;
     }
 
-    const planData = JSON.stringify({ weekDays: this.weekDays });
-    const weekStart = new Date().toISOString().split('T')[0]; // Simple week start logic
-    this.mealPlanService.updatePlan('Weekly Plan', planData, weekStart).subscribe({
-      next: () => this.toastService.success('Meal plan saved!'),
+    this.mealPlanService.updateDays(this.planName, this.planWeekStart, MealPlanService.toDayInputs(this.weekDays)).subscribe({
+      next: (res) => {
+        if (res?.data) {
+          this.applyPlan(res.data);
+        }
+        this.toastService.success('Meal plan saved!');
+      },
       error: (error) => this.toastService.error(this.getApiErrorMessage(error, 'Failed to save meal plan.'))
     });
   }
 
   onPlanGenerated(data: any) {
     this.showGenerationModal.set(false);
-    const normalizedPlan = this.normalizePlanPayload(data);
-    if (normalizedPlan) {
-      this.weekDays = normalizedPlan;
-      this.toastService.success('AI-Powered Meal Plan Generated!');
-      this.savePlan();
+    // The server already stored the structured plan; just show it.
+    const structured = MealPlanService.toDayPlans(data);
+    if (structured || this.normalizePlanPayload(data)) {
+      this.applyPlan(data);
+      this.toastService.success('AI meal plan generated. Check it suits you before cooking.');
+      this.entitlementService.fetchEntitlements().subscribe();
       return;
     }
 
     this.toastService.error('Generated plan format was invalid.');
+  }
+
+  readonly canRegenerate = computed(() => {
+    const entitlement = this.entitlements()?.mealPlanRegeneration;
+    return !entitlement || entitlement.unlimited || entitlement.allowed;
+  });
+
+  /** Replaces one day (mealIndex omitted) or one meal in place; this does not use a generation credit. */
+  regenerate(day: DayPlan, meal?: Meal): void {
+    const dayIndex = this.weekDays.indexOf(day);
+    if (dayIndex < 0 || this.regenerating()) {
+      return;
+    }
+
+    if (!this.canRegenerate()) {
+      this.toastService.warning(this.entitlements()?.mealPlanRegeneration?.message || "You've used today's regenerations.");
+      return;
+    }
+
+    const mealIndex = meal ? day.meals.indexOf(meal) : null;
+    this.regenerating.set(true);
+    this.mealPlanService.regeneratePart(dayIndex, mealIndex).subscribe({
+      next: (res) => {
+        this.regenerating.set(false);
+        if (res?.data) {
+          this.applyPlan(res.data);
+          const refreshedDay = this.weekDays[dayIndex] ?? null;
+          this.selectedDay.set(refreshedDay);
+          this.selectedMeal.set(null);
+        }
+        this.toastService.success(meal ? 'Meal regenerated.' : 'Day regenerated.');
+        this.entitlementService.fetchEntitlements().subscribe();
+      },
+      error: (error) => {
+        this.regenerating.set(false);
+        this.toastService.error(this.getApiErrorMessage(error, 'Could not regenerate right now.'));
+      }
+    });
+  }
+
+  dayFor(meal: Meal): DayPlan | undefined {
+    return this.weekDays.find(day => day.meals.includes(meal));
+  }
+
+  formatIngredient(ingredient: PlannedIngredient): string {
+    return MealPlanService.formatIngredient(ingredient);
   }
 
   private normalizePlanPayload(data: any): DayPlan[] | null {
@@ -510,6 +580,13 @@ export class PlannerDashboardComponent implements OnInit {
     return typeof window === 'undefined'
       ? '/meal-planner'
       : `${window.location.origin}/meal-planner`;
+  }
+
+  private static currentMonday(): string {
+    const today = new Date();
+    const offset = (today.getDay() + 6) % 7;
+    const monday = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate() - offset));
+    return monday.toISOString().split('T')[0];
   }
 
   private hashString(value: string): number {

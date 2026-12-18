@@ -49,6 +49,10 @@
                 icon="🤖" (onDismiss)="educationService.dismiss('ai_inspiration')">
             </app-feature-education-card>
 
+            <div *ngIf="chatService.mode() === 'basic' && chatService.messages().length" class="chat-mode-notice" role="status">
+                Basic mode: the AI assistant is unavailable, so Chef Kora is matching recipes from the catalogue.
+            </div>
+
             <!-- Initial Welcome -->
             <div class="flex gap-4 animate-slide-up">
                 <div class="w-10 h-10 rounded-2xl shrink-0 flex items-center justify-center text-white text-xl shadow-md"
@@ -83,7 +87,21 @@
                         [style.background]="msg.sender === userName() ? 'var(--surface-subtle)' : 'var(--surface-base)'"
                         [style.borderColor]="msg.sender === userName() ? 'var(--border-subtle)' : 'var(--border-default)'">
 
-                        <p style="line-height: 1.6; white-space: pre-wrap; font-size: 0.9375rem;">{{ msg.content }}</p>
+                        <p style="line-height: 1.6; white-space: pre-wrap; font-size: 0.9375rem;">{{ msg.content }}<span *ngIf="msg.streaming" class="chat-stream-caret" aria-hidden="true">▍</span></p>
+
+                        <!-- Agent action card: writes only happen after the user confirms -->
+                        <div *ngIf="msg.action as action" class="chat-action-card" role="group" aria-label="Confirm action">
+                            <ng-container [ngSwitch]="action.state">
+                                <div *ngSwitchCase="'pending'" class="chat-action-buttons">
+                                    <button type="button" class="btn-green btn-sm" (click)="confirmAction(action.actionId)">Confirm</button>
+                                    <button type="button" class="btn-outline btn-sm" (click)="rejectAction(action.actionId)">Cancel</button>
+                                </div>
+                                <p *ngSwitchCase="'working'" class="type-body-s">Working on it…</p>
+                                <p *ngSwitchCase="'confirmed'" class="type-body-s chat-action-ok">✓ {{ action.resultMessage || 'Done.' }}</p>
+                                <p *ngSwitchCase="'rejected'" class="type-body-s">Cancelled.</p>
+                                <p *ngSwitchCase="'failed'" class="type-body-s chat-action-failed">{{ action.resultMessage || 'That did not work.' }}</p>
+                            </ng-container>
+                        </div>
 
                         <!-- Recipe Result Card (if present) -->
                         <div *ngIf="msg.recipe" class="mt-6 space-y-6">
@@ -201,6 +219,12 @@
                 </div>
             </div>
 
+            <!-- Agent tool status -->
+            <div *ngIf="chatService.toolStatus() as status" class="chat-tool-status" role="status" aria-live="polite">
+                <span class="w-3 h-3 border-2 border-green-100 border-t-green-500 rounded-full animate-spin"></span>
+                {{ status }}
+            </div>
+
             <!-- Typing Indicator -->
             <div *ngIf="chatService.isTyping()" class="flex gap-4 animate-pulse">
                 <div class="w-10 h-10 rounded-2xl shrink-0 flex items-center justify-center text-white text-xl shadow-md"
@@ -245,7 +269,10 @@
             </button>
         </div>
         <p class="text-center type-body-s mt-3" style="font-size: 0.7rem; color: var(--ink-placeholder);">
-            Chef Kora can suggest authentic recipes, but always verify ingredients for allergies.
+            <ng-container *ngIf="chatService.mode() === 'agent'; else basicNote">
+                Answers are AI-generated and may be wrong. Always check ingredients for allergies.
+            </ng-container>
+            <ng-template #basicNote>Chef Kora matches your message to FoodBot recipes. Always check ingredients for allergies.</ng-template>
         </p>
     </footer>
 
