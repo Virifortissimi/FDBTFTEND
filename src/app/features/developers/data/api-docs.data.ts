@@ -85,7 +85,8 @@ export const API_DOCS_ERRORS = [
     { code: '401', title: 'Unauthorized', description: 'The API key is missing, wrong or has been revoked.' },
     { code: '404', title: 'Not Found', description: 'The recipe or resource does not exist.' },
     { code: '429', title: 'Rate Limited', description: 'The key has used its requests for this minute. The Retry-After header says when to try again.' },
-    { code: '503', title: 'Service Unavailable', description: 'FoodBot is briefly unavailable. Wait a few seconds and retry.' }
+    { code: '503', title: 'Service Unavailable', description: 'FoodBot is briefly unavailable. Wait a few seconds and retry.' },
+    { code: '500', title: 'Server Error', description: 'Something failed on our side. Every response has an X-Trace-Id header, and error bodies include the same value as traceId. Send it to api@foodbot.ng so we can find the request.' }
 ];
 
 const KEY_HEADER: ApiDocEndpointField[] = [
