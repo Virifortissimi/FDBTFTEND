@@ -46,3 +46,4 @@
 .ad-facts dt { font-size: 0.75rem; color: var(--ink-secondary); }
 .ad-facts dd { margin: 0.125rem 0 0; font-size: 0.875rem; font-weight: 600; color: var(--ink-primary); overflow-wrap: anywhere; }
 .ad-facts code { font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 500; }
+.ad-search input::-webkit-search-cancel-button { filter: grayscale(1); cursor: pointer; }
