@@ -2212,7 +2212,16 @@ summary:focus-visible,
 .home-how__photo { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: center 25%; border-radius: var(--radius); background: var(--surface-subtle); }
 .home-cta--photo { display: grid; grid-template-columns: 1fr; align-items: center; gap: 2rem; }
 .home-cta__body { display: grid; gap: 1.5rem; }
-.home-cta__photo { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: center 30%; border-radius: var(--radius); background: var(--surface-base); }
+/* Two photos side by side: a tall kitchen shot and a smaller dish close-up set lower. */
+.home-cta__media { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; }
+.home-cta__photo { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: center 70%; border-radius: var(--radius); background: var(--surface-base); }
+.home-cta__dish { display: none; }
+@media (max-width: 639px) { .home-cta { padding: 1.5rem; } }
+@media (min-width: 640px) {
+    .home-cta__media { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0.75rem; align-items: end; max-width: 30rem; margin: 0 auto; }
+    .home-cta__photo { aspect-ratio: 4 / 5; object-position: center; }
+    .home-cta__dish { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; margin-bottom: 2.5rem; border-radius: var(--radius); background: var(--surface-base); }
+}
 .pricing-photo { display: block; width: 100%; height: auto; aspect-ratio: 21 / 9; object-fit: cover; object-position: center 35%; border-radius: var(--radius); background: var(--surface-base); margin-bottom: 3rem; }
 .page-photo { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius); background: var(--surface-subtle); margin-top: 2rem; }
 
@@ -2223,8 +2232,8 @@ summary:focus-visible,
 @media (min-width: 1024px) {
     .home-how { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 3rem; }
     .home-how__photo { aspect-ratio: 4 / 5; }
-    .home-cta--photo { grid-template-columns: minmax(0, 1fr) 20rem; gap: 3rem; }
-    .home-cta__photo { aspect-ratio: 4 / 5; }
+    .home-cta--photo { grid-template-columns: minmax(0, 1fr) 30rem; gap: 3rem; }
+    .home-cta__media { margin: 0; }
 }
 @media (min-width: 1024px) {
     .home-tour__row { grid-template-columns: 1fr 1fr; gap: 4rem; }
