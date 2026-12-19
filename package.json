@@ -6,7 +6,9 @@
     "start": "node tools/write-runtime-config.js --local && ng serve",
     "build": "node tools/write-runtime-config.js --empty && ng build && node tools/assert-no-localhost-in-dist.js",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "api:sync": "node tools/api-sync.mjs && npm run api:generate",
+    "api:generate": "node tools/filter-contract.mjs && ng-openapi-gen -c ng-openapi-gen.json"
   },
   "private": true,
   "dependencies": {
@@ -43,6 +45,7 @@
     "karma-coverage": "~2.2.0",
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
+    "ng-openapi-gen": "^1.1.0",
     "postcss": "^8.5.6",
     "tailwindcss": "^3.4.19",
     "typescript": "~5.9.3"

@@ -18,6 +18,14 @@ jobs:
 
       - run: npm ci
 
+      # The generated API client must match the committed contract (api/foodbot.v1.json).
+      # After changing the contract, run `npm run api:generate` and commit the result.
+      - name: Generated API client is up to date
+        run: |
+          npm run api:generate
+          git add --intent-to-add api src/app/core/api/generated
+          git diff --exit-code --stat -- api src/app/core/api/generated
+
       - name: Unit tests
         run: npx ng test --watch=false --browsers=ChromeHeadless
 

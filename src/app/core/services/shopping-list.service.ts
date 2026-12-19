@@ -1,8 +1,14 @@
 import { Injectable, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { environment } from '../../../environments/environment';
 import { catchError, defer, Observable, tap, throwError } from 'rxjs';
 import { ClientCacheService } from './client-cache.service';
+import { ApiClient } from '../api/api-client';
+import { shoppingListAddItem } from '../api/generated/fn/shopping-list/shopping-list-add-item';
+import { shoppingListDeleteItem } from '../api/generated/fn/shopping-list/shopping-list-delete-item';
+import { shoppingListGenerate } from '../api/generated/fn/shopping-list/shopping-list-generate';
+import { shoppingListGetLatest } from '../api/generated/fn/shopping-list/shopping-list-get-latest';
+import { shoppingListSetCategoryChecked } from '../api/generated/fn/shopping-list/shopping-list-set-category-checked';
+import { shoppingListToggleItem } from '../api/generated/fn/shopping-list/shopping-list-toggle-item';
+import { shoppingListUpdateItem } from '../api/generated/fn/shopping-list/shopping-list-update-item';
 
 export interface ShoppingItem {
     id: string;
@@ -29,14 +35,13 @@ export interface ShoppingList {
     providedIn: 'root'
 })
 export class ShoppingListService {
-    private apiUrl = `${environment.apiUrl}/shoppinglist`;
     private readonly latestCacheKey = 'shopping.latest';
     private readonly latestCacheTtlMs = 30 * 60 * 1000;
 
     currentList = signal<ShoppingList | null>(null);
 
     constructor(
-        private http: HttpClient,
+        private api: ApiClient,
         private cache: ClientCacheService
     ) { }
 
@@ -46,7 +51,7 @@ export class ShoppingListService {
             this.currentList.set(this.normalizeList(cached.data.data));
         }
 
-        return this.http.get<any>(`${this.apiUrl}/latest`).pipe(
+        return this.api.call(shoppingListGetLatest).pipe(
             tap(res => {
                 if (res.success) {
                     const normalized = this.normalizeList(res.data);
@@ -58,7 +63,7 @@ export class ShoppingListService {
     }
 
     generateList(): Observable<any> {
-        return this.http.post<any>(`${this.apiUrl}/generate`, {}).pipe(
+        return this.api.call(shoppingListGenerate).pipe(
             tap(res => {
                 if (res.success) this.applyMutationResult(res);
             })
@@ -66,7 +71,7 @@ export class ShoppingListService {
     }
 
     toggleItem(itemId: string): Observable<any> {
-        return this.http.put<any>(`${this.apiUrl}/items/${itemId}/toggle`, {}).pipe(
+        return this.api.call(shoppingListToggleItem, { itemId }).pipe(
             tap(res => {
                 if (res.success) this.applyMutationResult(res);
             })
@@ -74,10 +79,7 @@ export class ShoppingListService {
     }
 
     setCategoryChecked(category: string, isChecked: boolean): Observable<any> {
-        return this.http.put<any>(`${this.apiUrl}/categories/check-state`, {
-            category,
-            isChecked
-        }).pipe(
+        return this.api.call(shoppingListSetCategoryChecked, { body: { category, isChecked } }).pipe(
             tap(res => {
                 if (res.success) this.applyMutationResult(res);
             })
@@ -98,7 +100,7 @@ export class ShoppingListService {
 
             this.setLocalList(this.withAddedItem(previousList, optimisticItem));
 
-            return this.http.post<any>(`${this.apiUrl}/items`, input).pipe(
+            return this.api.call(shoppingListAddItem, { body: input }).pipe(
                 tap(res => {
                     if (res.success) this.applyMutationResult(res);
                 }),
@@ -121,7 +123,7 @@ export class ShoppingListService {
                 isChecked: input.isChecked ?? previousList?.items.find(item => item.id === itemId)?.isChecked ?? false
             });
 
-            return this.http.put<any>(`${this.apiUrl}/items/${itemId}`, input).pipe(
+            return this.api.call(shoppingListUpdateItem, { itemId, body: input }).pipe(
                 tap(res => {
                     if (res.success) this.applyMutationResult(res);
                 }),
@@ -134,7 +136,7 @@ export class ShoppingListService {
     }
 
     deleteItem(itemId: string): Observable<any> {
-        return this.http.delete<any>(`${this.apiUrl}/items/${itemId}`).pipe(
+        return this.api.call(shoppingListDeleteItem, { itemId }).pipe(
             tap(res => {
                 if (res.success) this.applyMutationResult(res);
             })

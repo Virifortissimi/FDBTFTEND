@@ -1,8 +1,11 @@
-import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { tap } from 'rxjs';
-import { environment } from '../../../../environments/environment';
 import { ClientCacheService } from '../../../core/services/client-cache.service';
+import { ApiClient } from '../../../core/api/api-client';
+import { mealPlansGeneratePlan } from '../../../core/api/generated/fn/meal-plans/meal-plans-generate-plan';
+import { mealPlansGetCurrentPlan } from '../../../core/api/generated/fn/meal-plans/meal-plans-get-current-plan';
+import { mealPlansRegeneratePart } from '../../../core/api/generated/fn/meal-plans/meal-plans-regenerate-part';
+import { mealPlansUpdatePlan } from '../../../core/api/generated/fn/meal-plans/meal-plans-update-plan';
 
 /** An ingredient snapshot on a planned meal (normalised by the server). */
 export interface PlannedIngredient {
@@ -108,17 +111,16 @@ const DAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     providedIn: 'root'
 })
 export class MealPlanService {
-    private apiUrl = `${environment.apiUrl}/MealPlans`;
     private readonly currentCacheKey = 'meal-plan.current';
     private readonly currentCacheTtlMs = 30 * 60 * 1000;
 
     constructor(
-        private http: HttpClient,
+        private api: ApiClient,
         private cache: ClientCacheService
     ) { }
 
     getCurrentPlan() {
-        return this.http.get<any>(`${this.apiUrl}/current`).pipe(
+        return this.api.call(mealPlansGetCurrentPlan).pipe(
             tap(res => {
                 if (res.success) {
                     this.cache.set(this.currentCacheKey, res, this.currentCacheTtlMs);
@@ -129,7 +131,7 @@ export class MealPlanService {
 
     /** Legacy free-form update. Prefer {@link updateDays}. */
     updatePlan(name: string, planData: string, weekStart: string) {
-        return this.http.post<any>(`${this.apiUrl}/update`, { name, planData, weekStart }).pipe(
+        return this.api.call(mealPlansUpdatePlan, { body: { name, planData, weekStart } }).pipe(
             tap(res => {
                 if (res.success) this.applyMutationResult(res);
             })
@@ -138,15 +140,15 @@ export class MealPlanService {
 
     /** Structured update: meal ids and ingredient snapshots are kept by the server. */
     updateDays(name: string, weekStart: string, days: MealPlanDayInput[]) {
-        return this.http.post<any>(`${this.apiUrl}/update`, { name, weekStart: MealPlanService.dateOnly(weekStart), days }).pipe(
+        return this.api.call(mealPlansUpdatePlan, { body: { name, weekStart: MealPlanService.dateOnly(weekStart), days } }).pipe(
             tap(res => {
                 if (res.success) this.applyMutationResult(res);
             })
         );
     }
 
-    generatePlan(request: { dietaryType: string; allergies: string[]; calorieTarget: number; days?: number }) {
-        return this.http.post<any>(`${this.apiUrl}/generate`, request).pipe(
+    generatePlan(request: { dietaryType: string; allergies: string[]; calorieTarget: number; days?: number; usePantry?: boolean }) {
+        return this.api.call(mealPlansGeneratePlan, { body: request }).pipe(
             tap(res => {
                 if (res.success) this.applyMutationResult(res);
             })
@@ -155,7 +157,7 @@ export class MealPlanService {
 
     /** Regenerates one day (or one meal) in place. Uses the daily regeneration allowance, not a generation credit. */
     regeneratePart(dayIndex: number, mealIndex?: number | null) {
-        return this.http.post<any>(`${this.apiUrl}/regenerate`, { dayIndex, mealIndex: mealIndex ?? null }).pipe(
+        return this.api.call(mealPlansRegeneratePart, { body: { dayIndex, mealIndex: mealIndex ?? null } }).pipe(
             tap(res => {
                 if (res.success) this.applyMutationResult(res);
             })

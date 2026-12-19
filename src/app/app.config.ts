@@ -11,10 +11,13 @@ import { DeviceModeService } from './core/services/device-mode.service';
 import { BrowserDataResetService } from './core/services/browser-data-reset.service';
 import { AuthAwarePreloadingStrategy } from './core/services/auth-aware-preloading.strategy';
 import { provideErrorReporting } from './core/observability/error-reporting';
+import { provideApiConfiguration } from './core/api/generated/api-configuration';
+import { apiRootUrl } from './core/api/api-client';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     ...provideErrorReporting(),
+    provideApiConfiguration(apiRootUrl()),
     provideRouter(
       routes,
       withPreloading(AuthAwarePreloadingStrategy),
