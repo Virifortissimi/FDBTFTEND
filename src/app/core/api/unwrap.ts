@@ -4,7 +4,8 @@ import { Observable, map } from 'rxjs';
 /** The success envelope every enveloped endpoint returns. */
 export interface ApiEnvelope<T> {
     success?: boolean;
-    data: T;
+    /** Lists and strings are nullable in the contract; `unwrap` passes null through as-is. */
+    data: T | null;
     meta?: any;
 }
 

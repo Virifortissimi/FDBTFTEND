@@ -41,6 +41,11 @@ export const routes: Routes = [
         data: { preload: true, preloadAfterAuth: true }
     },
     {
+        path: 'pantry',
+        loadComponent: () => import('./features/pantry/pages/pantry-page/pantry-page.component').then(m => m.PantryPageComponent),
+        canActivate: [authGuard, onboardingGuard]
+    },
+    {
         path: 'shopping-list',
         loadChildren: () => import('./features/shopping-list/shopping-list.module').then(m => m.ShoppingListModule),
         canActivate: [authGuard, onboardingGuard],

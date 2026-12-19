@@ -8,6 +8,8 @@ Disallow: /meal-planner
 Disallow: /recipe-chat
 Disallow: /nutrition
 Disallow: /shopping-list
+Disallow: /pantry
+Disallow: /coach
 Disallow: /profile
 Disallow: /onboarding
 Disallow: /learn/courses

@@ -1,0 +1,237 @@
+<div class="pantry-shell">
+    <div class="pantry-page">
+
+        <header class="pantry-header">
+            <div>
+                <h1 class="type-heading">Pantry</h1>
+                <p class="type-body-s">What you have at home. Plans use it first and your shopping list leaves it out.</p>
+                @if (summary()?.itemLimit != null) {
+                    <p class="type-body-s pantry-cap">{{ summary()!.itemCount }} of {{ summary()!.itemLimit }} items on your plan</p>
+                }
+            </div>
+            <div class="pantry-actions">
+                <button type="button" class="btn-outline btn-sm" (click)="lowToShopping()"
+                    [disabled]="!summary()?.lowCount || busyId() === 'low'">
+                    {{ busyId() === 'low' ? 'Adding…' : 'Add low items to list' }}
+                </button>
+                <button type="button" class="btn-outline btn-sm" (click)="openBulk()" [disabled]="readOnly() || atLimit()">Add several</button>
+                <button type="button" class="btn-green btn-sm" (click)="openAdd()" [disabled]="readOnly() || atLimit()">Add item</button>
+            </div>
+        </header>
+
+        @if (readOnly() || atLimit()) {
+            <app-upgrade-prompt [message]="inventoryMessage()"
+                [fallback]="readOnly() ? 'Your pantry is over the limit for your plan, so it is read-only. Your items are kept.' : 'Your pantry is full on your plan.'">
+            </app-upgrade-prompt>
+        }
+
+        <div class="pantry-tabs" role="group" aria-label="Pantry views">
+            <button type="button" [attr.aria-pressed]="view() === 'items'" (click)="setView('items')">Items</button>
+            <button type="button" [attr.aria-pressed]="view() === 'history'" (click)="setView('history')">History</button>
+            <button type="button" [attr.aria-pressed]="view() === 'settings'" (click)="setView('settings')">Settings</button>
+        </div>
+
+        @switch (view()) {
+            @case ('items') {
+                <div class="pantry-filters" role="group" aria-label="Show">
+                    @for (f of filters; track f.key) {
+                        <button type="button" class="btn-sm" [class.btn-dark]="filter() === f.key" [class.btn-outline]="filter() !== f.key"
+                            [attr.aria-pressed]="filter() === f.key" (click)="setFilter(f.key)">
+                            {{ f.label }}@if (filterCount(f.key)) { ({{ filterCount(f.key) }}) }
+                        </button>
+                    }
+                </div>
+
+                @if (loading()) {
+                    <p class="type-body-s" role="status">Loading your pantry…</p>
+                } @else if (loadError()) {
+                    <div class="card">
+                        <p class="pantry-error" role="alert">{{ loadError() }}</p>
+                        <button type="button" class="btn-outline btn-sm" (click)="load()">Try again</button>
+                    </div>
+                } @else if (!categories().length) {
+                    <div class="card pantry-empty">
+                        @if (filter() === 'all') {
+                            <h2 class="type-title">Your pantry is empty</h2>
+                            <p class="type-body-s">Add what you have, or tick items off your shopping list and they land here.</p>
+                            <div class="pantry-actions">
+                                <button type="button" class="btn-green btn-sm" (click)="openAdd()" [disabled]="readOnly() || atLimit()">Add item</button>
+                                <a routerLink="/shopping-list" class="btn-outline btn-sm">Shopping list</a>
+                            </div>
+                        } @else {
+                            <p class="type-body-s">Nothing here right now.</p>
+                        }
+                    </div>
+                } @else {
+                    @for (category of categories(); track category.name) {
+                        <section class="card pantry-group" [attr.aria-label]="category.name">
+                            <h2 class="pantry-group__title">{{ category.name }} <span class="type-body-s">{{ category.items.length }}</span></h2>
+                            <ul>
+                                @for (item of category.items; track item.id) {
+                                    <li class="pantry-row">
+                                        <div class="pantry-row__main">
+                                            <span class="pantry-row__name">{{ item.name }}</span>
+                                            <span class="type-body-s">{{ item.quantity || 'Amount not set' }}</span>
+                                            <span class="pantry-row__chips">
+                                                @if (expiryLabel(item)) {
+                                                    <app-status-chip [tone]="expiryTone(item)">{{ expiryLabel(item) }}</app-status-chip>
+                                                }
+                                                @if (item.isLow) { <app-status-chip tone="warning">Running low</app-status-chip> }
+                                                @if (item.isStaple) { <app-status-chip>Staple</app-status-chip> }
+                                                @if (item.confidence === 'estimated') { <app-status-chip>Estimated</app-status-chip> }
+                                            </span>
+                                        </div>
+                                        <div class="pantry-row__actions">
+                                            @if (item.quantityValue != null) {
+                                                <button type="button" class="pantry-icon-btn" [disabled]="readOnly() || busyId() === item.id"
+                                                    [attr.aria-label]="'Use some ' + item.name" (click)="adjust(item, -1)">−</button>
+                                                <button type="button" class="pantry-icon-btn" [disabled]="readOnly() || busyId() === item.id"
+                                                    [attr.aria-label]="'Add more ' + item.name" (click)="adjust(item, 1)">+</button>
+                                            }
+                                            <button type="button" class="btn-ghost btn-sm" [disabled]="readOnly()" (click)="openEdit(item)"
+                                                [attr.aria-label]="'Edit ' + item.name">Edit</button>
+                                            <button type="button" class="btn-ghost btn-sm" [disabled]="busyId() === item.id" (click)="remove(item, 'used')"
+                                                [attr.aria-label]="item.name + ' used up'">Used up</button>
+                                            <button type="button" class="btn-ghost btn-sm" [disabled]="busyId() === item.id" (click)="remove(item, 'discarded')"
+                                                [attr.aria-label]="'Throw away ' + item.name">Throw away</button>
+                                        </div>
+                                    </li>
+                                }
+                            </ul>
+                        </section>
+                    }
+                }
+            }
+
+            @case ('history') {
+                <section class="card" aria-label="Pantry history">
+                    @if (transactions() === null) {
+                        <p class="type-body-s" role="status">Loading…</p>
+                    } @else if (!transactions()!.length) {
+                        <p class="type-body-s">No changes in the last 30 days.</p>
+                    } @else {
+                        <ul class="pantry-history">
+                            @for (tx of transactions(); track tx.id) {
+                                <li>
+                                    <span class="pantry-row__name">{{ transactionName(tx) }}</span>
+                                    <span>{{ formatDelta(tx) }}</span>
+                                    <span class="type-body-s">{{ reasonLabel(tx.reason) }}</span>
+                                    <time class="type-body-s" [attr.datetime]="tx.createdAt">{{ tx.createdAt | date:'MMM d, h:mm a' }}</time>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </section>
+            }
+
+            @case ('settings') {
+                <section class="card pantry-settings" aria-label="Pantry settings">
+                    @if (!settings()) {
+                        <p class="type-body-s" role="status">Loading…</p>
+                    } @else {
+                        <label class="pantry-check">
+                            <input type="checkbox" [checked]="settings()!.autoAddFromShopping"
+                                (change)="saveSetting({ autoAddFromShopping: $any($event.target).checked })">
+                            <span>Move items here when I tick them off my shopping list</span>
+                        </label>
+                        <label class="pantry-check">
+                            <input type="checkbox" [checked]="settings()!.autoDecrementOnCook"
+                                (change)="saveSetting({ autoDecrementOnCook: $any($event.target).checked })">
+                            <span>Take ingredients out when I mark a planned meal as cooked</span>
+                        </label>
+                        <label class="pantry-check">
+                            <input type="checkbox" [checked]="settings()!.preferPantryInPlans" [disabled]="!pantryPlanningEntitlement()?.allowed"
+                                (change)="saveSetting({ preferPantryInPlans: $any($event.target).checked })">
+                            <span>Use my pantry first when generating meal plans</span>
+                        </label>
+                        @if (pantryPlanningEntitlement() && !pantryPlanningEntitlement()!.allowed) {
+                            <app-upgrade-prompt [message]="pantryPlanningEntitlement()!.message"></app-upgrade-prompt>
+                        }
+                        <div class="pantry-field">
+                            <label for="pantry-alert-days" class="form-label">Flag items this many days before they expire</label>
+                            <input id="pantry-alert-days" type="number" min="0" max="14" class="form-input pantry-field__short"
+                                [value]="settings()!.expiryAlertDays" (change)="setAlertDays($any($event.target).value)">
+                        </div>
+                        @if (alertsEntitlement() && !alertsEntitlement()!.allowed) {
+                            <app-upgrade-prompt [message]="alertsEntitlement()!.message"></app-upgrade-prompt>
+                        }
+                    }
+                </section>
+            }
+        }
+    </div>
+
+    @if (dialog()) {
+        <div class="pantry-backdrop" (click)="closeDialog()">
+            <form class="card pantry-dialog" role="dialog" aria-modal="true" aria-labelledby="pantry-dialog-title"
+                (click)="$event.stopPropagation()" (keydown.escape)="closeDialog()"
+                (ngSubmit)="dialog() === 'add' ? saveAdd() : dialog() === 'bulk' ? saveBulk() : saveEdit()">
+                <h2 id="pantry-dialog-title" class="type-title">
+                    {{ dialog() === 'add' ? 'Add to pantry' : dialog() === 'bulk' ? 'Add several items' : 'Edit ' + editingItem()?.name }}
+                </h2>
+
+                @if (dialog() === 'add') {
+                    <div class="pantry-field">
+                        <label for="pantry-name" class="form-label">Item</label>
+                        <input id="pantry-name" name="name" class="form-input" required [(ngModel)]="form.name" placeholder="Rice">
+                    </div>
+                    <div class="pantry-field">
+                        <label for="pantry-qty" class="form-label">Amount <span class="type-body-s">(optional)</span></label>
+                        <input id="pantry-qty" name="quantity" class="form-input" [(ngModel)]="form.quantity" placeholder="2 kg">
+                        <div class="pantry-presets">
+                            @for (preset of quantityPresets; track preset) {
+                                <button type="button" class="btn-outline btn-sm" (click)="form.quantity = preset">{{ preset }}</button>
+                            }
+                        </div>
+                    </div>
+                    <div class="pantry-field">
+                        <label for="pantry-exp" class="form-label">Expires <span class="type-body-s">(optional; we guess if empty)</span></label>
+                        <input id="pantry-exp" name="expiresOn" type="date" class="form-input" [(ngModel)]="form.expiresOn">
+                    </div>
+                    <label class="pantry-check">
+                        <input type="checkbox" name="isStaple" [(ngModel)]="form.isStaple">
+                        <span>Staple I always keep</span>
+                    </label>
+                } @else if (dialog() === 'bulk') {
+                    <div class="pantry-field">
+                        <label for="pantry-bulk" class="form-label">One item per line: name, then a comma and the amount</label>
+                        <textarea id="pantry-bulk" name="bulk" class="form-input pantry-textarea" rows="7" [(ngModel)]="bulkText"
+                            placeholder="Rice, 2 kg&#10;Eggs, 12&#10;Palm oil, 1 l&#10;Garri"></textarea>
+                    </div>
+                } @else {
+                    <div class="pantry-field-row">
+                        <div class="pantry-field">
+                            <label for="pantry-amount" class="form-label">Amount</label>
+                            <input id="pantry-amount" name="quantityValue" type="number" min="0" step="any" class="form-input" [(ngModel)]="form.quantityValue">
+                        </div>
+                        <div class="pantry-field">
+                            <label for="pantry-unit" class="form-label">Unit</label>
+                            <select id="pantry-unit" name="unit" class="form-input" [(ngModel)]="form.unit">
+                                @for (unit of units; track unit) { <option [value]="unit">{{ unit || 'none' }}</option> }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="pantry-field">
+                        <label for="pantry-exp-edit" class="form-label">Expires</label>
+                        <input id="pantry-exp-edit" name="expiresOn" type="date" class="form-input" [(ngModel)]="form.expiresOn">
+                    </div>
+                    <div class="pantry-field">
+                        <label for="pantry-low" class="form-label">Running low below <span class="type-body-s">(same unit)</span></label>
+                        <input id="pantry-low" name="lowThresholdValue" type="number" min="0" step="any" class="form-input" [(ngModel)]="form.lowThresholdValue">
+                    </div>
+                    <label class="pantry-check">
+                        <input type="checkbox" name="isStaple" [(ngModel)]="form.isStaple">
+                        <span>Staple I always keep</span>
+                    </label>
+                }
+
+                @if (formError()) { <p class="pantry-error" role="alert">{{ formError() }}</p> }
+
+                <div class="pantry-dialog__actions">
+                    <button type="button" class="btn-outline" (click)="closeDialog()" [disabled]="saving()">Cancel</button>
+                    <button type="submit" class="btn-green" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save' }}</button>
+                </div>
+            </form>
+        </div>
+    }
+</div>
