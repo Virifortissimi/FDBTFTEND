@@ -27,3 +27,4 @@ Use `Feature Builder` and `UI Steward`.
 - Auto-scroll rules must respect user intent or the chat becomes frustrating during longer sessions.
 - The final `ReceiveMessage` replaces the streamed text: the server may append an allergy warning the stream did not contain.
 - The agent session id lives in `sessionStorage` per user; clearing the chat also clears it so the next message starts a fresh server session.
+- Bot replies render through the shared `fb-typewriter` (`shared/components/typewriter`), also used by the AI coach panel. Rows are tracked by `createdAt|sender` so streamed updates keep their typing state; messages present when the page opens are settled in `ChatRevealTracker` and render instantly. Replies type one at a time and recipe/action cards show only after the text finishes. Typing updates run outside Angular, so scroll-following goes through the `(progress)` output, not change detection.
