@@ -2,9 +2,10 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { ShoppingItem, ShoppingListService } from '../../../../core/services/shopping-list.service';
+import { ShoppingItem, ShoppingListService, ShoppingPantryChange } from '../../../../core/services/shopping-list.service';
 import { ToastService } from '../../../../core/services/toast.service';
 import { EntitlementService } from '../../../../core/services/entitlement.service';
+import { StatusChipComponent } from '../../../../shared/components/status-chip/status-chip.component';
 
 interface GroupedCategory {
     name: string;
@@ -14,7 +15,7 @@ interface GroupedCategory {
 
 @Component({
     selector: 'app-shopping-list-page',
-    imports: [CommonModule, RouterLink, FormsModule],
+    imports: [CommonModule, RouterLink, FormsModule, StatusChipComponent],
     templateUrl: './shopping-list-page.component.html',
     styleUrl: './shopping-list-page.component.css'
 })
@@ -35,6 +36,7 @@ export class ShoppingListPageComponent implements OnInit {
     readonly quantityPresets = ['1 item', '2 items', '500g', '1 kg', '1 bunch', '1 pack'];
     shareMenuOpen = signal(false);
     categoryUpdating = signal<Record<string, boolean>>({});
+    readonly completing = signal(false);
     private toastService = inject(ToastService);
     private entitlementService = inject(EntitlementService);
     readonly entitlements = computed(() => this.entitlementService.entitlements());
@@ -145,9 +147,54 @@ export class ShoppingListPageComponent implements OnInit {
 
         item.isChecked = !item.isChecked;
         this.service.toggleItem(item.id).subscribe({
+            next: (res) => this.announcePantryChange(item, ShoppingListService.pantryChangeOf(res)),
             error: (error) => {
                 item.isChecked = !item.isChecked;
                 this.toastService.error(this.getApiErrorMessage(error, 'Unable to update your shopping list right now.'));
+            }
+        });
+    }
+
+    /** Ticking an item can move it into the pantry; say so, with an undo that un-ticks it. */
+    private announcePantryChange(item: ShoppingItem, change: ShoppingPantryChange | null): void {
+        if (!change) {
+            return;
+        }
+
+        if (change.action === 'added') {
+            this.toastService.action(`${change.name || item.name} moved to your pantry.`, 'Undo', () => {
+                const current = this.service.currentList()?.items.find(i => i.id === item.id);
+                if (current?.isChecked) {
+                    this.toggleItem(current);
+                }
+            }, 'success', 6000);
+        } else if (change.action === 'reversed') {
+            this.toastService.info(`${change.name || item.name} taken back out of your pantry.`, 3000);
+        }
+    }
+
+    get isCompleted(): boolean {
+        return this.service.currentList()?.status === 'completed';
+    }
+
+    /** "Finish shopping": checked items go into the pantry and the list is marked done. */
+    completeList(): void {
+        if (this.completing() || this.checkedCount === 0) {
+            return;
+        }
+
+        const waiting = this.service.currentList()?.items.filter(item => item.isChecked && !item.movedToPantryAt).length ?? 0;
+        this.completing.set(true);
+        this.service.complete().subscribe({
+            next: () => {
+                this.completing.set(false);
+                this.toastService.success(waiting > 0
+                    ? `Shopping done. ${waiting} item${waiting === 1 ? '' : 's'} added to your pantry.`
+                    : 'Shopping done.');
+            },
+            error: (error) => {
+                this.completing.set(false);
+                this.toastService.error(this.getApiErrorMessage(error, 'Could not finish the list right now.'));
             }
         });
     }

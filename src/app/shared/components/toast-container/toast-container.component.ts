@@ -7,12 +7,15 @@ import { ToastService } from '../../../core/services/toast.service';
     selector: 'fb-toast-container',
     imports: [CommonModule],
     template: `
-    <div class="toast-container">
+    <div class="toast-container" role="status" aria-live="polite">
       @for (toast of toastService.toasts$ | async; track toast.id) {
         <div class="toast" [class]="toast.type" @slideIn>
           <div class="toast-content">
             <span class="toast-message">{{ toast.message }}</span>
           </div>
+          @if (toast.action) {
+            <button type="button" class="toast-action" (click)="toastService.runAction(toast)">{{ toast.action.label }}</button>
+          }
           <button type="button" class="toast-close" aria-label="Dismiss" (click)="toastService.remove(toast.id)">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
           </button>
@@ -64,6 +67,22 @@ import { ToastService } from '../../../core/services/toast.service';
       font-weight: 500;
       font-size: 0.875rem;
     }
+
+    .toast-action {
+      margin-left: auto;
+      background: transparent;
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius);
+      color: var(--ink-primary);
+      font: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      padding: 0.25rem 0.625rem;
+      cursor: pointer;
+    }
+
+    .toast-action:hover { background: var(--surface-hover); }
+    .toast-action:focus-visible, .toast-close:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
 
     .toast-close {
       background: transparent;

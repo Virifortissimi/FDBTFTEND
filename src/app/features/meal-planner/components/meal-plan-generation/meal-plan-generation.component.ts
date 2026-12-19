@@ -1,13 +1,15 @@
-import { Component, EventEmitter, OnInit, Output, signal, inject } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, computed, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MealPlanService } from '../../services/meal-plan.service';
 import { ToastService } from '../../../../core/services/toast.service';
 import { UserService } from '../../../../core/services/user.service';
+import { EntitlementService } from '../../../../core/services/entitlement.service';
+import { UpgradePromptComponent } from '../../../../shared/components/upgrade-prompt/upgrade-prompt.component';
 
 @Component({
     selector: 'app-meal-plan-generation',
-    imports: [CommonModule, FormsModule],
+    imports: [CommonModule, FormsModule, UpgradePromptComponent],
     template: `
     <div class="fixed inset-0 z-50 flex items-center justify-center p-6" style="background: rgba(17, 17, 17, 0.4);" (click)="close.emit()">
       <div class="relative w-full max-w-xl overflow-hidden border shadow-xl rounded" style="background: var(--surface-base); border-color: var(--border-subtle);"
@@ -79,6 +81,15 @@ import { UserService } from '../../../../core/services/user.service';
               </div>
             </div>
 
+            @if (pantryAware()) {
+              <label class="flex items-center gap-2" style="font-size: 0.875rem; color: var(--ink-primary); cursor: pointer;">
+                <input type="checkbox" [checked]="usePantry" (change)="usePantry = $any($event.target).checked" style="width: 1rem; height: 1rem; accent-color: var(--accent);">
+                Use what's in my pantry first
+              </label>
+            } @else if (pantryAwareMessage()) {
+              <app-upgrade-prompt [message]="pantryAwareMessage()"></app-upgrade-prompt>
+            }
+
             <div class="pt-2 flex gap-3">
               <button type="button" (click)="close.emit()" class="flex-1 btn-outline">
                 Cancel
@@ -132,11 +143,16 @@ export class MealPlanGenerationComponent implements OnInit {
   private mealPlanService = inject(MealPlanService);
   private toastService = inject(ToastService);
   private userService = inject(UserService);
+  private entitlementService = inject(EntitlementService);
 
   @Output() close = new EventEmitter<void>();
   @Output() generated = new EventEmitter<any>();
   loading = signal(false);
   savedPreferences = signal<string[]>([]);
+  /** Pantry-aware generation is a plan feature; the server also ignores usePantry when it is not allowed. */
+  readonly pantryAware = computed(() => !!this.entitlementService.entitlements()?.pantryAwarePlanning.allowed);
+  readonly pantryAwareMessage = computed(() => this.entitlementService.entitlements()?.pantryAwarePlanning.message ?? '');
+  usePantry = true;
 
   request = {
     dietaryType: 'balanced',
@@ -162,7 +178,7 @@ export class MealPlanGenerationComponent implements OnInit {
 
   generate() {
     this.loading.set(true);
-    this.mealPlanService.generatePlan(this.request).subscribe({
+    this.mealPlanService.generatePlan({ ...this.request, usePantry: this.pantryAware() && this.usePantry }).subscribe({
       next: (res) => {
         setTimeout(() => {
           this.loading.set(false);

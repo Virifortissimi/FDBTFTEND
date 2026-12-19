@@ -89,7 +89,7 @@
             </div>
         </div>
 
-        <div *ngIf="!loadError && !shoppingBlocked() && categories().length > 0" class="card flex items-center gap-6" style="padding: 1.25rem 1.5rem;">
+        <div *ngIf="!loadError && !shoppingBlocked() && categories().length > 0" class="card flex flex-wrap items-center gap-6" style="padding: 1.25rem 1.5rem;">
             <div class="flex-1">
                 <div class="flex items-center justify-between" style="font-size: 0.875rem; margin-bottom: 0.5rem;">
                     <span style="font-weight: 500; color: var(--ink-secondary);">Shopping progress</span>
@@ -101,6 +101,14 @@
                         [style.width]="progressPercent + '%'"></div>
                 </div>
             </div>
+            @if (isCompleted) {
+                <app-status-chip tone="done">Finished</app-status-chip>
+            } @else {
+                <button type="button" class="btn-green btn-sm" (click)="completeList()"
+                    [disabled]="checkedCount === 0 || completing()">
+                    {{ completing() ? 'Finishing…' : 'Finish shopping' }}
+                </button>
+            }
         </div>
 
         <div *ngFor="let category of (!loadError && !shoppingBlocked()) ? categories() : []" class="card" style="padding: 0; overflow: hidden;">
@@ -150,7 +158,19 @@
                         [style.textDecoration]="item.isChecked ? 'line-through' : 'none'"
                         [style.color]="item.isChecked ? 'var(--ink-secondary)' : 'var(--ink-primary)'">
                         {{item.name}}
+                        @if (item.forMeals?.length) {
+                            <small class="type-body-s" style="display: block; font-weight: 400; text-decoration: none;">For: {{ item.forMeals!.join(', ') }}</small>
+                        }
+                        @if (item.source === 'pantry_low') {
+                            <small class="type-body-s" style="display: block; font-weight: 400;">Running low in your pantry</small>
+                        }
+                        @if (item.pantryCoveredValue) {
+                            <small class="type-body-s" style="display: block; font-weight: 400;">Part of this is already in your pantry</small>
+                        }
                     </span>
+                    @if (item.movedToPantryAt) {
+                        <app-status-chip tone="done">In pantry</app-status-chip>
+                    }
                     <span class="type-body-s">{{item.quantity}}</span>
                     <div class="shopping-item-actions">
                         <button type="button" class="shopping-icon-btn" (click)="openEditItemModal(item, $event)">

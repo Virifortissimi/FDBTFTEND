@@ -39,12 +39,20 @@
                                 class="share-option">Copy link</button>
                         </div>
                     </div>
+                    <button *ngIf="hasStructuredPlan && planId() && !isPlanEmpty" type="button" class="btn-outline"
+                        (click)="openShoppingPreview()">
+                        {{ planStatus() === 'draft' ? 'Accept plan' : 'Add to shopping list' }}
+                    </button>
                     <button (click)="openGenerateModal()" class="btn-green" [disabled]="!canGeneratePlan()">
                         Generate a plan
                     </button>
                 </div>
             </div>
         </header>
+
+        <p *ngIf="pantryIngredientCount > 0 && !isPlanEmpty" class="type-body-s">
+            <span class="tag tag-green">Uses {{ pantryIngredientCount }} thing{{ pantryIngredientCount === 1 ? '' : 's' }} from your pantry</span>
+        </p>
 
         <div *ngIf="plannerBlocked()" class="card" style="padding: 2rem;">
             <h2 class="type-heading" style="margin-bottom: 0.75rem;">The meal planner needs a paid plan</h2>
@@ -100,8 +108,13 @@
                                 {{ meal.type }}
                             </span>
                         </div>
-                        <h3 class="meal-card__title">
+                        <h3 class="meal-card__title" [class.meal-card__title--skipped]="meal.status === 'skipped'">
                             {{ meal.title }}</h3>
+                        @if (meal.status === 'cooked' || meal.status === 'skipped') {
+                            <app-status-chip [tone]="meal.status === 'cooked' ? 'done' : 'neutral'">
+                                {{ meal.status === 'cooked' ? 'Cooked' : 'Skipped' }}
+                            </app-status-chip>
+                        }
                         <div class="flex items-center gap-3 meal-card__meta"
                             [style.color]="getMealTheme(meal).metaColor">
                             <span>{{ meal.time }} min</span>
@@ -213,6 +226,33 @@
                 </ul>
             </div>
 
+            @if (canTrack(selectedMeal())) {
+                <div class="cook-panel">
+                    @switch (selectedMeal()!.status) {
+                        @case ('cooked') {
+                            <p class="type-body-s"><app-status-chip tone="done">Cooked</app-status-chip>
+                                {{ selectedMeal()!.servingsEaten ? selectedMeal()!.servingsEaten + ' serving(s) logged' : 'Logged to today' }}</p>
+                            <button type="button" class="btn-outline btn-sm" [disabled]="mealBusy()" (click)="undoCook(selectedMeal()!)">Undo</button>
+                        }
+                        @case ('skipped') {
+                            <p class="type-body-s"><app-status-chip>Skipped</app-status-chip> Not counted.</p>
+                            <button type="button" class="btn-outline btn-sm" [disabled]="mealBusy()" (click)="unskipMeal(selectedMeal()!)">Undo skip</button>
+                        }
+                        @default {
+                            <app-servings-stepper [value]="cookServings()" (valueChange)="cookServings.set($event)"
+                                label="Servings you ate" [disabled]="mealBusy()"></app-servings-stepper>
+                            <div class="cook-panel__actions">
+                                <button type="button" class="btn-green btn-sm" [disabled]="mealBusy()" (click)="cookMeal(selectedMeal()!)">
+                                    {{ mealBusy() ? 'Saving…' : 'Cooked it' }}
+                                </button>
+                                <button type="button" class="btn-outline btn-sm" [disabled]="mealBusy()" (click)="skipMeal(selectedMeal()!)">Skip</button>
+                            </div>
+                            <small class="type-body-s">Cooked it logs the meal to today and takes the ingredients out of your pantry.</small>
+                        }
+                    }
+                </div>
+            }
+
             <div *ngIf="hasStructuredPlan && dayFor(selectedMeal()!) as mealDay" class="planner-regenerate-row">
                 <button type="button" class="btn-outline" [disabled]="regenerating() || !canRegenerate()"
                     (click)="regenerate(mealDay, selectedMeal()!)">
@@ -222,6 +262,12 @@
             </div>
         </div>
     </div>
+
+    @if (showShoppingPreview()) {
+    <app-shopping-preview-dialog [planId]="planId()" [planStatus]="planStatus()"
+        (accepted)="onPlanAccepted($event)" (closed)="showShoppingPreview.set(false)">
+    </app-shopping-preview-dialog>
+    }
 
     @if (showGenerationModal() && !plannerBlocked()) {
     <app-meal-plan-generation (close)="showGenerationModal.set(false)" (generated)="onPlanGenerated($event)">

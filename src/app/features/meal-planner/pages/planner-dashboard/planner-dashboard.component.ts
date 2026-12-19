@@ -4,13 +4,18 @@ import { RouterLink } from '@angular/router';
 import { DragDropModule, CdkDragDrop, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
 import { MealPlanService, Meal, DayPlan, MealPlanDto, PlannedIngredient } from '../../services/meal-plan.service';
 import { MealPlanGenerationComponent } from '../../components/meal-plan-generation/meal-plan-generation.component';
+import { ShoppingPreviewDialogComponent } from '../../components/shopping-preview-dialog/shopping-preview-dialog.component';
+import { ServingsStepperComponent } from '../../../../shared/components/servings-stepper/servings-stepper.component';
+import { StatusChipComponent } from '../../../../shared/components/status-chip/status-chip.component';
+import { AcceptMealPlanResultDto, PantryChangeDto } from '../../services/meal-plan.service';
+import { toApiError } from '../../../../core/api/unwrap';
 import { ToastService } from '../../../../core/services/toast.service';
 import { inject } from '@angular/core';
 import { EntitlementService } from '../../../../core/services/entitlement.service';
 
 @Component({
     selector: 'app-planner-dashboard',
-    imports: [CommonModule, RouterLink, DragDropModule, MealPlanGenerationComponent],
+    imports: [CommonModule, RouterLink, DragDropModule, MealPlanGenerationComponent, ShoppingPreviewDialogComponent, ServingsStepperComponent, StatusChipComponent],
     templateUrl: './planner-dashboard.component.html',
     styleUrl: './planner-dashboard.component.css'
 })
@@ -21,6 +26,13 @@ export class PlannerDashboardComponent implements OnInit {
   selectedMeal = signal<Meal | null>(null);
   regenerating = signal(false);
   hasStructuredPlan = false;
+  /** The server plan's id and status (draft | accepted | archived); empty until a saved plan loads. */
+  readonly planId = signal('');
+  readonly planStatus = signal('accepted');
+  readonly showShoppingPreview = signal(false);
+  /** Servings eaten for "Cooked it" in the meal dialog. */
+  readonly cookServings = signal(1);
+  readonly mealBusy = signal(false);
   private planName = 'Weekly Plan';
   private planWeekStart = PlannerDashboardComponent.currentMonday();
   private toastService = inject(ToastService);
@@ -186,11 +198,6 @@ export class PlannerDashboardComponent implements OnInit {
     this.selectedDay.set(null);
   }
 
-  openMealDetails(meal: Meal, event?: Event): void {
-    event?.stopPropagation();
-    this.selectedMeal.set(meal);
-  }
-
   closeMealDetails(): void {
     this.selectedMeal.set(null);
   }
@@ -267,6 +274,8 @@ export class PlannerDashboardComponent implements OnInit {
     if (plan.id && plan.id !== '00000000-0000-0000-0000-000000000000') {
       this.planName = plan.name || this.planName;
       this.planWeekStart = MealPlanService.dateOnly(plan.weekStart);
+      this.planId.set(plan.id);
+      this.planStatus.set(plan.status || 'accepted');
     }
 
     const structured = MealPlanService.toDayPlans(plan);
@@ -365,6 +374,114 @@ export class PlannerDashboardComponent implements OnInit {
         this.toastService.error(this.getApiErrorMessage(error, 'Could not regenerate right now.'));
       }
     });
+  }
+
+  get pantryIngredientCount(): number {
+    return this.hasStructuredPlan ? MealPlanService.pantryIngredientCount(this.weekDays) : 0;
+  }
+
+  /** Cook, skip and the shopping preview need a saved structured plan and a server meal id. */
+  canTrack(meal: Meal | null): boolean {
+    return !!meal && this.hasStructuredPlan && !!this.planId() && MealPlanService.isServerMealId(meal.id);
+  }
+
+  openShoppingPreview(): void {
+    if (this.hasStructuredPlan && this.planId()) {
+      this.showShoppingPreview.set(true);
+    }
+  }
+
+  onPlanAccepted(result: AcceptMealPlanResultDto): void {
+    this.showShoppingPreview.set(false);
+    this.planStatus.set(result.plan.status);
+    const added = result.diff.toAdd.length;
+    const increased = result.diff.toIncrease.length;
+    const parts = [
+      added ? `${added} new item${added === 1 ? '' : 's'}` : '',
+      increased ? `${increased} increased` : ''
+    ].filter(Boolean);
+    this.toastService.success(parts.length ? `Shopping list updated: ${parts.join(', ')}.` : 'Your shopping list already has everything.');
+  }
+
+  openMealDetails(meal: Meal, event?: Event): void {
+    event?.stopPropagation();
+    this.cookServings.set(meal.servingsEaten ?? 1);
+    this.selectedMeal.set(meal);
+  }
+
+  cookMeal(meal: Meal): void {
+    if (!this.canTrack(meal) || this.mealBusy()) {
+      return;
+    }
+
+    const servings = this.cookServings();
+    this.mealBusy.set(true);
+    this.mealPlanService.cookMeal(this.planId(), meal.id, servings).subscribe({
+      next: result => {
+        this.mealBusy.set(false);
+        meal.status = result.meal.status;
+        meal.servingsEaten = result.meal.servingsEaten ?? servings;
+        this.toastService.action(
+          `Logged ${meal.title}: ${result.log.calories} kcal.${PlannerDashboardComponent.pantryNote(result.pantryChanges)}`,
+          'Undo',
+          () => this.undoCook(meal));
+      },
+      error: error => {
+        this.mealBusy.set(false);
+        this.toastService.error(toApiError(error, 'Could not log this meal.').message);
+      }
+    });
+  }
+
+  undoCook(meal: Meal): void {
+    this.mealBusy.set(true);
+    this.mealPlanService.undoCook(this.planId(), meal.id).subscribe({
+      next: result => {
+        this.mealBusy.set(false);
+        meal.status = result.meal.status;
+        meal.servingsEaten = null;
+        this.toastService.info('Removed from your log.');
+      },
+      error: error => {
+        this.mealBusy.set(false);
+        this.toastService.error(toApiError(error, 'Could not undo.').message);
+      }
+    });
+  }
+
+  skipMeal(meal: Meal): void {
+    this.setSkipped(meal, true);
+  }
+
+  unskipMeal(meal: Meal): void {
+    this.setSkipped(meal, false);
+  }
+
+  private setSkipped(meal: Meal, skip: boolean): void {
+    if (!this.canTrack(meal) || this.mealBusy()) {
+      return;
+    }
+
+    this.mealBusy.set(true);
+    const request = skip ? this.mealPlanService.skipMeal(this.planId(), meal.id) : this.mealPlanService.unskipMeal(this.planId(), meal.id);
+    request.subscribe({
+      next: state => {
+        this.mealBusy.set(false);
+        meal.status = state.status;
+        if (skip) {
+          this.toastService.action(`Skipped ${meal.title}.`, 'Undo', () => this.unskipMeal(meal), 'info');
+        }
+      },
+      error: error => {
+        this.mealBusy.set(false);
+        this.toastService.error(toApiError(error, 'Could not update this meal.').message);
+      }
+    });
+  }
+
+  private static pantryNote(changes: PantryChangeDto[]): string {
+    const used = changes.filter(change => change.action === 'removed').length;
+    return used ? ` Used ${used} pantry item${used === 1 ? '' : 's'}.` : '';
   }
 
   dayFor(meal: Meal): DayPlan | undefined {

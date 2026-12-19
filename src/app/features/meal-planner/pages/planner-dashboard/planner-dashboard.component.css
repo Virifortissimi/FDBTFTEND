@@ -46,3 +46,22 @@
   font-size: 0.875rem;
   line-height: 1.6;
 }
+
+.meal-card__title--skipped {
+  text-decoration: line-through;
+  color: var(--ink-secondary);
+}
+
+.cook-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-faint);
+}
+
+.cook-panel__actions {
+  display: flex;
+  gap: 0.5rem;
+}

@@ -47,3 +47,39 @@ describe('ShoppingListService', () => {
         expect(service.currentList()).toBeNull();
     });
 });
+
+describe('ShoppingListService pantry loop', () => {
+    let http: HttpTestingController;
+    let service: ShoppingListService;
+    const root = 'https://api.test/api/v1/ShoppingList';
+
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            providers: [provideHttpClient(), provideHttpClientTesting(), provideApiConfiguration('https://api.test'), cacheStubProvider()]
+        });
+        http = TestBed.inject(HttpTestingController);
+        service = TestBed.inject(ShoppingListService);
+    });
+
+    afterEach(() => http.verify());
+
+    it('reads the pantry change from a toggle', () => {
+        let change: unknown;
+        service.toggleItem('i1').subscribe(res => (change = ShoppingListService.pantryChangeOf(res)));
+        http.expectOne(`${root}/items/i1/toggle`).flush({
+            success: true,
+            data: { id: 'l1', items: [], pantryChange: { action: 'added', pantryItemId: 'p1', name: 'Rice', quantityValue: 1, unit: 'kg' } }
+        });
+        expect((change as any).action).toBe('added');
+    });
+
+    it('completes the list', () => {
+        service.complete().subscribe();
+        const req = http.expectOne(`${root}/complete`);
+        expect(req.request.method).toBe('POST');
+        req.flush({ success: true, data: { id: 'l1', status: 'completed', items: [{ id: 'i1', name: 'Rice', quantity: '1 kg', category: 'Pantry', isChecked: true, movedToPantryAt: '2026-12-19T10:00:00Z' }] } });
+
+        expect(service.currentList()?.status).toBe('completed');
+        expect(service.currentList()?.items[0].movedToPantryAt).toBeTruthy();
+    });
+});

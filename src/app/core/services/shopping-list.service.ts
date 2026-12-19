@@ -3,6 +3,7 @@ import { catchError, defer, Observable, tap, throwError } from 'rxjs';
 import { ClientCacheService } from './client-cache.service';
 import { ApiClient } from '../api/api-client';
 import { shoppingListAddItem } from '../api/generated/fn/shopping-list/shopping-list-add-item';
+import { shoppingListComplete } from '../api/generated/fn/shopping-list/shopping-list-complete';
 import { shoppingListDeleteItem } from '../api/generated/fn/shopping-list/shopping-list-delete-item';
 import { shoppingListGenerate } from '../api/generated/fn/shopping-list/shopping-list-generate';
 import { shoppingListGetLatest } from '../api/generated/fn/shopping-list/shopping-list-get-latest';
@@ -17,6 +18,24 @@ export interface ShoppingItem {
     category: string;
     isChecked: boolean;
     emoji?: string;
+    /** manual | meal_plan | pantry_low | coach | agent */
+    source?: string;
+    quantityValue?: number | null;
+    unit?: string | null;
+    pantryCoveredValue?: number | null;
+    movedToPantryAt?: string | null;
+    /** Names of the planned meals this item is for. */
+    forMeals?: string[];
+}
+
+/** What checking or un-checking an item did to the pantry. */
+export interface ShoppingPantryChange {
+    /** added (moved into the pantry) | reversed (taken back out) */
+    action: string;
+    pantryItemId: string;
+    name: string;
+    quantityValue: number | null;
+    unit: string | null;
 }
 
 export interface ShoppingCategory {
@@ -28,6 +47,9 @@ export interface ShoppingCategory {
 export interface ShoppingList {
     id: string;
     generatedAt: string;
+    /** active | completed | archived */
+    status?: string;
+    mealPlanId?: string | null;
     items: ShoppingItem[]; // Flat list from API, but we might want to group it
 }
 
@@ -135,6 +157,28 @@ export class ShoppingListService {
         });
     }
 
+    /** "Finish shopping": moves checked items into the pantry and marks the list completed. */
+    complete(): Observable<any> {
+        return this.api.call(shoppingListComplete).pipe(
+            tap(res => {
+                if (res.success) {
+                    this.applyMutationResult(res);
+                    this.cache.remove('pantry.list');
+                }
+            })
+        );
+    }
+
+    /** Shows a list the server returned from another endpoint (accepting a plan, pantry low-to-shopping). */
+    applyServerList(data: unknown): void {
+        this.applyMutationResult({ success: true, data });
+    }
+
+    /** The pantry change a toggle response carries, if any. */
+    static pantryChangeOf(res: any): ShoppingPantryChange | null {
+        return res?.data?.pantryChange ?? null;
+    }
+
     deleteItem(itemId: string): Observable<any> {
         return this.api.call(shoppingListDeleteItem, { itemId }).pipe(
             tap(res => {
@@ -213,13 +257,25 @@ export class ShoppingListService {
         return {
             id: String(data.id || ''),
             generatedAt: data.generatedAt || data.createdAt || new Date().toISOString(),
+            status: data.status ?? 'active',
+            mealPlanId: data.mealPlanId ?? null,
             items: rawItems.map((item: any, index: number) => ({
                 id: String(item.id || item.itemId || `${data.id || 'shopping'}-${index}`),
                 name: String(item.name || item.itemName || 'Unnamed item'),
                 quantity: String(item.quantity || item.amount || '1 item'),
                 category: String(item.category || 'Other'),
                 emoji: item.emoji ? String(item.emoji) : this.categoryLabel(item.category),
-                isChecked: Boolean(item.isChecked ?? item.checked)
+                isChecked: Boolean(item.isChecked ?? item.checked),
+                source: item.source ?? 'manual',
+                quantityValue: item.quantityValue ?? null,
+                unit: item.unit ?? null,
+                pantryCoveredValue: item.pantryCoveredValue ?? null,
+                movedToPantryAt: item.movedToPantryAt ?? null,
+                forMeals: Array.isArray(item.forMeals)
+                    ? item.forMeals.map(String)
+                    : Array.isArray(item.sources)
+                        ? [...new Set<string>(item.sources.map((s: any) => s?.mealName).filter(Boolean).map(String))]
+                        : []
             }))
         };
     }

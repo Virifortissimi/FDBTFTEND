@@ -1,11 +1,28 @@
 import { Injectable } from '@angular/core';
-import { tap } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { ClientCacheService } from '../../../core/services/client-cache.service';
 import { ApiClient } from '../../../core/api/api-client';
+import { mealPlansAcceptPlan } from '../../../core/api/generated/fn/meal-plans/meal-plans-accept-plan';
+import { mealPlansCookMeal } from '../../../core/api/generated/fn/meal-plans/meal-plans-cook-meal';
 import { mealPlansGeneratePlan } from '../../../core/api/generated/fn/meal-plans/meal-plans-generate-plan';
 import { mealPlansGetCurrentPlan } from '../../../core/api/generated/fn/meal-plans/meal-plans-get-current-plan';
+import { mealPlansGetShoppingPreview } from '../../../core/api/generated/fn/meal-plans/meal-plans-get-shopping-preview';
 import { mealPlansRegeneratePart } from '../../../core/api/generated/fn/meal-plans/meal-plans-regenerate-part';
+import { mealPlansSkipMeal } from '../../../core/api/generated/fn/meal-plans/meal-plans-skip-meal';
+import { mealPlansUndoCookMeal } from '../../../core/api/generated/fn/meal-plans/meal-plans-undo-cook-meal';
+import { mealPlansUnskipMeal } from '../../../core/api/generated/fn/meal-plans/meal-plans-unskip-meal';
 import { mealPlansUpdatePlan } from '../../../core/api/generated/fn/meal-plans/meal-plans-update-plan';
+import { unwrap } from '../../../core/api/unwrap';
+import { ShoppingListService } from '../../../core/services/shopping-list.service';
+import type { AcceptMealPlanResultDto } from '../../../core/api/generated/models/accept-meal-plan-result-dto';
+import type { CookMealResultDto } from '../../../core/api/generated/models/cook-meal-result-dto';
+import type { PlannedMealStateDto } from '../../../core/api/generated/models/planned-meal-state-dto';
+import type { ShoppingPreviewDto } from '../../../core/api/generated/models/shopping-preview-dto';
+import type { UndoCookResultDto } from '../../../core/api/generated/models/undo-cook-result-dto';
+
+export type { AcceptMealPlanResultDto, CookMealResultDto, PlannedMealStateDto, ShoppingPreviewDto, UndoCookResultDto };
+export type { PantryChangeDto } from '../../../core/api/generated/models/pantry-change-dto';
+export type { ShoppingPreviewLineDto } from '../../../core/api/generated/models/shopping-preview-line-dto';
 
 /** An ingredient snapshot on a planned meal (normalised by the server). */
 export interface PlannedIngredient {
@@ -36,6 +53,8 @@ export interface Meal {
     status?: string;
     ingredientsSource?: string;
     ingredients?: PlannedIngredient[];
+    /** Set after "Cooked it". */
+    servingsEaten?: number | null;
 }
 
 export interface DayPlan {
@@ -116,7 +135,8 @@ export class MealPlanService {
 
     constructor(
         private api: ApiClient,
-        private cache: ClientCacheService
+        private cache: ClientCacheService,
+        private shoppingList: ShoppingListService
     ) { }
 
     getCurrentPlan() {
@@ -161,6 +181,52 @@ export class MealPlanService {
             tap(res => {
                 if (res.success) this.applyMutationResult(res);
             })
+        );
+    }
+
+    /** Dry run of accepting the plan: what would be added, increased or covered by the pantry. No AI call. */
+    getShoppingPreview(planId: string, usePantry: boolean): Observable<ShoppingPreviewDto> {
+        return this.api.call(mealPlansGetShoppingPreview, { id: planId, usePantry }).pipe(unwrap<ShoppingPreviewDto>());
+    }
+
+    /** Accepts the plan and fills (or merges into) the active shopping list. Safe to repeat. */
+    acceptPlan(planId: string, options: { usePantry: boolean; mergeMode: 'merge' | 'replace' }): Observable<AcceptMealPlanResultDto> {
+        return this.api.call(mealPlansAcceptPlan, { id: planId, body: options }).pipe(
+            unwrap<AcceptMealPlanResultDto>(),
+            tap(result => {
+                this.cache.remove(this.currentCacheKey);
+                this.shoppingList.applyServerList(result.shoppingList);
+            })
+        );
+    }
+
+    /** Logs a planned meal to nutrition ("Cooked it"). Calling it again with other servings updates the log. */
+    cookMeal(planId: string, mealId: string, servings: number): Observable<CookMealResultDto> {
+        return this.api.call(mealPlansCookMeal, { planId, mealId, body: { servings } }).pipe(
+            unwrap<CookMealResultDto>(),
+            tap(() => this.invalidateAfterLog())
+        );
+    }
+
+    /** Undoes "Cooked it": deletes the log and puts used pantry items back. */
+    undoCook(planId: string, mealId: string): Observable<UndoCookResultDto> {
+        return this.api.call(mealPlansUndoCookMeal, { planId, mealId }).pipe(
+            unwrap<UndoCookResultDto>(),
+            tap(() => this.invalidateAfterLog())
+        );
+    }
+
+    skipMeal(planId: string, mealId: string): Observable<PlannedMealStateDto> {
+        return this.api.call(mealPlansSkipMeal, { planId, mealId }).pipe(
+            unwrap<PlannedMealStateDto>(),
+            tap(() => this.cache.remove(this.currentCacheKey))
+        );
+    }
+
+    unskipMeal(planId: string, mealId: string): Observable<PlannedMealStateDto> {
+        return this.api.call(mealPlansUnskipMeal, { planId, mealId }).pipe(
+            unwrap<PlannedMealStateDto>(),
+            tap(() => this.cache.remove(this.currentCacheKey))
         );
     }
 
@@ -250,6 +316,23 @@ export class MealPlanService {
     private static capitalize(value: string): string {
         const normalized = String(value || 'Meal').trim();
         return normalized ? normalized.charAt(0).toUpperCase() + normalized.slice(1) : 'Meal';
+    }
+
+    /** Number of planned ingredients the server matched to the user's pantry. */
+    static pantryIngredientCount(days: DayPlan[]): number {
+        return days.reduce((total, day) => total + day.meals.reduce(
+            (sum, meal) => sum + (meal.ingredients ?? []).filter(ingredient => ingredient.fromPantry).length, 0), 0);
+    }
+
+    static isServerMealId(value: string | null | undefined): boolean {
+        return MealPlanService.isGuid(value);
+    }
+
+    private invalidateAfterLog(): void {
+        this.cache.remove(this.currentCacheKey);
+        this.cache.remove('nutrition.today');
+        this.cache.remove('dashboard.analytics');
+        this.cache.remove('pantry.list');
     }
 
     private applyMutationResult(res: any): void {
