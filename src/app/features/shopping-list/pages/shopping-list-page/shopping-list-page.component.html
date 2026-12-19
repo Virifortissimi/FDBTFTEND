@@ -1,12 +1,10 @@
-<div style="min-height: 100vh; background: var(--surface-base); padding: 6rem 1rem 3rem;">
+<div style="min-height: 100vh; background: var(--surface-base); padding: 3rem 1.5rem 4rem;">
     <div style="max-width: 56rem; margin: 0 auto;" class="space-y-8">
 
         <header class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-                <p class="type-overline" style="margin-bottom: 0.5rem;">Groceries</p>
-                <h1 class="type-heading">Shopping List</h1>
-                <p class="type-body-s" style="margin-top: 0.25rem;">Auto-generated from your weekly meal plan. Check off
-                    as you shop.</p>
+                <h1 class="type-heading">Shopping list</h1>
+                <p class="type-body-s" style="margin-top: 0.25rem;">Built from your meal plan. Tick items off as you shop.</p>
                 <p *ngIf="quotaCopy()" class="type-body-s" style="margin-top: 0.45rem; color: var(--ink-secondary);">
                     {{ quotaCopy() }}
                 </p>
@@ -14,7 +12,7 @@
             <div class="flex items-center gap-3 flex-wrap">
                 <button type="button" (click)="openAddItemModal()" class="btn-outline btn-sm"
                     [disabled]="shoppingBlocked() || initialLoading">
-                    + Add Item
+                    Add item
                 </button>
                 <button (click)="copyList()" id="copy-shopping-list-btn" class="btn-outline btn-sm"
                     [disabled]="categories().length === 0 || initialLoading">
@@ -30,14 +28,14 @@
                         Share
                     </button>
 
-                    <div *ngIf="shareMenuOpen()" class="card-glass absolute right-0 mt-2 w-52 py-2 animate-slide-up"
-                        style="z-index: 40;">
-                        <button type="button" (click)="shareList()" class="share-option">More Options</button>
+                    <div *ngIf="shareMenuOpen()" class="card-glass absolute right-0 mt-2 w-52 animate-slide-up"
+                        style="z-index: 40; padding: 0.25rem; box-shadow: var(--shadow-overlay);">
+                        <button type="button" (click)="shareList()" class="share-option">More options</button>
                         <button type="button" (click)="shareTo('whatsapp')" class="share-option">WhatsApp</button>
                         <button type="button" (click)="shareTo('x')" class="share-option">X / Twitter</button>
                         <button type="button" (click)="shareTo('facebook')" class="share-option">Facebook</button>
                         <button type="button" (click)="shareTo('email')" class="share-option">Email</button>
-                        <button type="button" (click)="shareTo('copy')" class="share-option">Copy Link</button>
+                        <button type="button" (click)="shareTo('copy')" class="share-option">Copy link</button>
                     </div>
                 </div>
                 <button (click)="generateList()" id="regenerate-shopping-list-btn" [disabled]="generating || !canGenerateList()"
@@ -50,7 +48,7 @@
                         <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
                         <path d="M8 16H3v5" />
                     </svg>
-                    {{ generating ? 'Generating...' : 'Build New List' }}
+                    {{ generating ? 'Generating...' : 'Build new list' }}
                 </button>
             </div>
         </header>
@@ -72,7 +70,7 @@
 
         <div *ngIf="loadError && !initialLoading && !generating && !shoppingBlocked()" class="card"
             style="padding: 2rem; border-color: color-mix(in srgb, var(--color-error) 20%, var(--border-default));">
-            <p class="type-overline" style="margin-bottom: 0.6rem; color: var(--color-error);">Could not load shopping list</p>
+            <p style="margin-bottom: 0.5rem; font-weight: 600; color: var(--color-error);">Could not load the shopping list</p>
             <h2 class="type-title" style="margin-bottom: 0.75rem;">{{ loadError }}</h2>
             <p class="type-body-s" style="max-width: 36rem; margin-bottom: 1.5rem;">
                 Check that the backend is running, then try again.
@@ -81,8 +79,7 @@
         </div>
 
         <div *ngIf="shoppingBlocked()" class="card" style="padding: 2rem;">
-            <p class="type-overline" style="margin-bottom: 0.6rem;">Upgrade Required</p>
-            <h2 class="type-heading" style="margin-bottom: 0.75rem;">Shopping Lists are not available on Free</h2>
+            <h2 class="type-heading" style="margin-bottom: 0.75rem;">Shopping lists need a paid plan</h2>
             <p class="type-body-s" style="max-width: 36rem; margin-bottom: 1.5rem;">
                 Upgrade to Pro to generate shopping lists from your meal plans and manage them as you shop.
             </p>
@@ -92,22 +89,26 @@
             </div>
         </div>
 
-        <div *ngIf="!loadError && !shoppingBlocked() && categories().length > 0" class="card flex items-center gap-6" style="padding: 1.25rem 1.5rem;">
+        <div *ngIf="!loadError && !shoppingBlocked() && categories().length > 0" class="card flex flex-wrap items-center gap-6" style="padding: 1.25rem 1.5rem;">
             <div class="flex-1">
                 <div class="flex items-center justify-between" style="font-size: 0.875rem; margin-bottom: 0.5rem;">
                     <span style="font-weight: 500; color: var(--ink-secondary);">Shopping progress</span>
-                    <span style="font-weight: 700; color: var(--green-600);">{{checkedCount}}/{{totalCount}}
+                    <span style="font-weight: 600; color: var(--ink-primary);">{{checkedCount}}/{{totalCount}}
                         items</span>
                 </div>
-                <div style="height: 8px; background: var(--surface-subtle); border-radius: 100px; overflow: hidden;">
-                    <div style="height: 100%; background: var(--green-500); border-radius: 100px; transition: width 300ms;"
+                <div style="height: 8px; background: var(--surface-subtle); border-radius: var(--radius); overflow: hidden;">
+                    <div style="height: 100%; background: var(--accent); border-radius: var(--radius); transition: width 300ms;"
                         [style.width]="progressPercent + '%'"></div>
                 </div>
             </div>
-            <div *ngIf="checkedCount === totalCount && totalCount > 0" class="shopping-success-icon"
-                role="img" aria-label="Shopping list complete">
-                <span>OK</span>
-            </div>
+            @if (isCompleted) {
+                <app-status-chip tone="done">Finished</app-status-chip>
+            } @else {
+                <button type="button" class="btn-green btn-sm" (click)="completeList()"
+                    [disabled]="checkedCount === 0 || completing()">
+                    {{ completing() ? 'Finishing…' : 'Finish shopping' }}
+                </button>
+            }
         </div>
 
         <div *ngFor="let category of (!loadError && !shoppingBlocked()) ? categories() : []" class="card" style="padding: 0; overflow: hidden;">
@@ -125,7 +126,7 @@
                         [class.is-checked]="isCategoryChecked(category)"
                         [class.is-indeterminate]="isCategoryIndeterminate(category)">
                         <svg *ngIf="isCategoryChecked(category)" xmlns="http://www.w3.org/2000/svg" width="12" height="12"
-                            viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"
                             stroke-linejoin="round">
                             <polyline points="20 6 9 17 4 12" />
                         </svg>
@@ -136,30 +137,40 @@
                         {{ isCategoryChecked(category) ? 'Uncheck section' : 'Check section' }}
                     </span>
                 </button>
-                <span style="font-size: 1.25rem;">{{category.emoji}}</span>
-                <h3 style="font-weight: 700; font-size: 0.9375rem; color: var(--ink-primary);">{{category.name}}</h3>
+                <h3 style="font-weight: 600; font-size: 0.9375rem; color: var(--ink-primary);">{{category.name}}</h3>
                 <span class="type-body-s">{{ getCheckedItemCount(category) }}/{{ category.items.length }} done</span>
                 <span class="type-body-s" style="margin-left: auto;">{{category.items.length}} items</span>
             </div>
             <ul style="list-style: none; padding: 0; margin: 0;">
-                <li *ngFor="let item of category.items" class="flex items-center gap-4 group"
+                <li *ngFor="let item of category.items" class="flex items-center gap-4 group shopping-row"
                     style="padding: 0.875rem 1.5rem; border-bottom: 1px solid var(--border-faint); cursor: pointer; transition: background 130ms;"
-                    (click)="toggleItem(item)" onmouseenter="this.style.background='var(--surface-hover)'"
-                    onmouseleave="this.style.background='transparent'">
-                    <div style="width: 1.25rem; height: 1.25rem; border-radius: 0.375rem; border: 2px solid; display: flex; align-items: center; justify-content: center; transition: all 150ms; flex-shrink: 0;"
-                        [style.borderColor]="item.isChecked ? 'var(--green-500)' : 'var(--border-default)'"
-                        [style.background]="item.isChecked ? 'var(--green-500)' : 'transparent'">
+                    (click)="toggleItem(item)">
+                    <div style="width: 1.25rem; height: 1.25rem; border-radius: var(--radius); border: 1px solid; display: flex; align-items: center; justify-content: center; transition: all 150ms; flex-shrink: 0; color: var(--on-accent);"
+                        [style.borderColor]="item.isChecked ? 'var(--accent)' : 'var(--border-strong)'"
+                        [style.background]="item.isChecked ? 'var(--accent)' : 'transparent'">
                         <svg *ngIf="item.isChecked" xmlns="http://www.w3.org/2000/svg" width="12" height="12"
-                            viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"
                             stroke-linejoin="round">
                             <polyline points="20 6 9 17 4 12" />
                         </svg>
                     </div>
                     <span style="flex: 1; font-size: 0.875rem; font-weight: 500; transition: color 150ms;"
                         [style.textDecoration]="item.isChecked ? 'line-through' : 'none'"
-                        [style.color]="item.isChecked ? 'var(--ink-placeholder)' : 'var(--ink-primary)'">
+                        [style.color]="item.isChecked ? 'var(--ink-secondary)' : 'var(--ink-primary)'">
                         {{item.name}}
+                        @if (item.forMeals?.length) {
+                            <small class="type-body-s" style="display: block; font-weight: 400; text-decoration: none;">For: {{ item.forMeals!.join(', ') }}</small>
+                        }
+                        @if (item.source === 'pantry_low') {
+                            <small class="type-body-s" style="display: block; font-weight: 400;">Running low in your pantry</small>
+                        }
+                        @if (item.pantryCoveredValue) {
+                            <small class="type-body-s" style="display: block; font-weight: 400;">Part of this is already in your pantry</small>
+                        }
                     </span>
+                    @if (item.movedToPantryAt) {
+                        <app-status-chip tone="done">In pantry</app-status-chip>
+                    }
                     <span class="type-body-s">{{item.quantity}}</span>
                     <div class="shopping-item-actions">
                         <button type="button" class="shopping-icon-btn" (click)="openEditItemModal(item, $event)">
@@ -175,27 +186,23 @@
         </div>
 
         <div *ngIf="!loadError && !shoppingBlocked() && categories().length === 0 && !initialLoading && !generating"
-            class="flex flex-col items-center justify-center text-center space-y-4" style="padding: 5rem 0;">
-            <div class="shopping-empty-icon" role="img" aria-label="Empty shopping basket">
-                <span>+</span>
-            </div>
+            class="card flex flex-col items-center justify-center text-center space-y-4" style="padding: 4rem 2rem;">
             <div class="space-y-1">
-                <h3 class="type-title">Your basket is looking lonely</h3>
-                <p class="type-body-s">Add meals to your planner to see your ingredients here.</p>
+                <h3 class="type-title">Your list is empty</h3>
+                <p class="type-body-s">Plan some meals and the ingredients will appear here.</p>
             </div>
-            <a routerLink="/meal-planner" class="btn-green">Build My Meal Plan</a>
+            <a routerLink="/meal-planner" class="btn-green">Plan my meals</a>
         </div>
 
         <div *ngIf="copied" class="card-glass animate-slide-up"
-            style="position: fixed; bottom: 1.5rem; right: 1.5rem; padding: 0.75rem 1.25rem; z-index: 50; display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; font-weight: 600; color: var(--green-600);">
-            ✓ Shopping list copied!
+            style="position: fixed; bottom: 1.5rem; right: 1.5rem; padding: 0.75rem 1.25rem; z-index: 50; display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; font-weight: 600; color: var(--ink-primary); box-shadow: var(--shadow-overlay);">
+            Shopping list copied
         </div>
 
         <div *ngIf="itemModalOpen" class="shopping-modal-backdrop" (click)="closeItemModal()">
             <form class="shopping-modal card" (click)="$event.stopPropagation()" (ngSubmit)="saveItem()">
                 <div class="flex items-start justify-between gap-4" style="margin-bottom: 1rem;">
                     <div>
-                        <p class="type-overline" style="margin-bottom: 0.35rem;">Market item</p>
                         <h2 class="type-title">{{ editingItem ? 'Edit item' : 'Add item' }}</h2>
                     </div>
                     <button type="button" class="shopping-icon-btn" (click)="closeItemModal()">Close</button>
@@ -277,33 +284,9 @@
         animation: spin 0.7s linear infinite;
     }
 
-    .shopping-empty-icon {
-        width: 8rem;
-        height: 8rem;
-        border-radius: 50%;
-        background: var(--green-50);
-        color: var(--green-600);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 3rem;
-        font-weight: 800;
-        border: 1px solid var(--green-100);
-    }
 
-    .shopping-success-icon {
-        width: 4rem;
-        height: 4rem;
-        flex: 0 0 auto;
-        border-radius: 50%;
-        background: var(--green-50);
-        color: var(--green-700);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.8rem;
-        font-weight: 900;
-        border: 1px solid var(--green-100);
+    .shopping-row:hover {
+        background: var(--surface-hover);
     }
 
     .shopping-section-toggle:hover {
@@ -318,7 +301,7 @@
     .shopping-section-toggle__box {
         width: 1.3rem;
         height: 1.3rem;
-        border-radius: 0.4rem;
+        border-radius: var(--radius);
         border: 2px solid var(--border-default);
         display: inline-flex;
         align-items: center;
@@ -332,13 +315,14 @@
     .shopping-section-toggle__box.is-indeterminate {
         border-color: var(--green-500);
         background: var(--green-500);
+        color: var(--on-accent);
     }
 
     .shopping-section-toggle__dash {
         width: 0.55rem;
         height: 2px;
-        border-radius: 999px;
-        background: white;
+        border-radius: var(--radius);
+        background: var(--on-accent);
     }
 
     .shopping-section-toggle__label {
@@ -379,12 +363,12 @@
 
     .shopping-icon-btn {
         border: 1px solid var(--border-default);
-        border-radius: 999px;
+        border-radius: var(--radius);
         background: var(--surface-base);
         color: var(--ink-secondary);
         padding: 0.35rem 0.65rem;
         font-size: 0.72rem;
-        font-weight: 800;
+        font-weight: 700;
         cursor: pointer;
     }
 
@@ -406,7 +390,7 @@
         align-items: flex-end;
         justify-content: center;
         padding: 1rem;
-        background: rgba(15, 23, 42, 0.36);
+        background: rgba(17, 17, 17, 0.4);
     }
 
     .shopping-modal {
@@ -419,7 +403,7 @@
         gap: 0.45rem;
         margin-top: 1rem;
         font-size: 0.78rem;
-        font-weight: 800;
+        font-weight: 700;
         color: var(--ink-secondary);
     }
 
@@ -432,12 +416,12 @@
 
     .shopping-chip {
         border: 1px solid var(--green-100);
-        border-radius: 999px;
+        border-radius: var(--radius);
         background: var(--green-50);
         color: var(--green-700);
         padding: 0.45rem 0.75rem;
         font-size: 0.78rem;
-        font-weight: 800;
+        font-weight: 700;
         cursor: pointer;
     }
 

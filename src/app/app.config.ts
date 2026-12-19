@@ -3,15 +3,21 @@ import { provideRouter, withInMemoryScrolling, withPreloading } from '@angular/r
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
+import { serverTimeoutInterceptor } from './core/interceptors/server-timeout.interceptor';
 import { provideServiceWorker } from '@angular/service-worker';
 import { provideClientHydration } from '@angular/platform-browser';
 import { AuthService } from './core/services/auth.service';
 import { DeviceModeService } from './core/services/device-mode.service';
 import { BrowserDataResetService } from './core/services/browser-data-reset.service';
 import { AuthAwarePreloadingStrategy } from './core/services/auth-aware-preloading.strategy';
+import { provideErrorReporting } from './core/observability/error-reporting';
+import { provideApiConfiguration } from './core/api/generated/api-configuration';
+import { apiRootUrl } from './core/api/api-client';
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    ...provideErrorReporting(),
+    provideApiConfiguration(apiRootUrl()),
     provideRouter(
       routes,
       withPreloading(AuthAwarePreloadingStrategy),
@@ -20,7 +26,7 @@ export const appConfig: ApplicationConfig = {
         scrollPositionRestoration: 'top'
       })
     ),
-    provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
+    provideHttpClient(withFetch(), withInterceptors([serverTimeoutInterceptor, authInterceptor])),
     {
       provide: APP_INITIALIZER,
       multi: true,

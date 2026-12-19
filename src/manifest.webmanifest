@@ -1,7 +1,7 @@
 {
   "name": "FoodBot",
   "short_name": "FoodBot",
-  "theme_color": "#16C65A",
+  "theme_color": "#3F6B4F",
   "background_color": "#FFFFFF",
   "display": "standalone",
   "scope": "./",

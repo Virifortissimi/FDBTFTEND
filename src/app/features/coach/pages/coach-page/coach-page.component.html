@@ -1,0 +1,137 @@
+<div class="coach-shell">
+    <div class="coach-page">
+        <header>
+            <h1 class="type-heading">Weekly review</h1>
+            <p class="type-body-s">Once a week FoodBot looks at your meals, weight trend and activity, and adjusts your daily targets a little if you are off track.</p>
+        </header>
+
+        <app-coach-review-card [review]="review() ?? null" [mode]="mode()" [upgradeMessage]="entitlement()?.message"
+            [showLink]="false" (decided)="onDecided($event)"></app-coach-review-card>
+
+        <section class="card coach-section" aria-labelledby="coach-preview-title">
+            <h2 id="coach-preview-title" class="type-title">What would change this week?</h2>
+            <p class="type-body-s">A dry run from your latest data. Nothing is saved.</p>
+            <div><button type="button" class="btn-outline btn-sm" [disabled]="previewing()" (click)="runPreview()">
+                {{ previewing() ? 'Working it out…' : 'Preview this week' }}</button></div>
+            @if (preview(); as p) {
+                <div class="coach-preview" role="status">
+                    <p class="coach-preview__delta">{{ deltaLabel(p.deltaKcal) }}{{ p.deltaKcal ? ' a day' : '' }}</p>
+                    <p>{{ p.explanation }}</p>
+                    <dl>
+                        <div><dt>Now</dt><dd>{{ targetsLabel(p.currentTargets) }}</dd></div>
+                        <div><dt>Suggested</dt><dd>{{ targetsLabel(p.suggestedTargets) }}</dd></div>
+                    </dl>
+                    <p class="type-body-s">{{ p.disclaimer }}</p>
+                </div>
+            }
+        </section>
+
+        <section class="card coach-section" aria-labelledby="coach-settings-title">
+            <h2 id="coach-settings-title" class="type-title">Settings</h2>
+            @if (!canUseReviews()) {
+                <app-upgrade-prompt [message]="entitlement()?.message"></app-upgrade-prompt>
+            }
+            @if (!form) {
+                <p class="type-body-s" role="status">{{ error() || 'Loading…' }}</p>
+            } @else {
+                <form class="coach-form" (ngSubmit)="save()">
+                    <label class="coach-check">
+                        <input type="checkbox" name="enabled" [(ngModel)]="form.enabled" [disabled]="!canUseReviews()">
+                        <span>Review my targets every week</span>
+                    </label>
+
+                    @if (canUseReviews()) {
+                        <fieldset class="coach-fieldset">
+                            <legend class="form-label">When the coach finds a change</legend>
+                            <label class="coach-check">
+                                <input type="radio" name="mode" value="suggest" [(ngModel)]="form.mode">
+                                <span>Suggest it. I decide.</span>
+                            </label>
+                            <label class="coach-check">
+                                <input type="radio" name="mode" value="auto_apply" [(ngModel)]="form.mode" [disabled]="!canAutoApply()">
+                                <span>Apply it for me. I can undo it for 7 days.</span>
+                            </label>
+                        </fieldset>
+                    }
+
+                    <div class="coach-row">
+                        <div class="coach-field">
+                            <label for="coach-day" class="form-label">Review day</label>
+                            <select id="coach-day" name="reviewDay" class="form-input" [(ngModel)]="form.reviewDay">
+                                @for (day of days; track day) { <option [value]="day">{{ dayLabel(day) }}</option> }
+                            </select>
+                        </div>
+                        <div class="coach-field">
+                            <label for="coach-hour" class="form-label">Time</label>
+                            <select id="coach-hour" name="reviewHourLocal" class="form-input" [(ngModel)]="form.reviewHourLocal">
+                                @for (hour of hours; track hour) { <option [ngValue]="hour">{{ hourLabel(hour) }}</option> }
+                            </select>
+                        </div>
+                    </div>
+                    @if (settings()?.timeZone) { <p class="type-body-s">Times are in {{ settings()!.timeZone }}.</p> }
+
+                    <div class="coach-row">
+                        <div class="coach-field">
+                            <label for="coach-goal" class="form-label">Goal</label>
+                            <select id="coach-goal" name="goal" class="form-input" [(ngModel)]="form.goal">
+                                <option value="lose">Lose weight</option>
+                                <option value="maintain">Stay where I am</option>
+                                <option value="gain">Gain weight</option>
+                            </select>
+                        </div>
+                        <div class="coach-field">
+                            <label for="coach-weight" class="form-label">Goal weight (kg)</label>
+                            <input id="coach-weight" name="goalWeightKg" type="number" min="30" max="300" step="0.1" class="form-input" [(ngModel)]="form.goalWeightKg">
+                        </div>
+                        @if (form.goal !== 'maintain') {
+                            <div class="coach-field">
+                                <label for="coach-rate" class="form-label">Kg per week</label>
+                                <input id="coach-rate" name="goalRate" type="number" min="0.1" max="1" step="0.05" class="form-input" [(ngModel)]="form.goalRate">
+                            </div>
+                        }
+                    </div>
+                    <p class="type-body-s">Half a kilo a week is a steady pace. The coach never goes above 1 kg a week.</p>
+
+                    <div class="coach-field coach-field--short">
+                        <label for="coach-pause" class="form-label">Pause until <span class="type-body-s">(travel, illness, holidays)</span></label>
+                        <input id="coach-pause" name="pausedUntil" type="date" class="form-input" [(ngModel)]="form.pausedUntil">
+                    </div>
+
+                    <label class="coach-check">
+                        <input type="checkbox" name="healthHold" [(ngModel)]="form.healthHold">
+                        <span>Never change my targets: I am pregnant, breastfeeding, or have had an eating disorder. If this applies, please plan your intake with a doctor or dietitian.</span>
+                    </label>
+
+                    @if (error()) { <p class="coach-error" role="alert">{{ error() }}</p> }
+                    <div><button type="submit" class="btn-green" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save settings' }}</button></div>
+                </form>
+            }
+        </section>
+
+        <section class="card coach-section" aria-labelledby="coach-history-title">
+            <h2 id="coach-history-title" class="type-title">Past reviews</h2>
+            @if (!canAutoApply()) {
+                <app-upgrade-prompt [message]="null" fallback="Past reviews and undo are not part of your plan."></app-upgrade-prompt>
+            } @else if (history() === null) {
+                <p class="type-body-s" role="status">Loading…</p>
+            } @else if (!history()!.length) {
+                <p class="type-body-s">No reviews yet.</p>
+            } @else {
+                <ul class="coach-history">
+                    @for (item of history(); track item.id) {
+                        <li>
+                            <div>
+                                <strong>Week of {{ item.weekStart | date:'MMM d' }}</strong>
+                                <app-status-chip>{{ statusLabel(item.status) }}</app-status-chip>
+                            </div>
+                            <span>{{ deltaLabel(item.deltaKcal) }} · {{ item.newTargets.calories.toLocaleString() }} kcal</span>
+                            <p class="type-body-s">{{ item.explanation }}</p>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+
+        <p class="type-body-s">{{ safetyNote }}</p>
+    </div>
+</div>

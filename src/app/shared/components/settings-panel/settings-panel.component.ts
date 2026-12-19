@@ -4,16 +4,15 @@ import { ToastService } from '../../../core/services/toast.service';
 import { DeviceModeService } from '../../../core/services/device-mode.service';
 
 @Component({
-  selector: 'fb-settings-panel',
-  standalone: true,
-  imports: [CommonModule],
-  template: `
-    <div class="fixed inset-0 z-[200] flex items-end sm:items-center justify-center p-4 sm:p-6" (click)="close.emit()">
-      <div class="card-glass w-full max-w-sm overflow-hidden animate-slide-up" (click)="$event.stopPropagation()">
+    selector: 'fb-settings-panel',
+    imports: [CommonModule],
+    template: `
+    <div class="fixed inset-0 z-[200] flex items-end sm:items-center justify-center p-4 sm:p-6" style="background: rgba(17, 17, 17, 0.3);" (click)="close.emit()">
+      <div class="card-glass w-full max-w-sm overflow-hidden animate-slide-up" style="padding: 0; box-shadow: var(--shadow-overlay);" (click)="$event.stopPropagation()">
         <div class="p-6 space-y-6">
           <div class="flex items-center justify-between">
-            <h2 class="type-title" style="margin: 0;">App Settings</h2>
-            <button (click)="close.emit()" class="btn-ghost" style="padding: 0.5rem;">
+            <h2 class="type-title" style="margin: 0;">Display settings</h2>
+            <button type="button" (click)="close.emit()" class="btn-ghost" aria-label="Close" style="padding: 0.5rem;">
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M18 6 6 18" />
@@ -23,19 +22,16 @@ import { DeviceModeService } from '../../../core/services/device-mode.service';
           </div>
 
           <div class="space-y-4">
-            <div class="flex items-center justify-between p-4 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-faint)]">
-              <div class="flex items-center gap-3">
-                <span style="font-size: 1.25rem;">💻</span>
-                <div>
-                  <p style="font-weight: 600; font-size: 0.875rem; color: var(--ink-primary); margin: 0;">PC Setting</p>
+            <div class="flex items-center justify-between p-4 rounded bg-[var(--surface-subtle)] border border-[var(--border-subtle)]">
+              <div>
+                  <p style="font-weight: 600; font-size: 0.875rem; color: var(--ink-primary); margin: 0;">Desktop layout</p>
                   <p class="type-body-s" style="margin: 0;">{{ pcSettingDescription }}</p>
                 </div>
-              </div>
-              <button
+              <button type="button" role="switch" aria-label="Desktop layout" [attr.aria-checked]="deviceModeService.pcMode()"
                 (click)="togglePCMode()"
-                class="w-12 h-6 rounded-full transition-colors relative"
-                [style.backgroundColor]="deviceModeService.pcMode() ? 'var(--green-500)' : 'var(--border-default)'">
-                <div class="absolute top-1 w-4 h-4 bg-white rounded-full transition-all"
+                class="w-12 h-6 rounded transition-colors relative"
+                [style.backgroundColor]="deviceModeService.pcMode() ? 'var(--accent)' : 'var(--border-default)'">
+                <div class="absolute top-1 w-4 h-4 bg-white rounded-sm transition-all"
                   [style.left]="deviceModeService.pcMode() ? '28px' : '4px'"></div>
               </button>
             </div>
@@ -45,7 +41,7 @@ import { DeviceModeService } from '../../../core/services/device-mode.service';
         </div>
       </div>
     </div>
-  `,
+  `
 })
 export class SettingsPanelComponent {
   @Output() close = new EventEmitter<void>();

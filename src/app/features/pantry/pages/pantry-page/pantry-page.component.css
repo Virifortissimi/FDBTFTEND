@@ -1,0 +1,32 @@
+.pantry-shell { min-height: 100vh; background: var(--surface-base); padding: 3rem 1.5rem 4rem; }
+.pantry-page { max-width: 56rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.25rem; }
+.pantry-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; }
+.pantry-cap { margin-top: 0.25rem; color: var(--ink-primary); }
+.pantry-actions, .pantry-filters, .pantry-presets { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.pantry-tabs { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--border-subtle); }
+.pantry-tabs button { padding: 0.625rem 1rem; border: 0; border-bottom: 2px solid transparent; background: none; font: inherit; font-size: 0.9375rem; font-weight: 600; color: var(--ink-secondary); cursor: pointer; }
+.pantry-tabs button[aria-pressed='true'] { color: var(--ink-primary); border-bottom-color: var(--accent); }
+.pantry-tabs button:focus-visible, .pantry-icon-btn:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.pantry-group { padding: 0; overflow: hidden; }
+.pantry-group__title { padding: 0.875rem 1.25rem; font-size: 0.9375rem; font-weight: 600; color: var(--ink-primary); background: var(--surface-subtle); border-bottom: 1px solid var(--border-faint); }
+.pantry-group ul, .pantry-history { list-style: none; margin: 0; padding: 0; }
+.pantry-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.75rem 1.25rem; border-bottom: 1px solid var(--border-faint); }
+.pantry-row__main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; }
+.pantry-row__name { font-weight: 600; font-size: 0.9375rem; color: var(--ink-primary); }
+.pantry-row__chips { display: inline-flex; flex-wrap: wrap; gap: 0.375rem; }
+.pantry-row__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
+.pantry-icon-btn { width: 2rem; height: 2rem; border: 1px solid var(--border-default); border-radius: var(--radius); background: var(--surface-base); color: var(--ink-primary); cursor: pointer; }
+.pantry-icon-btn:disabled { opacity: 0.45; cursor: default; }
+.pantry-history li { display: grid; grid-template-columns: 1fr auto; gap: 0.125rem 1rem; padding: 0.625rem 0; border-bottom: 1px solid var(--border-faint); font-size: 0.875rem; }
+.pantry-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+.pantry-settings { display: flex; flex-direction: column; gap: 1rem; }
+.pantry-check { display: flex; align-items: flex-start; gap: 0.625rem; font-size: 0.9375rem; color: var(--ink-primary); cursor: pointer; }
+.pantry-check input { width: 1rem; height: 1rem; margin-top: 0.25rem; accent-color: var(--accent); }
+.pantry-field { display: flex; flex-direction: column; flex: 1; }
+.pantry-field__short { max-width: 6rem; }
+.pantry-field-row { display: flex; gap: 0.75rem; }
+.pantry-textarea { height: auto; padding: 0.625rem 0.875rem; }
+.pantry-error { color: var(--color-error); font-size: 0.875rem; }
+.pantry-backdrop { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(17, 17, 17, 0.4); }
+.pantry-dialog { width: 100%; max-width: 28rem; max-height: 90vh; overflow-y: auto; display: flex; flex-direction: column; gap: 1rem; box-shadow: var(--shadow-overlay); }
+.pantry-dialog__actions { display: flex; justify-content: flex-end; gap: 0.75rem; }

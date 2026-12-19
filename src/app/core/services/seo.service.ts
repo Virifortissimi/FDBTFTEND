@@ -1,7 +1,54 @@
-import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
-import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { Injectable, Inject, PLATFORM_ID, DOCUMENT } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
 import { Recipe } from '../services/recipe.service';
+import { PRIVATE_PAGES } from '../navigation';
+
+/** Image used when a page is shared and has no image of its own. */
+const DEFAULT_SHARE_IMAGE = 'https://foodbot.ng/assets/images/optimized/hero-bowl.jpg';
+
+/** Public pages that do not set their own meta tags. */
+const PUBLIC_PAGE_META: Record<string, { title: string; description: string; noindex?: boolean }> = {
+    '/pricing': {
+        title: 'Pricing: Free, Pro and Nutrition Coach Plans',
+        description: 'Start free with an AI meal plan, recipe chat and nutrition tracking. Upgrade to Pro or Nutrition Coach for more plans, unlimited chat and the AI Coach.'
+    },
+    '/embed/calculator': {
+        title: 'Calorie and Macro Calculator',
+        description: 'Work out your daily calorie and macro targets.',
+        noindex: true
+    },
+    '/about': {
+        title: 'About FoodBot',
+        description: 'FoodBot is an AI meal-planning and nutrition app built around Nigerian and African food, made by Scalefort.'
+    },
+    '/contact': {
+        title: 'Contact Us',
+        description: 'Get help with your FoodBot account, send feedback, or talk to us about partnerships and API access.'
+    },
+    '/privacy-policy': {
+        title: 'Privacy Policy',
+        description: 'How FoodBot collects, uses and protects your personal information.'
+    },
+    '/terms-of-service': {
+        title: 'Terms of Service',
+        description: 'The terms that apply when you use FoodBot websites, apps and subscriptions.'
+    },
+    '/legal': {
+        title: 'Privacy Policy and Terms of Service',
+        description: 'FoodBot privacy policy and terms of service.'
+    },
+    '/auth/login': {
+        title: 'Sign In',
+        description: 'Sign in to your FoodBot account.',
+        noindex: true
+    },
+    '/auth/register': {
+        title: 'Create Your Free Account',
+        description: 'Create a free FoodBot account to get an AI meal plan, recipe chat and nutrition tracking.'
+    }
+};
+
 
 @Injectable({ providedIn: 'root' })
 export class SeoService {
@@ -20,7 +67,7 @@ export class SeoService {
      * Dedicated method for Recipe pages as per SEO Guide Section 5.7
      */
     setRecipeMeta(recipe: Recipe): void {
-        const title = `${recipe.name} Recipe — Calories & Nutrition | FoodBot`;
+        const title = `${recipe.name} Recipe | FoodBot`;
         this.titleService.setTitle(title);
 
         const description = this.buildRecipeDescription(recipe);
@@ -29,14 +76,16 @@ export class SeoService {
         // Open Graph
         this.meta.updateTag({ property: 'og:title', content: title });
         this.meta.updateTag({ property: 'og:description', content: description });
-        this.meta.updateTag({ property: 'og:image', content: recipe.imageUrl || '' });
-        this.meta.updateTag({ property: 'og:url', content: `https://foodbot.io/recipes/${recipe.slug}` });
+        this.meta.updateTag({ property: 'og:image', content: recipe.imageUrl || DEFAULT_SHARE_IMAGE });
+        this.meta.updateTag({ name: 'robots', content: 'index, follow' });
+        this.meta.updateTag({ property: 'og:url', content: `https://foodbot.ng/recipes/${recipe.slug}` });
         this.meta.updateTag({ property: 'og:type', content: 'article' });
 
         // Twitter
         this.meta.updateTag({ name: 'twitter:card', content: 'summary_large_image' });
-        this.meta.updateTag({ name: 'twitter:site', content: '@foodbot_ng' });
-        this.meta.updateTag({ name: 'twitter:image', content: recipe.imageUrl || '' });
+        this.meta.updateTag({ name: 'twitter:title', content: title });
+        this.meta.updateTag({ name: 'twitter:description', content: description });
+        this.meta.updateTag({ name: 'twitter:image', content: recipe.imageUrl || DEFAULT_SHARE_IMAGE });
 
         // Canonical
         this.setCanonical(`/recipes/${recipe.slug}`);
@@ -44,14 +93,15 @@ export class SeoService {
         // JSON-LD (Section 5.1 & 5.4)
         this.injectJsonLd(this.buildRecipeSchema(recipe), 'recipe-jsonld');
         this.injectJsonLd(this.buildBreadcrumbSchema([
-            { name: 'Home', url: 'https://foodbot.io' },
-            { name: 'Recipes', url: 'https://foodbot.io/recipes' },
+            { name: 'Home', url: 'https://foodbot.ng' },
+            { name: 'Recipes', url: 'https://foodbot.ng/recipes' },
             { name: recipe.name },
         ]), 'breadcrumb-jsonld');
     }
 
     setPageMeta(data: { title: string; description: string; url: string; image?: string; noindex?: boolean }): void {
-        const fullTitle = `${data.title} | FoodBot`;
+        const fullTitle = /foodbot/i.test(data.title) ? data.title : `${data.title} | FoodBot`;
+        const image = data.image || DEFAULT_SHARE_IMAGE;
         this.titleService.setTitle(fullTitle);
         this.meta.updateTag({ name: 'description', content: data.description });
 
@@ -63,14 +113,53 @@ export class SeoService {
 
         this.meta.updateTag({ property: 'og:title', content: fullTitle });
         this.meta.updateTag({ property: 'og:description', content: data.description });
-        if (data.image) this.meta.updateTag({ property: 'og:image', content: data.image });
-        this.meta.updateTag({ property: 'og:url', content: `https://foodbot.io${data.url}` });
+        this.meta.updateTag({ property: 'og:image', content: image });
+        this.meta.updateTag({ property: 'og:type', content: 'website' });
+        this.meta.updateTag({ property: 'og:site_name', content: 'FoodBot' });
+        this.meta.updateTag({ name: 'twitter:card', content: 'summary_large_image' });
+        this.meta.updateTag({ name: 'twitter:title', content: fullTitle });
+        this.meta.updateTag({ name: 'twitter:description', content: data.description });
+        this.meta.updateTag({ name: 'twitter:image', content: image });
+        this.meta.updateTag({ property: 'og:url', content: `https://foodbot.ng${data.url}` });
 
         this.setCanonical(data.url);
     }
 
+    /**
+     * Sets the title and description for pages that do not set their own, and marks
+     * signed-in pages as not indexable. Call on every completed navigation so a page
+     * never keeps the previous page's title or canonical link.
+     *
+     * Pages that call setPageMeta or setRecipeMeta themselves (home, recipes, glossary,
+     * help, API docs) are deliberately absent from the tables below.
+     */
+    applyRouteDefaults(url: string): void {
+        const path = (url.split(/[?#]/)[0] || '/').replace(/\/+$/, '') || '/';
+
+        if (!path.startsWith('/recipes/')) {
+            this.doc.getElementById('recipe-jsonld')?.remove();
+            this.doc.getElementById('breadcrumb-jsonld')?.remove();
+        }
+
+        const publicPage = PUBLIC_PAGE_META[path];
+        if (publicPage) {
+            this.setPageMeta({ ...publicPage, url: path });
+            return;
+        }
+
+        const privatePage = PRIVATE_PAGES.find(entry => path === entry.prefix || path.startsWith(`${entry.prefix}/`));
+        if (privatePage) {
+            this.setPageMeta({
+                title: privatePage.title,
+                description: 'Sign in to FoodBot to plan meals, track nutrition and manage your account.',
+                url: path,
+                noindex: true
+            });
+        }
+    }
+
     setCanonical(path: string): void {
-        const url = `https://foodbot.io${path}`;
+        const url = `https://foodbot.ng${path}`;
         let link = this.doc.querySelector('link[rel="canonical"]') as HTMLLinkElement
             ?? this.doc.createElement('link');
         link.setAttribute('rel', 'canonical');
@@ -95,30 +184,44 @@ export class SeoService {
     }
 
     private buildRecipeDescription(recipe: Recipe): string {
-        return `Make ${recipe.name} at home. ${recipe.calories} calories, `
-            + `${recipe.proteinG}g protein per serving. Full nutrition info, `
-            + `step-by-step instructions — track it automatically on FoodBot.`;
+        const nutrition = recipe.hasNutrition
+            ? ` ${recipe.calories} calories and ${recipe.proteinG}g protein per serving.`
+            : '';
+        return `Make ${recipe.name} at home with ${recipe.ingredients.length} ingredients and `
+            + `step-by-step instructions.${nutrition} Save it and plan your week on FoodBot.`;
     }
 
     private buildRecipeSchema(recipe: Recipe): object {
-        return {
+        // Only describe what the recipe really has: search engines penalise structured data
+        // that does not match the page (for example zero-calorie nutrition or a missing image).
+        const schema: Record<string, unknown> = {
             "@context": "https://schema.org",
             "@type": "Recipe",
             "name": recipe.name,
             "description": recipe.description,
-            "image": [recipe.imageUrl],
-            "author": { "@type": "Organization", "name": "FoodBot Kitchen" },
-            "nutrition": {
+            "author": { "@type": "Organization", "name": "FoodBot" },
+            "recipeCuisine": recipe.cuisine || "Nigerian",
+            "recipeIngredient": recipe.ingredients.map(ingredient =>
+                `${ingredient.quantity > 0 ? `${ingredient.quantity} ${ingredient.unit} ` : ''}${ingredient.name}`.trim()),
+            "recipeInstructions": recipe.steps.map(step => ({ "@type": "HowToStep", "text": step.instruction }))
+        };
+
+        if (recipe.imageUrl) schema["image"] = [recipe.imageUrl];
+        if (recipe.dietaryTags.length > 0) schema["keywords"] = recipe.dietaryTags.join(', ');
+        if (recipe.prepTimeMinutes > 0) schema["prepTime"] = `PT${recipe.prepTimeMinutes}M`;
+        if (recipe.cookTimeMinutes > 0) schema["cookTime"] = `PT${recipe.cookTimeMinutes}M`;
+        if (recipe.servings > 0) schema["recipeYield"] = `${recipe.servings} servings`;
+        if (recipe.hasNutrition) {
+            schema["nutrition"] = {
                 "@type": "NutritionInformation",
                 "calories": `${recipe.calories} calories`,
                 "proteinContent": `${recipe.proteinG} g`,
                 "carbohydrateContent": `${recipe.carbsG} g`,
                 "fatContent": `${recipe.fatG} g`
-            },
-            "recipeCategory": "Main Course",
-            "recipeCuisine": recipe.cuisine || "Nigerian",
-            "keywords": recipe.dietaryTags.join(', ')
-        };
+            };
+        }
+
+        return schema;
     }
 
     private buildBreadcrumbSchema(items: { name: string; url?: string }[]): object {

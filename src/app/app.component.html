@@ -1,12 +1,13 @@
-<div class="beta-banner" role="status">
-  <div class="beta-banner__inner">
-    <span class="beta-banner__label">Beta</span>
-    <a href="https://forms.gle/hBsdampcdc9gS6z38" target="_blank" rel="noopener noreferrer">
-      FoodBot is in beta. Drop your thoughts and suggestions here.
-    </a>
-  </div>
-</div>
+<!-- Embeds render on their own: no site navigation, footer or chat button. -->
+<router-outlet *ngIf="isEmbed()"></router-outlet>
 
+<!-- Normal pages are not shown inside another site's frame. -->
+<section *ngIf="blockedFrame()" class="frame-blocked">
+  <p>FoodBot cannot be shown inside another site.</p>
+  <a [href]="selfUrl" target="_blank" rel="noopener">Open FoodBot in a new tab</a>
+</section>
+
+<ng-container *ngIf="!isEmbed() && !blockedFrame()">
 <ng-container *ngIf="authResolved(); else appLoading">
   <app-navbar *ngIf="showPublicChrome()"></app-navbar>
 
@@ -17,12 +18,9 @@
       <aside class="app-sidebar" [class.is-collapsed]="sidebarCollapsed()">
         <div class="app-sidebar__header">
           <a routerLink="/dashboard" class="app-sidebar__brand" (click)="closeMobileSidebar()">
-            <span class="app-sidebar__brand-mark">
-              <img src="https://res.cloudinary.com/virifortissimi/image/upload/v1780138048/Foodbot/favicon-white.png" alt="" aria-hidden="true">
-            </span>
+            <app-brand-logo variant="mark" class="app-sidebar__brand-mark"></app-brand-logo>
             <span *ngIf="!sidebarCollapsed()" class="app-sidebar__brand-copy">
               <strong>FoodBot</strong>
-              <small>App Navigation</small>
             </span>
           </a>
 
@@ -80,6 +78,15 @@
                 <circle cx="18" cy="20" r="1.5" />
                 <path d="M3 4h2l2.2 10.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L21 7H7" />
               </svg>
+              <svg *ngSwitchCase="'box'" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" />
+                <path d="M3 8l9 5 9-5" />
+                <path d="M12 13v8" />
+              </svg>
+              <svg *ngSwitchCase="'trend'" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 17l6-6 4 4 8-8" />
+                <path d="M15 7h6v6" />
+              </svg>
               <svg *ngSwitchCase="'graduation'" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                 <path d="m22 10-10-5L2 10l10 5 10-5Z" />
                 <path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5" />
@@ -113,8 +120,8 @@
             <button
               type="button"
               class="app-sidebar__utility app-sidebar__utility--danger"
-              aria-label="Logout"
-              title="Logout"
+              aria-label="Log out"
+              title="Log out"
               (click)="signOut()">
               <span class="app-sidebar__utility-icon" aria-hidden="true">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -123,7 +130,7 @@
                   <path d="M21 12H9" />
                 </svg>
               </span>
-              <span *ngIf="!sidebarCollapsed()">Logout</span>
+              <span *ngIf="!sidebarCollapsed()">Log out</span>
             </button>
           </div>
         </div>
@@ -131,7 +138,7 @@
 
       <main class="app-shell__content">
         <div class="app-shell__mobile-topbar">
-          <button type="button" class="app-shell__menu-btn" (click)="toggleMobileSidebar()">
+          <button type="button" class="app-shell__menu-btn" aria-label="Open menu" (click)="toggleMobileSidebar()">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
               stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 12h18" />
@@ -148,7 +155,7 @@
   </ng-container>
 
   <ng-template #publicShell>
-    <main class="min-h-screen bg-neutral-50">
+    <main class="min-h-screen" style="background: var(--surface-base);">
       <router-outlet></router-outlet>
     </main>
   </ng-template>
@@ -158,9 +165,7 @@
   <section class="app-bootstrap-loader" aria-label="Loading application">
     <div *ngIf="showWorkspaceLoader(); else publicRefreshLoader" class="app-bootstrap-loader__card">
       <div class="app-bootstrap-loader__brand">
-        <span class="app-bootstrap-loader__mark">
-          <img src="https://res.cloudinary.com/virifortissimi/image/upload/v1780138048/Foodbot/favicon-white.png" alt="" aria-hidden="true">
-        </span>
+        <app-brand-logo variant="mark" class="app-bootstrap-loader__mark"></app-brand-logo>
         <div>
           <strong>FoodBot</strong>
           <small>Loading your workspace</small>
@@ -204,8 +209,7 @@
   [class.is-maximized]="coachModalMaximized()">
   <header class="coach-modal__header">
     <div>
-      <p class="coach-modal__eyebrow">Premium Coach</p>
-      <h2 class="coach-modal__title">AI Coach</h2>
+      <h2 class="coach-modal__title">AI coach</h2>
     </div>
     <div class="coach-modal__actions">
       <button
@@ -285,7 +289,7 @@
         [(ngModel)]="coachDraft"
         rows="3"
         class="coach-modal__input"
-        placeholder="Ask about meals, cravings, macros, or healthy habits..."
+        placeholder="Ask about meals, macros or habits"
         (keydown)="onCoachComposerKeydown($event)"></textarea>
       <button
         type="button"
@@ -299,4 +303,5 @@
 </section>
 
 <app-footer *ngIf="showPublicChrome()"></app-footer>
+</ng-container>
 <fb-toast-container></fb-toast-container>

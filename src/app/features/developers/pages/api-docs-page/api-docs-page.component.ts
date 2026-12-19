@@ -15,7 +15,6 @@ import {
 
 @Component({
     selector: 'app-api-docs-page',
-    standalone: true,
     imports: [CommonModule, RouterLink],
     templateUrl: './api-docs-page.component.html',
     styleUrl: './api-docs-page.component.css'
@@ -44,15 +43,19 @@ export class ApiDocsPageComponent implements OnInit {
             }, {})
     );
 
-    ngOnInit(): void {
-        this.seoService.setPageMeta({
-            title: 'API Docs by Scalefort',
-            description: 'Private, client-facing FoodBot API documentation for approved integrations managed by Scalefort and issued API keys.',
-            url: '/api-docs'
-        });
-
+    constructor() {
+        // afterNextRender must be registered while the component is being created.
+        // (It used to be called from ngOnInit, where it throws, so deep links never scrolled.)
         afterNextRender(() => {
             void this.scrollToCurrentFragment(false);
+        });
+    }
+
+    ngOnInit(): void {
+        this.seoService.setPageMeta({
+            title: 'Partner API Reference',
+            description: 'Reference for the FoodBot partner API: recipes, glossary and nutrition targets, with test and live keys.',
+            url: '/api-docs'
         });
     }
 

@@ -1,5 +1,5 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { AfterViewInit, Component, computed, Inject, PLATFORM_ID, signal } from '@angular/core';
+import { Component, computed, effect, Inject, PLATFORM_ID, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { filter, firstValueFrom } from 'rxjs';
@@ -7,33 +7,24 @@ import { NavbarComponent } from './core/components/navbar/navbar.component';
 import { FooterComponent } from './core/components/footer/footer.component';
 import { ToastContainerComponent } from './shared/components/toast-container/toast-container.component';
 import { AuthService } from './core/services/auth.service';
-import { ThemeService } from './core/services/theme.service';
 import { ToastService } from './core/services/toast.service';
 import { UserService } from './core/services/user.service';
 import { environment } from '../environments/environment';
 import { AiCoachMessage, AiCoachService } from './core/services/ai-coach.service';
+import { SeoService } from './core/services/seo.service';
+import { APP_SIDEBAR_LINKS, isPrivatePath } from './core/navigation';
 
+import { BrandLogoComponent } from './shared/components/brand-logo/brand-logo.component';
 @Component({
-  selector: 'app-root',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterOutlet, RouterLink, RouterLinkActive, NavbarComponent, FooterComponent, ToastContainerComponent],
-  templateUrl: './app.component.html',
-  styleUrl: './app.component.css'
+    selector: 'app-root',
+    imports: [CommonModule, FormsModule, RouterOutlet, RouterLink, RouterLinkActive, NavbarComponent, FooterComponent, ToastContainerComponent, BrandLogoComponent],
+    templateUrl: './app.component.html',
+    styleUrl: './app.component.css'
 })
-export class AppComponent implements AfterViewInit {
+export class AppComponent {
   title = 'FoodbotUI';
-  private aos: typeof import('aos').default | null = null;
-  protected readonly sidebarItems = [
-    { label: 'Dashboard', icon: 'dashboard', link: '/dashboard', exact: true },
-    { label: 'Meal Planner', icon: 'calendar', link: '/meal-planner' },
-    { label: 'Recipes', icon: 'book', link: '/recipes' },
-    { label: 'Recipe Chat', icon: 'chat', link: '/recipe-chat' },
-    { label: 'Nutrition', icon: 'heart', link: '/nutrition' },
-    { label: 'Shopping List', icon: 'cart', link: '/shopping-list' },
-    { label: 'Courses', icon: 'graduation', link: '/learn/courses' },
-    { label: 'Pricing', icon: 'sparkles', link: '/pricing' }
-  ];
-  protected readonly coachButtonLabel = 'Chat with AI Coach';
+  protected readonly sidebarItems = APP_SIDEBAR_LINKS;
+  protected readonly coachButtonLabel = 'Ask the AI coach';
   protected readonly aiCoachEnabled = environment.aiCoach.enabled;
   protected readonly coachActionLoading = signal(false);
   protected readonly coachModalOpen = signal(false);
@@ -46,21 +37,18 @@ export class AppComponent implements AfterViewInit {
   protected readonly mobileSidebarOpen = signal(false);
   protected coachDraft = '';
   protected readonly authResolved = computed(() => this.authService.initialized());
-  protected readonly routeLooksAuthenticated = computed(() => {
-    const route = this.currentUrl();
-    return route.startsWith('/dashboard')
-      || route.startsWith('/meal-planner')
-      || route.startsWith('/recipe-chat')
-      || route.startsWith('/nutrition')
-      || route.startsWith('/shopping-list')
-      || route.startsWith('/profile')
-      || route.startsWith('/onboarding')
-      || route.startsWith('/learn/courses')
-      || route.startsWith('/learn/lessons');
-  });
+  protected readonly routeLooksAuthenticated = computed(() => isPrivatePath(this.currentUrl()));
   protected readonly showWorkspaceLoader = computed(() =>
     !this.authResolved() && (this.authService.sessionHint() || this.routeLooksAuthenticated())
   );
+  /** True on /embed pages, which partners place inside an iframe. */
+  protected readonly isEmbed = computed(() => this.currentUrl().startsWith('/embed/'));
+
+  /** True when a normal page has been put inside another site's frame (clickjacking protection). */
+  protected readonly blockedFrame = computed(() => this.framedByAnotherSite && !this.isEmbed());
+  protected readonly selfUrl = isPlatformBrowserGlobal() ? window.location.href : 'https://foodbot.ng';
+  private readonly framedByAnotherSite = isFramedByAnotherSite();
+
   protected readonly showPublicChrome = computed(() =>
     this.authResolved() && !this.authService.user()
   );
@@ -80,31 +68,35 @@ export class AppComponent implements AfterViewInit {
   constructor(
     private router: Router,
     private authService: AuthService,
-    private themeService: ThemeService,
     private userService: UserService,
     private toastService: ToastService,
     private aiCoachService: AiCoachService,
+    private seoService: SeoService,
     @Inject(PLATFORM_ID) private platformId: object
   ) {
-    this.themeService.setTheme('light');
-    this.currentUrl.set(this.router.url);
+    // Use the address bar on first load so embeds never flash the full site while the router starts.
+    this.currentUrl.set(isPlatformBrowser(this.platformId) ? window.location.pathname + window.location.search : this.router.url);
 
     if (this.authService.user() && !this.userService.profile()) {
       this.userService.getProfile().subscribe();
+    }
+
+    if (isPlatformBrowser(this.platformId)) {
+      effect(() => {
+        if (this.authService.user()) {
+          this.userService.syncTimeZone();
+        }
+      });
     }
 
     this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
       .subscribe(event => {
         this.currentUrl.set(event.urlAfterRedirects);
+        this.seoService.applyRouteDefaults(event.urlAfterRedirects);
         this.mobileSidebarOpen.set(false);
         this.scrollToTop();
-        this.refreshAos();
       });
-  }
-
-  ngAfterViewInit(): void {
-    void this.initializeAos();
   }
 
   protected toggleSidebarCollapsed(): void {
@@ -267,7 +259,14 @@ export class AppComponent implements AfterViewInit {
   }
 
   private openWhatsapp(): void {
-    window.open(environment.aiCoach.whatsappUrl, '_blank', 'noopener,noreferrer');
+    const whatsappUrl = environment.aiCoach.whatsappUrl;
+    if (!whatsappUrl) {
+      // No WhatsApp line is configured, so send people to the contact page instead of a dead link.
+      void this.router.navigate(['/contact']);
+      return;
+    }
+
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
   }
 
   private openCoachModal(): void {
@@ -291,30 +290,22 @@ export class AppComponent implements AfterViewInit {
       createdAt: new Date().toISOString()
     };
   }
+}
 
-  private async initializeAos(): Promise<void> {
-    if (!isPlatformBrowser(this.platformId)) {
-      return;
-    }
+function isPlatformBrowserGlobal(): boolean {
+  return typeof window !== 'undefined';
+}
 
-    const aos = (await import('aos')).default;
-
-    this.aos = aos;
-    aos.init({
-      duration: 700,
-      easing: 'ease-out-cubic',
-      once: true,
-      offset: 80,
-      disable: () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    });
-    this.refreshAos();
+/** True when this page is inside a frame on a different site. Same-site frames are fine. */
+function isFramedByAnotherSite(): boolean {
+  if (!isPlatformBrowserGlobal() || window.parent === window) {
+    return false;
   }
 
-  private refreshAos(): void {
-    if (!isPlatformBrowser(this.platformId) || !this.aos) {
-      return;
-    }
-
-    window.setTimeout(() => this.aos?.refreshHard(), 80);
+  try {
+    return window.parent.location.origin !== window.location.origin;
+  } catch {
+    // Reading a cross-origin parent throws, which is itself the answer.
+    return true;
   }
 }

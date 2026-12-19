@@ -1,0 +1,300 @@
+{
+  "info": {
+    "name": "FoodBot Partner API",
+    "description": "Recipes, glossary and nutrition targets for partners.\n\nSet the `apiKey` variable to a key from the Integrations page. Test keys start with `fb_test_`, live keys with `fb_live_`. The address is the same for both.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://foodbot-api-latest.onrender.com/api/v1/partner"
+    },
+    {
+      "key": "apiKey",
+      "value": ""
+    },
+    {
+      "key": "recipeSlug",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Check your key",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test(\"Response succeeded\", () => pm.expect(body.success).to.eql(true));",
+              "pm.test(\"Reports the environment\", () => pm.expect([\"test\", \"live\"]).to.include(body.data.environment));",
+              "pm.test(\"Reports the rate limit\", () => pm.expect(pm.response.headers.has(\"X-RateLimit-Limit\")).to.eql(true));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "description": "Confirms the key works and reports its environment and limits.",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/ping",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "ping"
+          ]
+        }
+      }
+    },
+    {
+      "name": "List recipes",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test(\"Response succeeded\", () => pm.expect(body.success).to.eql(true));",
+              "pm.test(\"Returns a list\", () => pm.expect(body.data).to.be.an(\"array\"));",
+              "if (body.data.length) { pm.collectionVariables.set(\"recipeSlug\", body.data[0].slug); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "description": "A page of recipes. Test keys see the first 20 recipes.",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/recipes?page=1&pageSize=12",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "recipes"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "pageSize",
+              "value": "12"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Search recipes",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test(\"Response succeeded\", () => pm.expect(body.success).to.eql(true));",
+              "pm.test(\"Returns a list\", () => pm.expect(body.data).to.be.an(\"array\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "description": "Finds recipes by name, ingredient or keyword.",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/recipes/search?q=rice&limit=5",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "recipes",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "rice"
+            },
+            {
+              "key": "limit",
+              "value": "5"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get one recipe",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test(\"Response succeeded\", () => pm.expect(body.success).to.eql(true));",
+              "pm.test(\"Has ingredients and steps\", () => { pm.expect(body.data.ingredients).to.be.an(\"array\"); pm.expect(body.data.steps).to.be.an(\"array\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "description": "One recipe with ingredients and method. Run List recipes first to fill in the slug.",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/recipes/{{recipeSlug}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "recipes",
+            "{{recipeSlug}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Glossary",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test(\"Response succeeded\", () => pm.expect(body.success).to.eql(true));",
+              "pm.test(\"Returns a list\", () => pm.expect(body.data).to.be.an(\"array\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "description": "Plain-English nutrition definitions.",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/glossary",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "glossary"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Nutrition targets",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test(\"Response succeeded\", () => pm.expect(body.success).to.eql(true));",
+              "pm.test(\"Returns calories and macros\", () => { pm.expect(body.data.calories).to.be.above(0); pm.expect(body.data.proteinG).to.be.above(0); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "description": "Daily calories and macros from a person's details.",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sex\": \"female\",\n  \"ageYears\": 28,\n  \"heightCm\": 165,\n  \"weightKg\": 60,\n  \"activityLevel\": \"light\",\n  \"goal\": \"maintain\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/nutrition/targets",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "nutrition",
+            "targets"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Rejects a missing key",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "description": "Without a key the API answers 401.",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/ping",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "ping"
+          ]
+        }
+      }
+    }
+  ]
+}

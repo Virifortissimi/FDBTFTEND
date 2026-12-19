@@ -1,155 +1,294 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, RouterModule } from '@angular/router';
-import { RecipeService, Recipe } from '../../../../core/services/recipe.service';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { RecipeService, Recipe, RecipeIngredient, formatIngredientAmount } from '../../../../core/services/recipe.service';
 import { SeoService } from '../../../../core/services/seo.service';
-import { RevealDirective } from '../../../../shared/directives/reveal.directive';
-import { StaggerDirective } from '../../../../shared/directives/stagger.directive';
-import { ParticleFieldComponent } from '../../../../shared/components/particle-field/particle-field.component';
+import { AuthService } from '../../../../core/services/auth.service';
+import { ToastService } from '../../../../core/services/toast.service';
 
 @Component({
     selector: 'app-recipe-detail',
-    standalone: true,
-    imports: [CommonModule, RouterModule, RevealDirective, StaggerDirective, ParticleFieldComponent],
+    imports: [CommonModule, RouterModule],
+    styles: [`
+      .recipe-fact { padding: 1rem 1.25rem; }
+      .recipe-fact__label { display: block; font-size: 0.875rem; font-weight: 500; color: var(--ink-secondary); margin-bottom: 0.35rem; }
+      .recipe-fact__value { font-size: 1.25rem; font-weight: 700; color: var(--ink-primary); }
+      .recipe-ingredient { display: flex; justify-content: space-between; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--border-faint); }
+      .recipe-step { display: grid; grid-template-columns: 2.25rem 1fr; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--border-faint); }
+      .recipe-step__number { width: 2.25rem; height: 2.25rem; border-radius: var(--radius); background: var(--accent-tint); color: var(--accent); font-weight: 600; display: flex; align-items: center; justify-content: center; }
+      .recipe-hero-image { position: relative; }
+      .recipe-macro-bar { height: 6px; background: var(--surface-subtle); border-radius: var(--radius); overflow: hidden; margin-bottom: 0.5rem; }
+    `],
     template: `
-    <div *ngIf="recipe()" style="min-height: 100vh; background: var(--surface-base);">
-      <!-- Hero Section -->
-      <section class="relative overflow-hidden" style="padding: 8rem 2rem 5rem;">
-        <div class="dot-grid-section" aria-hidden="true"></div>
-        <fb-particle-field density="sparse" variant="light" />
-        
-        <div class="relative z-10" style="max-width: 1280px; margin: 0 auto;">
-          <nav class="flex items-center gap-2 mb-8" fbReveal="up">
-            <a routerLink="/recipes" class="nav-link" style="font-size: 0.875rem;">Recipes</a>
-            <span style="color: var(--ink-placeholder);">/</span>
-            <span style="font-size: 0.875rem; color: var(--ink-secondary); font-weight: 500;">{{ recipe()?.name }}</span>
-          </nav>
+    @if (loading()) {
+      <section style="min-height: 70vh; padding: 10rem 2rem; text-align: center; background: var(--surface-base);" aria-busy="true">
+        <p class="type-body">Loading recipe…</p>
+      </section>
+    } @else if (notFound()) {
+      <section style="min-height: 70vh; padding: 10rem 2rem; text-align: center; background: var(--surface-base);">
+        <h1 class="type-heading" style="margin-bottom: 0.75rem;">We could not find that recipe</h1>
+        <p class="type-body" style="margin-bottom: 1.5rem;">It may have been renamed or removed.</p>
+        <a routerLink="/recipes" class="btn-green" style="display: inline-flex;">Browse all recipes</a>
+      </section>
+    } @else {
+    @if (recipe(); as r) {
+      <div style="min-height: 100vh; background: var(--surface-base);">
+        <section style="padding: calc(var(--public-chrome-height) + 2rem) 1.5rem 3rem;">
+          <div style="max-width: var(--page-max); margin: 0 auto;">
+            <nav class="flex items-center gap-2 mb-8" aria-label="Breadcrumb">
+              <a routerLink="/recipes" class="nav-link" style="font-size: 0.875rem;">Recipes</a>
+              <span aria-hidden="true" style="color: var(--ink-muted);">/</span>
+              <span style="font-size: 0.875rem; color: var(--ink-secondary); font-weight: 500;" aria-current="page">{{ r.name }}</span>
+            </nav>
 
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
-            <div fbReveal="left">
-              <span class="type-overline" style="display: block; margin-bottom: 1rem;">{{ recipe()?.dietaryTags?.[0] || 'Healthy Choice' }}</span>
-              <h1 class="type-display" style="margin-bottom: 1.5rem; line-height: 1.1;">{{ recipe()?.name }}</h1>
-              <p class="type-body" style="font-size: 1.125rem; color: var(--ink-secondary); margin-bottom: 2.5rem;">
-                {{ recipe()?.description }}
-              </p>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+              <div>
+                <p class="type-overline" style="margin-bottom: 0.5rem;">{{ r.cuisine || 'Recipe' }}</p>
+                <h1 class="type-display" style="margin-bottom: 1rem;">{{ r.name }}</h1>
+                <p class="type-body" style="font-size: 1.125rem; color: var(--ink-secondary); margin-bottom: 2rem;">
+                  {{ r.description }}
+                </p>
 
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-10" fbStagger>
-                <div class="card-stat" style="padding: 1.25rem;">
-                  <span style="display: block; font-size: 0.75rem; font-weight: 700; color: var(--ink-placeholder); text-transform: uppercase; margin-bottom: 0.5rem;">Calories</span>
-                  <span style="font-size: 1.5rem; font-weight: 800; color: var(--green-600);">{{ recipe()?.calories }}</span>
+                @if (facts().length > 0) {
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+                    @for (fact of facts(); track fact.label) {
+                      <div class="card-stat recipe-fact">
+                        <span class="recipe-fact__label">{{ fact.label }}</span>
+                        <span class="recipe-fact__value">{{ fact.value }}</span>
+                      </div>
+                    }
+                  </div>
+                }
+
+                <div class="flex flex-wrap gap-2 mb-8">
+                  @for (tag of r.dietaryTags; track tag) {
+                    <span class="tag tag-green">{{ tag }}</span>
+                  }
                 </div>
-                <div class="card-stat" style="padding: 1.25rem;">
-                  <span style="display: block; font-size: 0.75rem; font-weight: 700; color: var(--ink-placeholder); text-transform: uppercase; margin-bottom: 0.5rem;">Protein</span>
-                  <span style="font-size: 1.5rem; font-weight: 800; color: var(--ink-primary);">{{ recipe()?.proteinG }}g</span>
-                </div>
-                <div class="card-stat" style="padding: 1.25rem;">
-                  <span style="display: block; font-size: 0.75rem; font-weight: 700; color: var(--ink-placeholder); text-transform: uppercase; margin-bottom: 0.5rem;">Prep</span>
-                  <span style="font-size: 1.25rem; font-weight: 800; color: var(--ink-primary);">{{ recipe()?.prepTimeMinutes }}m</span>
-                </div>
-                <div class="card-stat" style="padding: 1.25rem;">
-                  <span style="display: block; font-size: 0.75rem; font-weight: 700; color: var(--ink-placeholder); text-transform: uppercase; margin-bottom: 0.5rem;">Cook</span>
-                  <span style="font-size: 1.25rem; font-weight: 800; color: var(--ink-primary);">{{ recipe()?.cookTimeMinutes }}m</span>
+
+                <div class="flex flex-wrap gap-3">
+                  <button type="button" class="btn-green" [disabled]="saving()" [attr.aria-pressed]="isSaved()" (click)="toggleSaved()">
+                    {{ isSaved() ? 'Saved' : 'Save recipe' }}
+                  </button>
+                  <a [routerLink]="planLink().link" class="btn-outline">{{ planLink().label }}</a>
                 </div>
               </div>
 
-              <div class="flex flex-wrap gap-2 mb-8">
-                @for (tag of recipe()?.dietaryTags; track tag) {
-                  <span class="tag tag-green">{{ tag }}</span>
+              <div class="recipe-hero-image">
+                <div style="overflow: hidden; border-radius: var(--radius);">
+                  <img [src]="r.imageUrl || 'assets/images/optimized/african-dish.webp'"
+                       [alt]="r.imageUrl ? r.name : ''" width="640" height="480" decoding="async"
+                       style="width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block;">
+                </div>
+                @if (!r.imageUrl) {
+                  <p class="type-body-s" style="margin-top: 0.5rem; text-align: right;">Illustrative photo</p>
                 }
               </div>
             </div>
-
-            <div class="relative" fbReveal="right">
-              <div class="card" style="padding: 0; overflow: hidden; border-radius: 2rem;">
-                <img [src]="recipe()?.imageUrl || 'assets/images/optimized/african-dish.jpg'" [alt]="recipe()?.name"
-                     style="width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block;">
-              </div>
-              <!-- Floating Decoration -->
-              <div class="card-glass" style="position: absolute; -bottom: 2rem; -left: 2rem; padding: 1.5rem; max-width: 240px;" fbReveal="up" [revealDelay]="400">
-                <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">💡</div>
-                <p style="font-size: 0.8125rem; font-weight: 600; line-height: 1.4; color: var(--green-900);">
-                  This meal provides {{ (recipe()!.proteinG / 50 * 100) | number:'1.0-0' }}% of your daily protein target.
-                </p>
-              </div>
-            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- Content Grid -->
-      <section style="max-width: 1280px; margin: 0 auto; padding: 0 2rem 10rem;">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-16">
-          <div class="lg:col-span-8">
-            <h2 class="type-title" style="margin-bottom: 2rem; font-size: 1.75rem;">Full Nutrition Breakdown</h2>
-             <div class="card" style="padding: 2rem; margin-bottom: 4rem;">
-                <div class="grid grid-cols-3 gap-8">
-                  <div>
-                    <span style="display: block; font-size: 0.875rem; color: var(--ink-secondary); margin-bottom: 0.5rem;">Carbohydrates</span>
-                    <div style="height: 6px; background: var(--surface-subtle); border-radius: 100px; overflow: hidden; margin-bottom: 0.5rem;">
-                      <div [style.width.%]="recipe()!.carbsG / (recipe()!.carbsG + recipe()!.fatG + recipe()!.proteinG) * 100" 
-                           style="height: 100%; background: #0ea5e9;"></div>
-                    </div>
-                    <span style="font-weight: 700; color: var(--ink-primary);">{{ recipe()?.carbsG }}g</span>
-                  </div>
-                  <div>
-                    <span style="display: block; font-size: 0.875rem; color: var(--ink-secondary); margin-bottom: 0.5rem;">Protein</span>
-                    <div style="height: 6px; background: var(--surface-subtle); border-radius: 100px; overflow: hidden; margin-bottom: 0.5rem;">
-                      <div [style.width.%]="recipe()!.proteinG / (recipe()!.carbsG + recipe()!.fatG + recipe()!.proteinG) * 100" 
-                           style="height: 100%; background: var(--green-500);"></div>
-                    </div>
-                    <span style="font-weight: 700; color: var(--ink-primary);">{{ recipe()?.proteinG }}g</span>
-                  </div>
-                  <div>
-                    <span style="display: block; font-size: 0.875rem; color: var(--ink-secondary); margin-bottom: 0.5rem;">Healthy Fats</span>
-                    <div style="height: 6px; background: var(--surface-subtle); border-radius: 100px; overflow: hidden; margin-bottom: 0.5rem;">
-                      <div [style.width.%]="recipe()!.fatG / (recipe()!.carbsG + recipe()!.fatG + recipe()!.proteinG) * 100" 
-                           style="height: 100%; background: #f59e0b;"></div>
-                    </div>
-                    <span style="font-weight: 700; color: var(--ink-primary);">{{ recipe()?.fatG }}g</span>
-                  </div>
+        <section style="max-width: var(--page-max); margin: 0 auto; padding: 0 1.5rem 5rem;">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+            <div class="lg:col-span-5">
+              <h2 class="type-title" style="margin-bottom: 1rem;">Ingredients</h2>
+              @if (r.ingredients.length > 0) {
+                <ul style="list-style: none; padding: 0; margin: 0;">
+                  @for (ingredient of r.ingredients; track $index) {
+                    <li class="recipe-ingredient type-body">
+                      <span>
+                        {{ ingredient.name }}
+                        @if (ingredient.isAllergen) {
+                          <span class="tag" style="margin-left: 0.375rem; font-size: 0.6875rem;">Allergen</span>
+                        }
+                      </span>
+                      <span style="color: var(--ink-secondary); white-space: nowrap;">{{ amount(ingredient) }}</span>
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="type-body">The ingredient list for this recipe is being prepared.</p>
+              }
+
+              @if (r.allergens.length > 0) {
+                <div class="card-inset" style="margin-top: 1.5rem;">
+                  <p style="font-weight: 600; color: var(--ink-primary); margin-bottom: 0.25rem;">Contains</p>
+                  <p class="type-body-s">{{ r.allergens.join(', ') }}</p>
                 </div>
-             </div>
+              }
+            </div>
 
-             <div fbReveal="up">
-                <h2 class="type-title" style="margin-bottom: 1.5rem;">About this dish</h2>
-                <p class="type-body" style="line-height: 1.8; color: var(--ink-secondary);">
-                  {{ recipe()?.description }} This recipe has been curated by the FoodBot nutrition team to ensure it delivers maximum flavour without compromising on your health goals. 
-                  Whether you're tracking macros or just looking for a delicious meal, this dish is a fantastic choice.
-                </p>
-             </div>
-          </div>
+            <div class="lg:col-span-7">
+              <h2 class="type-title" style="margin-bottom: 1rem;">Method</h2>
+              @if (r.steps.length > 0) {
+                <ol style="list-style: none; padding: 0; margin: 0;">
+                  @for (step of r.steps; track i; let i = $index) {
+                    <li class="recipe-step">
+                      <span class="recipe-step__number" aria-hidden="true">{{ i + 1 }}</span>
+                      <div>
+                        <p class="type-body">{{ step.instruction }}</p>
+                        @if (step.chefTip) {
+                          <p class="type-body-s" style="margin-top: 0.5rem;"><strong>Tip:</strong> {{ step.chefTip }}</p>
+                        }
+                      </div>
+                    </li>
+                  }
+                </ol>
+              } @else {
+                <p class="type-body">The method for this recipe is being prepared.</p>
+              }
 
-          <div class="lg:col-span-4" fbReveal="right">
-            <div class="card sticky top-32" style="padding: 2.5rem; border: 1px solid var(--green-100); background: var(--green-50)/30;">
-              <h3 class="type-title" style="font-size: 1.25rem; margin-bottom: 1.25rem;">Track this meal</h3>
-              <p class="type-body-s" style="margin-bottom: 2rem; color: var(--green-900);">
-                Add this {{ recipe()?.name }} directly to your daily nutrition log and watch your progress update in real-time.
-              </p>
-              <button class="btn-green w-full" style="margin-bottom: 1rem;">Log this Meal</button>
-              <button class="btn-outline w-full text-green-700 border-green-200">Add to Meal Plan</button>
+              @if (r.hasNutrition) {
+                <h2 class="type-title" style="margin: 3rem 0 1rem;">Nutrition per serving</h2>
+                <div class="card">
+                  <div class="grid grid-cols-3 gap-6">
+                    @for (macro of macros(); track macro.label) {
+                      <div>
+                        <span style="display: block; font-size: 0.875rem; color: var(--ink-secondary); margin-bottom: 0.5rem;">{{ macro.label }}</span>
+                        <div class="recipe-macro-bar" aria-hidden="true">
+                          <div [style.width.%]="macro.share" [style.background]="macro.colour" style="height: 100%;"></div>
+                        </div>
+                        <span style="font-weight: 700; color: var(--ink-primary);">{{ macro.grams }}g</span>
+                      </div>
+                    }
+                  </div>
+                  @if (r.nutritionEstimated) {
+                    <p class="type-body-s" style="margin-top: 1.25rem; color: var(--ink-secondary);">
+                      Estimated from the ingredients for one of {{ r.servings }} servings. Your portion and brands will change the real figures.
+                    </p>
+                  }
+                </div>
+              } @else {
+                <div class="card-inset" style="margin-top: 3rem;">
+                  <p style="font-weight: 600; color: var(--ink-primary); margin-bottom: 0.25rem;">Nutrition facts</p>
+                  <p class="type-body-s">Calories and macros for this recipe are being added. You can still log it by hand in Health Tracking.</p>
+                </div>
+              }
             </div>
           </div>
-        </div>
-      </section>
-    </div>
+        </section>
+      </div>
+    }
+    }
   `
 })
 export class RecipeDetailComponent implements OnInit {
     private route = inject(ActivatedRoute);
+    private router = inject(Router);
     private recipeService = inject(RecipeService);
     private seoService = inject(SeoService);
+    private authService = inject(AuthService);
+    private toastService = inject(ToastService);
 
-    recipe = signal<Recipe | null>(null);
+    readonly recipe = signal<Recipe | null>(null);
+    readonly loading = signal(true);
+    readonly notFound = signal(false);
+    readonly saving = signal(false);
+
+    readonly isSaved = computed(() => {
+        const recipe = this.recipe();
+        return !!recipe && this.recipeService.favoriteIds().has(recipe.id);
+    });
+
+    /** Only the facts we actually have, so the page never shows a zero or a blank. */
+    readonly facts = computed(() => {
+        const recipe = this.recipe();
+        if (!recipe) {
+            return [];
+        }
+
+        const facts: { label: string; value: string }[] = [];
+        if (recipe.hasNutrition && recipe.calories > 0) facts.push({ label: 'Calories', value: `${recipe.calories}` });
+        if (recipe.hasNutrition && recipe.proteinG > 0) facts.push({ label: 'Protein', value: `${recipe.proteinG}g` });
+        if (recipe.prepTimeMinutes > 0) facts.push({ label: 'Prep', value: `${recipe.prepTimeMinutes} min` });
+        if (recipe.cookTimeMinutes > 0) facts.push({ label: 'Cook', value: `${recipe.cookTimeMinutes} min` });
+        if (recipe.servings > 0) facts.push({ label: 'Serves', value: `${recipe.servings}` });
+        if (recipe.difficulty) facts.push({ label: 'Level', value: recipe.difficulty.charAt(0).toUpperCase() + recipe.difficulty.slice(1) });
+        return facts.slice(0, 4);
+    });
+
+    readonly macros = computed(() => {
+        const recipe = this.recipe();
+        if (!recipe) {
+            return [];
+        }
+
+        const total = recipe.carbsG + recipe.proteinG + recipe.fatG;
+        const share = (grams: number) => total > 0 ? (grams / total) * 100 : 0;
+        return [
+            { label: 'Carbohydrates', grams: recipe.carbsG, share: share(recipe.carbsG), colour: 'var(--chart-4)' },
+            { label: 'Protein', grams: recipe.proteinG, share: share(recipe.proteinG), colour: 'var(--chart-1)' },
+            { label: 'Fat', grams: recipe.fatG, share: share(recipe.fatG), colour: 'var(--chart-3)' }
+        ];
+    });
+
+    readonly planLink = computed(() => this.authService.user()
+        ? { label: 'Plan my week', link: '/meal-planner' }
+        : { label: 'Create a free account', link: '/auth/register' });
 
     ngOnInit() {
         const slug = this.route.snapshot.paramMap.get('slug');
-        if (slug) {
-            this.recipeService.getRecipeBySlug(slug).subscribe({
-                next: (res) => {
-                    this.recipe.set(res.data);
-                    this.seoService.setRecipeMeta(res.data);
-                }
-            });
+        if (!slug) {
+            this.loading.set(false);
+            this.notFound.set(true);
+            return;
         }
+
+        this.recipeService.getRecipeBySlug(slug).subscribe({
+            next: (res) => {
+                this.recipe.set(res.data);
+                this.loading.set(false);
+                this.seoService.setRecipeMeta(res.data);
+            },
+            error: () => {
+                this.loading.set(false);
+                this.notFound.set(true);
+                this.seoService.setPageMeta({
+                    title: 'Recipe not found',
+                    description: 'This recipe could not be found.',
+                    url: `/recipes/${slug}`,
+                    noindex: true
+                });
+            }
+        });
+
+        if (this.authService.user()) {
+            this.recipeService.loadFavoriteIds().subscribe({ error: () => undefined });
+        }
+    }
+
+    /** "2 cups", "about 3 tbsp" for an estimate, or nothing when the amount is not known. */
+    amount(ingredient: RecipeIngredient): string {
+        return formatIngredientAmount(ingredient);
+    }
+
+    toggleSaved(): void {
+        const recipe = this.recipe();
+        if (!recipe || this.saving()) {
+            return;
+        }
+
+        if (!this.authService.user()) {
+            this.toastService.info('Sign in to save recipes.');
+            void this.router.navigate(['/auth/login'], { queryParams: { redirect: `/recipes/${recipe.slug}` } });
+            return;
+        }
+
+        const wasSaved = this.isSaved();
+        const request = wasSaved
+            ? this.recipeService.removeFavorite(recipe.id)
+            : this.recipeService.addFavorite(recipe.id);
+
+        this.saving.set(true);
+        request.subscribe({
+            next: () => {
+                this.saving.set(false);
+                this.toastService.success(wasSaved ? 'Removed from saved recipes.' : 'Saved to your recipes.');
+            },
+            error: (error) => {
+                this.saving.set(false);
+                this.toastService.error(error?.error?.errors?.[0] ?? 'Could not update your saved recipes.');
+            }
+        });
     }
 }

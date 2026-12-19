@@ -5,15 +5,21 @@ import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { CommunicationsService } from '../../services/communications.service';
 import { ToastService } from '../../services/toast.service';
+import { COMPANY_LINKS, LEGAL_LINKS, PRODUCT_LINKS, RESOURCE_LINKS } from '../../navigation';
 
+import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
 @Component({
-  selector: 'app-footer',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
-  templateUrl: './footer.component.html',
-  styleUrl: './footer.component.css'
+    selector: 'app-footer',
+    imports: [CommonModule, FormsModule, RouterLink, BrandLogoComponent],
+    templateUrl: './footer.component.html',
+    styleUrl: './footer.component.css'
 })
 export class FooterComponent {
+  readonly productLinks = PRODUCT_LINKS;
+  readonly resourceLinks = RESOURCE_LINKS;
+  readonly companyLinks = COMPANY_LINKS;
+  readonly legalLinks = LEGAL_LINKS;
+
   newsletterEmail = '';
   subscribing = false;
 

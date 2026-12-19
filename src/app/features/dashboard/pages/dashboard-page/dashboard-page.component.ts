@@ -16,17 +16,23 @@ import { FeatureEducationCardComponent } from '../../../../shared/components/fea
 import { SettingsPanelComponent } from '../../../../shared/components/settings-panel/settings-panel.component';
 import { TooltipDirective } from '../../../../shared/directives/tooltip.directive';
 import { DashboardInsightCardComponent } from '../../components/insight-card/insight-card.component';
+import { WaterGoalComponent } from '../../../../shared/components/water-goal/water-goal.component';
+import { WaterGoalService } from '../../../../core/services/water-goal.service';
+import { CoachService } from '../../../../core/services/coach.service';
+import { EntitlementService } from '../../../../core/services/entitlement.service';
+import { CoachReviewCardComponent } from '../../../../shared/components/coach-review-card/coach-review-card.component';
 
 @Component({
     selector: 'app-dashboard-page',
-    standalone: true,
     imports: [
         CommonModule,
         RouterLink,
         DashboardInsightCardComponent,
         TooltipDirective,
         FeatureEducationCardComponent,
-        SettingsPanelComponent
+        SettingsPanelComponent,
+        WaterGoalComponent,
+        CoachReviewCardComponent
     ],
     templateUrl: './dashboard-page.component.html',
     styleUrl: './dashboard-page.component.css'
@@ -50,10 +56,10 @@ export class DashboardPageComponent implements OnInit {
     };
 
     quickActions = [
-        { id: 'planner', kicker: 'Plan', label: 'Plan My Week', desc: 'Build or refine your weekly meals.', link: '/meal-planner' },
-        { id: 'chat', kicker: 'Chat', label: 'Recipe Chat', desc: 'Find recipes from ingredients you already have.', link: '/recipe-chat' },
-        { id: 'nutrition', kicker: 'Track', label: 'Track Nutrition', desc: 'Log meals and stay close to your goals.', link: '/nutrition' },
-        { id: 'shopping', kicker: 'Shop', label: 'Shopping List', desc: 'Generate and complete your grocery list.', link: '/shopping-list' }
+        { id: 'planner', kicker: 'Plan', label: 'Plan my week', desc: 'Build or refine your weekly meals.', link: '/meal-planner' },
+        { id: 'chat', kicker: 'Chat', label: 'Recipe chat', desc: 'Find recipes from ingredients you already have.', link: '/recipe-chat' },
+        { id: 'nutrition', kicker: 'Track', label: 'Log a meal', desc: 'Log meals and stay close to your goals.', link: '/nutrition' },
+        { id: 'shopping', kicker: 'Shop', label: 'Shopping list', desc: 'Generate and complete your grocery list.', link: '/shopping-list' }
     ];
 
     constructor(
@@ -67,7 +73,10 @@ export class DashboardPageComponent implements OnInit {
         private mealPlanService: MealPlanService,
         private shoppingListService: ShoppingListService,
         private subscriptionService: SubscriptionService,
-        private authService: AuthService
+        private authService: AuthService,
+        private waterGoalService: WaterGoalService,
+        public coachService: CoachService,
+        public entitlementService: EntitlementService
     ) { }
 
     ngOnInit(): void {
@@ -79,6 +88,9 @@ export class DashboardPageComponent implements OnInit {
             next: () => this.prefetchLikelyNextScreens()
         });
         this.badgeService.fetchBadges().subscribe();
+        this.waterGoalService.load().subscribe({ error: () => undefined });
+        this.entitlementService.fetchEntitlements().subscribe({ error: () => undefined });
+        this.coachService.loadWeeklyReview().subscribe({ error: () => undefined });
     }
 
     private prefetchLikelyNextScreens(): void {
@@ -106,7 +118,7 @@ export class DashboardPageComponent implements OnInit {
         const normalized = key.toLowerCase();
         if (normalized.includes('calories')) return 'Calories logged today versus your configured daily calorie target.';
         if (normalized.includes('protein')) return 'Protein logged today versus your configured protein goal.';
-        if (normalized.includes('water')) return 'Water logged today against the dashboard hydration target.';
+        if (normalized.includes('water')) return 'Water logged today against your daily water target.';
         if (normalized.includes('streak')) return 'How many consecutive days you have logged at least one health entry.';
         return '';
     }
@@ -150,27 +162,35 @@ export class DashboardPageComponent implements OnInit {
             return [];
         }
 
+        // The water target comes from Nutrition/water-goal (it changes when the user edits it here);
+        // the analytics value is the same server rule and fills in until that loads.
+        const waterGoalMl = this.waterGoalService.goal()?.waterMl ?? overview.waterGoalMl;
+
         return [
             {
                 label: 'Calories',
+                consumed: overview.todayCalories,
                 value: `${overview.todayCalories.toLocaleString()} / ${overview.calorieGoal.toLocaleString()} kcal`,
                 meta: `${this.getProgressPercent(overview.todayCalories, overview.calorieGoal)}% of target`,
                 progress: this.getProgressPercent(overview.todayCalories, overview.calorieGoal)
             },
             {
                 label: 'Protein',
+                consumed: overview.todayProteinG,
                 value: `${this.formatDecimal(overview.todayProteinG)} / ${this.formatDecimal(overview.proteinGoalG)} g`,
                 meta: `${this.getProgressPercent(overview.todayProteinG, overview.proteinGoalG)}% of target`,
                 progress: this.getProgressPercent(overview.todayProteinG, overview.proteinGoalG)
             },
             {
                 label: 'Water',
-                value: `${this.formatLitres(overview.todayWaterMl)} / ${this.formatLitres(overview.waterGoalMl)}`,
-                meta: `${this.getProgressPercent(overview.todayWaterMl, overview.waterGoalMl)}% of target`,
-                progress: this.getProgressPercent(overview.todayWaterMl, overview.waterGoalMl)
+                consumed: overview.todayWaterMl,
+                value: `${this.formatLitres(overview.todayWaterMl)} / ${this.formatLitres(waterGoalMl)}`,
+                meta: `${this.getProgressPercent(overview.todayWaterMl, waterGoalMl)}% of target`,
+                progress: this.getProgressPercent(overview.todayWaterMl, waterGoalMl)
             },
             {
                 label: 'Current Streak',
+                consumed: overview.loggingStreakDays,
                 value: `${overview.loggingStreakDays} day${overview.loggingStreakDays === 1 ? '' : 's'}`,
                 meta: `${overview.daysLoggedThisWeek} days logged this week`,
                 progress: Math.min(100, overview.loggingStreakDays * 10)

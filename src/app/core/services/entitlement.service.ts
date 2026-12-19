@@ -20,6 +20,9 @@ export interface FeatureEntitlement {
     message?: string | null;
 }
 
+/** preview: see what the coach would suggest; suggest: apply or reject; auto_apply: may also apply by itself, with history and revert. */
+export type AdaptiveCoachMode = 'preview' | 'suggest' | 'auto_apply';
+
 export interface SubscriptionEntitlements {
     planKey: 'free' | 'pro' | 'coach';
     planName: string;
@@ -31,6 +34,18 @@ export interface SubscriptionEntitlements {
     shoppingListGeneration: FeatureEntitlement;
     shoppingListInteraction: FeatureEntitlement;
     recipeFavorites: FeatureEntitlement;
+    mealPlanRegeneration: FeatureEntitlement;
+    photoMealEstimate: FeatureEntitlement;
+    /** Pantry items: capped on some plans (maxAccessibleCount); read-only above the cap. */
+    pantryInventory: FeatureEntitlement;
+    /** Meal plan generation that prefers pantry items. */
+    pantryAwarePlanning: FeatureEntitlement;
+    /** Expiry and running-low alerts by push or email (the pantry page flags them on every plan). */
+    pantryAlerts: FeatureEntitlement;
+    /** Saved weekly coach reviews that can be applied. */
+    adaptiveCoach: FeatureEntitlement;
+    /** What the adaptive coach may do on this plan. */
+    adaptiveCoachMode: AdaptiveCoachMode;
     dashboardAnalyticsLevel: 'basic' | 'advanced' | 'coach';
     coursesAccessLevel: 'partial' | 'full';
     apiAccessRequiresApproval: boolean;
@@ -100,10 +115,23 @@ export class EntitlementService {
             shoppingListGeneration: this.normalizeFeature(features.shoppingListGeneration ?? raw?.shoppingListGeneration),
             shoppingListInteraction: this.normalizeFeature(features.shoppingListInteraction ?? raw?.shoppingListInteraction),
             recipeFavorites: this.normalizeFeature(features.recipeFavorites ?? raw?.recipeFavorites),
+            mealPlanRegeneration: this.normalizeFeature(features.mealPlanRegeneration ?? raw?.mealPlanRegeneration),
+            // Off unless the server says so: older servers do not send it.
+            photoMealEstimate: this.normalizeFeature(features.photoMealEstimate ?? raw?.photoMealEstimate, false),
+            // The pantry itself is on every plan; the intelligence features are off unless the server says so.
+            pantryInventory: this.normalizeFeature(features.pantryInventory ?? raw?.pantryInventory),
+            pantryAwarePlanning: this.normalizeFeature(features.pantryAwarePlanning ?? raw?.pantryAwarePlanning, false),
+            pantryAlerts: this.normalizeFeature(features.pantryAlerts ?? raw?.pantryAlerts, false),
+            adaptiveCoach: this.normalizeFeature(features.adaptiveCoach ?? raw?.adaptiveCoach, false),
+            adaptiveCoachMode: EntitlementService.coachMode(raw?.adaptiveCoachMode ?? raw?.AdaptiveCoachMode),
             dashboardAnalyticsLevel: raw?.dashboardAnalyticsLevel ?? raw?.DashboardAnalyticsLevel ?? 'basic',
             coursesAccessLevel: raw?.coursesAccessLevel ?? raw?.CoursesAccessLevel ?? 'partial',
             apiAccessRequiresApproval: raw?.apiAccessRequiresApproval ?? raw?.ApiAccessRequiresApproval ?? true
         };
+    }
+
+    private static coachMode(value: unknown): AdaptiveCoachMode {
+        return value === 'suggest' || value === 'auto_apply' ? value : 'preview';
     }
 
     private normalizeFeature(raw: any, defaultAllowed = true): FeatureEntitlement {
@@ -115,7 +143,8 @@ export class EntitlementService {
         return {
             allowed: raw?.allowed ?? raw?.Allowed ?? defaultAllowed,
             unlimited: raw?.unlimited ?? raw?.Unlimited ?? false,
-            maxAccessibleCount: raw?.maxAccessibleCount ?? raw?.MaxAccessibleCount ?? null,
+            // The compact shape sends an access cap as { limit, resetPeriod: 'access' }.
+            maxAccessibleCount: resetPeriod === 'access' ? limit : (raw?.maxAccessibleCount ?? raw?.MaxAccessibleCount ?? null),
             dailyLimit: resetPeriod === 'daily' ? limit : (raw?.dailyLimit ?? raw?.DailyLimit ?? null),
             dailyUsed: resetPeriod === 'daily' ? used : (raw?.dailyUsed ?? raw?.DailyUsed ?? 0),
             dailyRemaining: resetPeriod === 'daily' ? remaining : (raw?.dailyRemaining ?? raw?.DailyRemaining ?? null),

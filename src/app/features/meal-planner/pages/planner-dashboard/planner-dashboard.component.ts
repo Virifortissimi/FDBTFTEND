@@ -2,24 +2,39 @@ import { Component, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { DragDropModule, CdkDragDrop, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
-import { MealPlanService, Meal, DayPlan } from '../../services/meal-plan.service';
+import { MealPlanService, Meal, DayPlan, MealPlanDto, PlannedIngredient } from '../../services/meal-plan.service';
 import { MealPlanGenerationComponent } from '../../components/meal-plan-generation/meal-plan-generation.component';
+import { ShoppingPreviewDialogComponent } from '../../components/shopping-preview-dialog/shopping-preview-dialog.component';
+import { ServingsStepperComponent } from '../../../../shared/components/servings-stepper/servings-stepper.component';
+import { StatusChipComponent } from '../../../../shared/components/status-chip/status-chip.component';
+import { AcceptMealPlanResultDto, PantryChangeDto } from '../../services/meal-plan.service';
+import { toApiError } from '../../../../core/api/unwrap';
 import { ToastService } from '../../../../core/services/toast.service';
 import { inject } from '@angular/core';
 import { EntitlementService } from '../../../../core/services/entitlement.service';
 
 @Component({
-  selector: 'app-planner-dashboard',
-  standalone: true,
-  imports: [CommonModule, RouterLink, DragDropModule, MealPlanGenerationComponent],
-  templateUrl: './planner-dashboard.component.html',
-  styleUrl: './planner-dashboard.component.css'
+    selector: 'app-planner-dashboard',
+    imports: [CommonModule, RouterLink, DragDropModule, MealPlanGenerationComponent, ShoppingPreviewDialogComponent, ServingsStepperComponent, StatusChipComponent],
+    templateUrl: './planner-dashboard.component.html',
+    styleUrl: './planner-dashboard.component.css'
 })
 export class PlannerDashboardComponent implements OnInit {
   showGenerationModal = signal(false);
   shareMenuOpen = signal(false);
   selectedDay = signal<DayPlan | null>(null);
   selectedMeal = signal<Meal | null>(null);
+  regenerating = signal(false);
+  hasStructuredPlan = false;
+  /** The server plan's id and status (draft | accepted | archived); empty until a saved plan loads. */
+  readonly planId = signal('');
+  readonly planStatus = signal('accepted');
+  readonly showShoppingPreview = signal(false);
+  /** Servings eaten for "Cooked it" in the meal dialog. */
+  readonly cookServings = signal(1);
+  readonly mealBusy = signal(false);
+  private planName = 'Weekly Plan';
+  private planWeekStart = PlannerDashboardComponent.currentMonday();
   private toastService = inject(ToastService);
   private entitlementService = inject(EntitlementService);
   private readonly dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -33,116 +48,52 @@ export class PlannerDashboardComponent implements OnInit {
   }>> = {
     breakfast: [
       {
-        cardBackground: 'linear-gradient(180deg, rgba(255, 247, 237, 0.96), rgba(255, 255, 255, 0.98))',
-        borderColor: 'rgba(251, 146, 60, 0.28)',
-        shadowColor: '0 14px 28px rgba(251, 146, 60, 0.12)',
-        tagBackground: '#ffedd5',
-        tagColor: '#9a3412',
-        metaColor: '#c2410c'
-      },
-      {
-        cardBackground: 'linear-gradient(180deg, rgba(254, 242, 242, 0.96), rgba(255, 255, 255, 0.98))',
-        borderColor: 'rgba(244, 114, 182, 0.26)',
-        shadowColor: '0 14px 28px rgba(244, 114, 182, 0.12)',
-        tagBackground: '#fce7f3',
-        tagColor: '#9d174d',
-        metaColor: '#be185d'
-      },
-      {
-        cardBackground: 'linear-gradient(180deg, rgba(254, 249, 195, 0.92), rgba(255, 255, 255, 0.98))',
-        borderColor: 'rgba(234, 179, 8, 0.24)',
-        shadowColor: '0 14px 28px rgba(234, 179, 8, 0.12)',
-        tagBackground: '#fef3c7',
-        tagColor: '#92400e',
-        metaColor: '#a16207'
+        cardBackground: 'var(--surface-base)',
+        borderColor: 'var(--border-subtle)',
+        shadowColor: 'none',
+        tagBackground: 'var(--color-warning-tint)',
+        tagColor: 'var(--ink-primary)',
+        metaColor: 'var(--ink-secondary)'
       }
     ],
     lunch: [
       {
-        cardBackground: 'linear-gradient(180deg, rgba(239, 246, 255, 0.98), rgba(255, 255, 255, 0.98))',
-        borderColor: 'rgba(59, 130, 246, 0.22)',
-        shadowColor: '0 14px 28px rgba(59, 130, 246, 0.1)',
-        tagBackground: '#dbeafe',
-        tagColor: '#1d4ed8',
-        metaColor: '#2563eb'
-      },
-      {
-        cardBackground: 'linear-gradient(180deg, rgba(236, 253, 245, 0.98), rgba(255, 255, 255, 0.98))',
-        borderColor: 'rgba(16, 185, 129, 0.22)',
-        shadowColor: '0 14px 28px rgba(16, 185, 129, 0.1)',
-        tagBackground: '#d1fae5',
-        tagColor: '#047857',
-        metaColor: '#059669'
-      },
-      {
-        cardBackground: 'linear-gradient(180deg, rgba(238, 242, 255, 0.98), rgba(255, 255, 255, 0.98))',
-        borderColor: 'rgba(99, 102, 241, 0.2)',
-        shadowColor: '0 14px 28px rgba(99, 102, 241, 0.1)',
-        tagBackground: '#e0e7ff',
-        tagColor: '#4338ca',
-        metaColor: '#4f46e5'
+        cardBackground: 'var(--surface-base)',
+        borderColor: 'var(--border-subtle)',
+        shadowColor: 'none',
+        tagBackground: 'var(--accent-tint)',
+        tagColor: 'var(--ink-primary)',
+        metaColor: 'var(--ink-secondary)'
       }
     ],
     dinner: [
       {
-        cardBackground: 'linear-gradient(180deg, rgba(245, 243, 255, 0.98), rgba(255, 255, 255, 0.98))',
-        borderColor: 'rgba(139, 92, 246, 0.24)',
-        shadowColor: '0 14px 30px rgba(139, 92, 246, 0.12)',
-        tagBackground: '#ede9fe',
-        tagColor: '#6d28d9',
-        metaColor: '#7c3aed'
-      },
-      {
-        cardBackground: 'linear-gradient(180deg, rgba(255, 241, 242, 0.98), rgba(255, 255, 255, 0.98))',
-        borderColor: 'rgba(239, 68, 68, 0.22)',
-        shadowColor: '0 14px 30px rgba(239, 68, 68, 0.12)',
-        tagBackground: '#ffe4e6',
-        tagColor: '#be123c',
-        metaColor: '#e11d48'
-      },
-      {
-        cardBackground: 'linear-gradient(180deg, rgba(236, 253, 245, 0.98), rgba(255, 255, 255, 0.98))',
-        borderColor: 'rgba(34, 197, 94, 0.22)',
-        shadowColor: '0 14px 30px rgba(34, 197, 94, 0.12)',
-        tagBackground: '#dcfce7',
-        tagColor: '#15803d',
-        metaColor: '#16a34a'
+        cardBackground: 'var(--surface-base)',
+        borderColor: 'var(--border-subtle)',
+        shadowColor: 'none',
+        tagBackground: 'var(--color-info-tint)',
+        tagColor: 'var(--ink-primary)',
+        metaColor: 'var(--ink-secondary)'
       }
     ],
     snack: [
       {
-        cardBackground: 'linear-gradient(180deg, rgba(254, 242, 242, 0.98), rgba(255, 255, 255, 0.98))',
-        borderColor: 'rgba(249, 115, 22, 0.22)',
-        shadowColor: '0 12px 24px rgba(249, 115, 22, 0.1)',
-        tagBackground: '#ffedd5',
-        tagColor: '#9a3412',
-        metaColor: '#ea580c'
-      },
-      {
-        cardBackground: 'linear-gradient(180deg, rgba(250, 245, 255, 0.98), rgba(255, 255, 255, 0.98))',
-        borderColor: 'rgba(168, 85, 247, 0.22)',
-        shadowColor: '0 12px 24px rgba(168, 85, 247, 0.1)',
-        tagBackground: '#f3e8ff',
-        tagColor: '#7e22ce',
-        metaColor: '#9333ea'
-      },
-      {
-        cardBackground: 'linear-gradient(180deg, rgba(239, 246, 255, 0.98), rgba(255, 255, 255, 0.98))',
-        borderColor: 'rgba(14, 165, 233, 0.22)',
-        shadowColor: '0 12px 24px rgba(14, 165, 233, 0.1)',
-        tagBackground: '#e0f2fe',
-        tagColor: '#0369a1',
-        metaColor: '#0284c7'
+        cardBackground: 'var(--surface-base)',
+        borderColor: 'var(--border-subtle)',
+        shadowColor: 'none',
+        tagBackground: 'var(--surface-subtle)',
+        tagColor: 'var(--ink-primary)',
+        metaColor: 'var(--ink-secondary)'
       }
     ],
     meal: [
       {
-        cardBackground: 'linear-gradient(180deg, rgba(243, 244, 246, 0.98), rgba(255, 255, 255, 0.98))',
-        borderColor: 'rgba(148, 163, 184, 0.22)',
-        shadowColor: '0 12px 24px rgba(148, 163, 184, 0.1)',
-        tagBackground: '#e5e7eb',
-        tagColor: '#374151',
-        metaColor: '#6b7280'
+        cardBackground: 'var(--surface-base)',
+        borderColor: 'var(--border-subtle)',
+        shadowColor: 'none',
+        tagBackground: 'var(--surface-subtle)',
+        tagColor: 'var(--ink-primary)',
+        metaColor: 'var(--ink-secondary)'
       }
     ]
   };
@@ -247,11 +198,6 @@ export class PlannerDashboardComponent implements OnInit {
     this.selectedDay.set(null);
   }
 
-  openMealDetails(meal: Meal, event?: Event): void {
-    event?.stopPropagation();
-    this.selectedMeal.set(meal);
-  }
-
   closeMealDetails(): void {
     this.selectedMeal.set(null);
   }
@@ -310,23 +256,41 @@ export class PlannerDashboardComponent implements OnInit {
 
   loadPlan() {
     const cached = this.mealPlanService.getCachedCurrentPlan();
-    if (cached?.success && cached.data?.planData) {
-      const normalizedPlan = this.normalizePlanPayload(cached.data);
-      if (normalizedPlan) {
-        this.weekDays = normalizedPlan;
-      }
+    if (cached?.success && cached.data) {
+      this.applyPlan(cached.data);
     }
 
     this.mealPlanService.getCurrentPlan().subscribe({
       next: (res) => {
-        if (res.success && res.data?.planData) {
-          const normalizedPlan = this.normalizePlanPayload(res.data);
-          if (normalizedPlan) {
-            this.weekDays = normalizedPlan;
-          }
+        if (res.success && res.data) {
+          this.applyPlan(res.data);
         }
       }
     });
+  }
+
+  /** Structured days are the source of truth; older plans fall back to parsing planData. */
+  private applyPlan(plan: MealPlanDto): void {
+    if (plan.id && plan.id !== '00000000-0000-0000-0000-000000000000') {
+      this.planName = plan.name || this.planName;
+      this.planWeekStart = MealPlanService.dateOnly(plan.weekStart);
+      this.planId.set(plan.id);
+      this.planStatus.set(plan.status || 'accepted');
+    }
+
+    const structured = MealPlanService.toDayPlans(plan);
+    if (structured) {
+      this.hasStructuredPlan = true;
+      this.weekDays = structured;
+      return;
+    }
+
+    if (plan.planData) {
+      const normalizedPlan = this.normalizePlanPayload(plan);
+      if (normalizedPlan) {
+        this.weekDays = normalizedPlan;
+      }
+    }
   }
 
   drop(event: CdkDragDrop<Meal[]>) {
@@ -349,25 +313,183 @@ export class PlannerDashboardComponent implements OnInit {
       return;
     }
 
-    const planData = JSON.stringify({ weekDays: this.weekDays });
-    const weekStart = new Date().toISOString().split('T')[0]; // Simple week start logic
-    this.mealPlanService.updatePlan('Weekly Plan', planData, weekStart).subscribe({
-      next: () => this.toastService.success('Meal plan saved!'),
+    this.mealPlanService.updateDays(this.planName, this.planWeekStart, MealPlanService.toDayInputs(this.weekDays)).subscribe({
+      next: (res) => {
+        if (res?.data) {
+          this.applyPlan(res.data);
+        }
+        this.toastService.success('Meal plan saved!');
+      },
       error: (error) => this.toastService.error(this.getApiErrorMessage(error, 'Failed to save meal plan.'))
     });
   }
 
   onPlanGenerated(data: any) {
     this.showGenerationModal.set(false);
-    const normalizedPlan = this.normalizePlanPayload(data);
-    if (normalizedPlan) {
-      this.weekDays = normalizedPlan;
-      this.toastService.success('AI-Powered Meal Plan Generated!');
-      this.savePlan();
+    // The server already stored the structured plan; just show it.
+    const structured = MealPlanService.toDayPlans(data);
+    if (structured || this.normalizePlanPayload(data)) {
+      this.applyPlan(data);
+      this.toastService.success('AI meal plan generated. Check it suits you before cooking.');
+      this.entitlementService.fetchEntitlements().subscribe();
       return;
     }
 
     this.toastService.error('Generated plan format was invalid.');
+  }
+
+  readonly canRegenerate = computed(() => {
+    const entitlement = this.entitlements()?.mealPlanRegeneration;
+    return !entitlement || entitlement.unlimited || entitlement.allowed;
+  });
+
+  /** Replaces one day (mealIndex omitted) or one meal in place; this does not use a generation credit. */
+  regenerate(day: DayPlan, meal?: Meal): void {
+    const dayIndex = this.weekDays.indexOf(day);
+    if (dayIndex < 0 || this.regenerating()) {
+      return;
+    }
+
+    if (!this.canRegenerate()) {
+      this.toastService.warning(this.entitlements()?.mealPlanRegeneration?.message || "You've used today's regenerations.");
+      return;
+    }
+
+    const mealIndex = meal ? day.meals.indexOf(meal) : null;
+    this.regenerating.set(true);
+    this.mealPlanService.regeneratePart(dayIndex, mealIndex).subscribe({
+      next: (res) => {
+        this.regenerating.set(false);
+        if (res?.data) {
+          this.applyPlan(res.data);
+          const refreshedDay = this.weekDays[dayIndex] ?? null;
+          this.selectedDay.set(refreshedDay);
+          this.selectedMeal.set(null);
+        }
+        this.toastService.success(meal ? 'Meal regenerated.' : 'Day regenerated.');
+        this.entitlementService.fetchEntitlements().subscribe();
+      },
+      error: (error) => {
+        this.regenerating.set(false);
+        this.toastService.error(this.getApiErrorMessage(error, 'Could not regenerate right now.'));
+      }
+    });
+  }
+
+  get pantryIngredientCount(): number {
+    return this.hasStructuredPlan ? MealPlanService.pantryIngredientCount(this.weekDays) : 0;
+  }
+
+  /** Cook, skip and the shopping preview need a saved structured plan and a server meal id. */
+  canTrack(meal: Meal | null): boolean {
+    return !!meal && this.hasStructuredPlan && !!this.planId() && MealPlanService.isServerMealId(meal.id);
+  }
+
+  openShoppingPreview(): void {
+    if (this.hasStructuredPlan && this.planId()) {
+      this.showShoppingPreview.set(true);
+    }
+  }
+
+  onPlanAccepted(result: AcceptMealPlanResultDto): void {
+    this.showShoppingPreview.set(false);
+    this.planStatus.set(result.plan.status);
+    const added = result.diff.toAdd.length;
+    const increased = result.diff.toIncrease.length;
+    const parts = [
+      added ? `${added} new item${added === 1 ? '' : 's'}` : '',
+      increased ? `${increased} increased` : ''
+    ].filter(Boolean);
+    this.toastService.success(parts.length ? `Shopping list updated: ${parts.join(', ')}.` : 'Your shopping list already has everything.');
+  }
+
+  openMealDetails(meal: Meal, event?: Event): void {
+    event?.stopPropagation();
+    this.cookServings.set(meal.servingsEaten ?? 1);
+    this.selectedMeal.set(meal);
+  }
+
+  cookMeal(meal: Meal): void {
+    if (!this.canTrack(meal) || this.mealBusy()) {
+      return;
+    }
+
+    const servings = this.cookServings();
+    this.mealBusy.set(true);
+    this.mealPlanService.cookMeal(this.planId(), meal.id, servings).subscribe({
+      next: result => {
+        this.mealBusy.set(false);
+        meal.status = result.meal.status;
+        meal.servingsEaten = result.meal.servingsEaten ?? servings;
+        this.toastService.action(
+          `Logged ${meal.title}: ${result.log.calories} kcal.${PlannerDashboardComponent.pantryNote(result.pantryChanges)}`,
+          'Undo',
+          () => this.undoCook(meal));
+      },
+      error: error => {
+        this.mealBusy.set(false);
+        this.toastService.error(toApiError(error, 'Could not log this meal.').message);
+      }
+    });
+  }
+
+  undoCook(meal: Meal): void {
+    this.mealBusy.set(true);
+    this.mealPlanService.undoCook(this.planId(), meal.id).subscribe({
+      next: result => {
+        this.mealBusy.set(false);
+        meal.status = result.meal.status;
+        meal.servingsEaten = null;
+        this.toastService.info('Removed from your log.');
+      },
+      error: error => {
+        this.mealBusy.set(false);
+        this.toastService.error(toApiError(error, 'Could not undo.').message);
+      }
+    });
+  }
+
+  skipMeal(meal: Meal): void {
+    this.setSkipped(meal, true);
+  }
+
+  unskipMeal(meal: Meal): void {
+    this.setSkipped(meal, false);
+  }
+
+  private setSkipped(meal: Meal, skip: boolean): void {
+    if (!this.canTrack(meal) || this.mealBusy()) {
+      return;
+    }
+
+    this.mealBusy.set(true);
+    const request = skip ? this.mealPlanService.skipMeal(this.planId(), meal.id) : this.mealPlanService.unskipMeal(this.planId(), meal.id);
+    request.subscribe({
+      next: state => {
+        this.mealBusy.set(false);
+        meal.status = state.status;
+        if (skip) {
+          this.toastService.action(`Skipped ${meal.title}.`, 'Undo', () => this.unskipMeal(meal), 'info');
+        }
+      },
+      error: error => {
+        this.mealBusy.set(false);
+        this.toastService.error(toApiError(error, 'Could not update this meal.').message);
+      }
+    });
+  }
+
+  private static pantryNote(changes: PantryChangeDto[]): string {
+    const used = changes.filter(change => change.action === 'removed').length;
+    return used ? ` Used ${used} pantry item${used === 1 ? '' : 's'}.` : '';
+  }
+
+  dayFor(meal: Meal): DayPlan | undefined {
+    return this.weekDays.find(day => day.meals.includes(meal));
+  }
+
+  formatIngredient(ingredient: PlannedIngredient): string {
+    return MealPlanService.formatIngredient(ingredient);
   }
 
   private normalizePlanPayload(data: any): DayPlan[] | null {
@@ -511,6 +633,13 @@ export class PlannerDashboardComponent implements OnInit {
     return typeof window === 'undefined'
       ? '/meal-planner'
       : `${window.location.origin}/meal-planner`;
+  }
+
+  private static currentMonday(): string {
+    const today = new Date();
+    const offset = (today.getDay() + 6) % 7;
+    const monday = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate() - offset));
+    return monday.toISOString().split('T')[0];
   }
 
   private hashString(value: string): number {

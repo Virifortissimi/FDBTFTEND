@@ -19,6 +19,15 @@ export class BrowserDataResetService {
       return;
     }
 
+    // A first-time visitor has nothing stale to clear, so there is no reason to
+    // wipe caches and reload the page they have only just opened.
+    const hasStoredData = localStorage.length > 0 || sessionStorage.length > 0;
+    const hasCaches = 'caches' in window && (await window.caches.keys()).length > 0;
+    if (!hasStoredData && !hasCaches) {
+      localStorage.setItem(BROWSER_DATA_RESET_KEY, BROWSER_DATA_RESET_VERSION);
+      return;
+    }
+
     localStorage.clear();
     sessionStorage.clear();
 

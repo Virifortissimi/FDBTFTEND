@@ -1,0 +1,144 @@
+<div class="api-keys" id="keys">
+    <div class="api-keys__header">
+        <div>
+            <p class="docs-kicker">Your API keys</p>
+            <p class="type-body-s integrations__muted">
+                Create keys yourself. We confirm it is you with a code sent to your account email.
+            </p>
+        </div>
+    </div>
+
+    @if (!authReady()) {
+        <p class="type-body-s integrations__muted" aria-live="polite">Checking your account…</p>
+    } @else if (!signedIn()) {
+        <div class="api-keys__step">
+            <p class="type-body-s">Log in to create a test key in under a minute. Live keys work the same way.</p>
+            <div class="api-keys__actions">
+                <a class="btn-green" routerLink="/auth/login" [queryParams]="{ redirect: '/integrations' }">Log in to get a key</a>
+                <a class="btn-outline" routerLink="/auth/register" [queryParams]="{ redirect: '/integrations' }">Create an account</a>
+            </div>
+        </div>
+    } @else if (loading() && !status()) {
+        <p class="type-body-s integrations__muted" aria-live="polite">Loading your keys…</p>
+    } @else {
+        @if (error(); as message) {
+            <p class="api-keys__error" role="alert">{{ message }}</p>
+        }
+
+        @if (status(); as current) {
+            <!-- STEP 1 AND 2: CONFIRM THE EMAILED CODE -->
+            @if (!verified()) {
+                <div class="api-keys__step">
+                    @if (!codeSent()) {
+                        <p class="type-body-s">
+                            To create or revoke keys, confirm a code we send to <strong>{{ current.email }}</strong>.
+                        </p>
+                        <div class="api-keys__actions">
+                            <button type="button" class="btn-green" [disabled]="busy()" (click)="sendCode()">
+                                {{ busy() ? 'Sending…' : 'Email me a code' }}
+                            </button>
+                        </div>
+                    } @else {
+                        <p class="type-body-s" aria-live="polite">
+                            {{ notice() || 'We sent you a code.' }} It is valid for 10 minutes.
+                        </p>
+                        <form class="api-keys__form" (ngSubmit)="verify()">
+                            <label class="api-keys__field">
+                                <span class="api-keys__label">Six-digit code</span>
+                                <input class="form-input api-keys__code" name="code" [(ngModel)]="code"
+                                    inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+                                    placeholder="000000" required>
+                            </label>
+                            <button type="submit" class="btn-green" [disabled]="busy()">
+                                {{ busy() ? 'Checking…' : 'Confirm code' }}
+                            </button>
+                            <button type="button" class="btn-ghost" [disabled]="busy()" (click)="sendCode()">Send a new code</button>
+                        </form>
+                    }
+                </div>
+            } @else {
+                <!-- THE KEY JUST CREATED, SHOWN ONCE -->
+                @if (createdKey(); as created) {
+                    <div class="api-keys__created" role="status">
+                        <p class="api-keys__created-title">Copy your {{ created.record.environment }} key now</p>
+                        <p class="type-body-s">This is the only time it is shown. If you lose it, revoke it and create another.</p>
+                        <div class="api-keys__created-row">
+                            <code class="api-keys__secret">{{ created.key }}</code>
+                            <button type="button" class="btn-green" (click)="copyKey()">Copy</button>
+                        </div>
+                        <button type="button" class="btn-ghost" (click)="createdKey.set(null)">I have saved it</button>
+                    </div>
+                }
+
+                <!-- STEP 3: CREATE A KEY -->
+                <form class="api-keys__form" (ngSubmit)="create()">
+                    <label class="api-keys__field api-keys__field--grow">
+                        <span class="api-keys__label">Key name</span>
+                        <input class="form-input" name="keyName" [(ngModel)]="keyName" maxlength="120"
+                            placeholder="For example: My fitness app" required>
+                    </label>
+                    <label class="api-keys__field">
+                        <span class="api-keys__label">Environment</span>
+                        <select class="form-input" name="keyEnvironment" [(ngModel)]="keyEnvironment">
+                            <option value="test">Test</option>
+                            <option value="live">Live</option>
+                        </select>
+                    </label>
+                    <button type="submit" class="btn-green"
+                        [disabled]="busy() || activeCount(keyEnvironment) >= current.maxKeysPerEnvironment">
+                        {{ busy() ? 'Working…' : 'Create key' }}
+                    </button>
+                </form>
+                @if (activeCount(keyEnvironment) >= current.maxKeysPerEnvironment) {
+                    <p class="type-body-s integrations__muted">
+                        You have {{ current.maxKeysPerEnvironment }} active {{ keyEnvironment }} keys, which is the most allowed. Revoke one to create another.
+                    </p>
+                }
+            }
+
+            <!-- THE USER'S KEYS -->
+            @if (current.keys.length) {
+                <div class="integrations__table-wrap api-keys__list">
+                    <table class="integrations__table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Name</th>
+                                <th scope="col">Environment</th>
+                                <th scope="col">Key</th>
+                                <th scope="col">Created</th>
+                                <th scope="col">Last used</th>
+                                <th scope="col"><span class="sr-only">Actions</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (key of current.keys; track key.id) {
+                                <tr>
+                                    <th scope="row">{{ key.name }}</th>
+                                    <td><span class="api-keys__badge" [attr.data-environment]="key.environment">{{ key.environment === 'live' ? 'Live' : 'Test' }}</span></td>
+                                    <td><code>{{ key.keyPrefix }}…</code></td>
+                                    <td class="integrations__muted">{{ key.createdAt | date: 'd MMM y' }}</td>
+                                    <td class="integrations__muted">{{ key.lastUsedAt ? (key.lastUsedAt | date: 'd MMM y, HH:mm') : 'Never' }}</td>
+                                    <td class="api-keys__row-actions">
+                                        @if (!verified()) {
+                                            <span class="integrations__muted">Confirm a code to revoke</span>
+                                        } @else if (confirmingRevokeId() === key.id) {
+                                            <button type="button" class="btn-ghost api-keys__danger" [disabled]="busy()" (click)="revoke(key.id)">Yes, revoke</button>
+                                            <button type="button" class="btn-ghost" [disabled]="busy()" (click)="confirmingRevokeId.set(null)">Keep</button>
+                                        } @else {
+                                            <button type="button" class="btn-ghost api-keys__danger" (click)="confirmingRevokeId.set(key.id)"
+                                                [attr.aria-label]="'Revoke ' + key.name">Revoke</button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            } @else if (verified()) {
+                <p class="type-body-s integrations__muted">You have no keys yet. Create a test key to start building.</p>
+            }
+        } @else if (!loading()) {
+            <button type="button" class="btn-outline" (click)="load()">Try again</button>
+        }
+    }
+</div>

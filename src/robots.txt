@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+
+# Signed-in areas have nothing for search engines.
+Disallow: /embed
+Disallow: /dashboard
+Disallow: /meal-planner
+Disallow: /recipe-chat
+Disallow: /nutrition
+Disallow: /shopping-list
+Disallow: /pantry
+Disallow: /coach
+Disallow: /profile
+Disallow: /onboarding
+Disallow: /learn/courses
+Disallow: /learn/lessons
+
+Sitemap: https://foodbot.ng/sitemap.xml

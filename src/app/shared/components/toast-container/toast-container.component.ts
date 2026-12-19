@@ -5,22 +5,18 @@ import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
     selector: 'fb-toast-container',
-    standalone: true,
     imports: [CommonModule],
     template: `
-    <div class="toast-container">
+    <div class="toast-container" role="status" aria-live="polite">
       @for (toast of toastService.toasts$ | async; track toast.id) {
         <div class="toast" [class]="toast.type" @slideIn>
           <div class="toast-content">
-            <span class="toast-icon">
-              @if (toast.type === 'success') { ✅ }
-              @else if (toast.type === 'error') { ❌ }
-              @else if (toast.type === 'warning') { ⚠️ }
-              @else { ℹ️ }
-            </span>
             <span class="toast-message">{{ toast.message }}</span>
           </div>
-          <button class="toast-close" (click)="toastService.remove(toast.id)">
+          @if (toast.action) {
+            <button type="button" class="toast-action" (click)="toastService.runAction(toast)">{{ toast.action.label }}</button>
+          }
+          <button type="button" class="toast-close" aria-label="Dismiss" (click)="toastService.remove(toast.id)">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
           </button>
         </div>
@@ -44,21 +40,22 @@ import { ToastService } from '../../../core/services/toast.service';
       min-width: 300px;
       max-width: 450px;
       padding: 1rem;
-      border-radius: 1rem;
+      border-radius: var(--radius);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: white;
+      box-shadow: var(--shadow-overlay);
+      background: var(--surface-base);
+      border: 1px solid var(--border-subtle);
+      border-left-width: 3px;
+      color: var(--ink-primary);
     }
 
-    .toast.success { background: rgba(34, 197, 94, 0.9); }
-    .toast.error { background: rgba(239, 68, 68, 0.9); }
-    .toast.info { background: rgba(59, 130, 246, 0.9); }
-    .toast.warning { background: rgba(245, 158, 11, 0.9); }
+    .toast.success { border-left-color: var(--color-success); }
+    .toast.error { border-left-color: var(--color-error); }
+    .toast.info { border-left-color: var(--color-info); }
+    .toast.warning { border-left-color: var(--color-warning); }
 
     .toast-content {
       display: flex;
@@ -66,28 +63,40 @@ import { ToastService } from '../../../core/services/toast.service';
       gap: 0.75rem;
     }
 
-    .toast-icon {
-      font-size: 1.25rem;
-    }
-
     .toast-message {
       font-weight: 500;
       font-size: 0.875rem;
     }
 
+    .toast-action {
+      margin-left: auto;
+      background: transparent;
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius);
+      color: var(--ink-primary);
+      font: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      padding: 0.25rem 0.625rem;
+      cursor: pointer;
+    }
+
+    .toast-action:hover { background: var(--surface-hover); }
+    .toast-action:focus-visible, .toast-close:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+
     .toast-close {
       background: transparent;
       border: none;
-      color: rgba(255, 255, 255, 0.7);
+      color: var(--ink-secondary);
       cursor: pointer;
       padding: 0.25rem;
-      border-radius: 0.375rem;
+      border-radius: var(--radius);
       transition: all 0.2s;
     }
 
     .toast-close:hover {
-      background: rgba(255, 255, 255, 0.1);
-      color: white;
+      background: var(--surface-hover);
+      color: var(--ink-primary);
     }
   `],
     animations: [

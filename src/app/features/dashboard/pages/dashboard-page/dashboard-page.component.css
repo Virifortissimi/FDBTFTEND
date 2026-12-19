@@ -9,9 +9,9 @@
     gap: 0.75rem;
     flex-wrap: wrap;
     padding: 0.875rem;
-    border: 1px solid color-mix(in srgb, var(--green-500) 35%, var(--border-default));
-    border-radius: 0.5rem;
-    background: color-mix(in srgb, var(--green-500) 7%, var(--surface-base));
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+    background: var(--surface-subtle);
 }
 
 .dashboard-badge-logo-strip.compact {
@@ -24,7 +24,7 @@
     width: 3.75rem;
     min-height: 3.75rem;
     border: 1px solid var(--border-default);
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
     background: var(--surface-base);
     display: inline-flex;
     flex-direction: column;
@@ -32,14 +32,13 @@
     justify-content: center;
     gap: 0.25rem;
     cursor: pointer;
-    transition: border-color 150ms, transform 150ms, background 150ms;
+    transition: border-color 150ms, background 150ms;
 }
 
 .dashboard-badge-logo:hover,
 .dashboard-badge-logo.selected {
-    border-color: var(--green-500);
-    background: color-mix(in srgb, var(--green-500) 6%, var(--surface-base));
-    transform: translateY(-1px);
+    border-color: var(--accent);
+    background: var(--accent-tint);
 }
 
 .dashboard-badge-logo img {
@@ -56,7 +55,7 @@
 .dashboard-badge-logo span {
     color: var(--ink-secondary);
     font-size: 0.6875rem;
-    font-weight: 800;
+    font-weight: 700;
 }
 
 .dashboard-badge-note {
@@ -65,9 +64,9 @@
     align-items: center;
     gap: 0.875rem;
     padding: 0.875rem;
-    border: 1px solid color-mix(in srgb, var(--green-500) 30%, var(--border-default));
-    border-radius: 0.5rem;
-    background: color-mix(in srgb, var(--green-500) 9%, var(--surface-base));
+    border: 1px solid var(--green-100);
+    border-radius: var(--radius);
+    background: var(--accent-tint);
 }
 
 .dashboard-badge-note.inline {
@@ -79,7 +78,7 @@
     width: 2rem;
     height: 2rem;
     border: 1px solid var(--border-default);
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
     background: var(--surface-base);
     color: var(--ink-secondary);
     cursor: pointer;
@@ -92,37 +91,6 @@
 
 .dashboard-achievements-panel {
     margin-top: 1.5rem;
-}
-
-.dashboard-badge-progress-list {
-    display: grid;
-    gap: 1rem;
-}
-
-.dashboard-badge-progress-row {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.875rem;
-    align-items: start;
-}
-
-.dashboard-badge-progress-copy {
-    min-width: 0;
-}
-
-.dashboard-badge-progress-title {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    margin-bottom: 0.5rem;
-    color: var(--ink-primary);
-}
-
-.dashboard-badge-progress-title span {
-    color: var(--ink-secondary);
-    font-size: 0.8125rem;
-    white-space: nowrap;
 }
 
 @media (max-width: 640px) {

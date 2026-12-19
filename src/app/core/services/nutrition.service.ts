@@ -1,8 +1,19 @@
 import { Injectable, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpEvent } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { catchError, defer, Observable, tap, throwError } from 'rxjs';
 import { ClientCacheService } from './client-cache.service';
+import { ApiClient } from '../api/api-client';
+import { nutritionConnectStrava } from '../api/generated/fn/nutrition/nutrition-connect-strava';
+import { nutritionDeleteMeal } from '../api/generated/fn/nutrition/nutrition-delete-meal';
+import { nutritionDisconnectStrava } from '../api/generated/fn/nutrition/nutrition-disconnect-strava';
+import { nutritionGetStravaConnectUrl } from '../api/generated/fn/nutrition/nutrition-get-strava-connect-url';
+import { nutritionGetToday } from '../api/generated/fn/nutrition/nutrition-get-today';
+import { nutritionImportStravaActivities } from '../api/generated/fn/nutrition/nutrition-import-strava-activities';
+import { nutritionLogExercise } from '../api/generated/fn/nutrition/nutrition-log-exercise';
+import { nutritionLogMeal } from '../api/generated/fn/nutrition/nutrition-log-meal';
+import { nutritionLogWater } from '../api/generated/fn/nutrition/nutrition-log-water';
+import { nutritionUpdateGoals } from '../api/generated/fn/nutrition/nutrition-update-goals';
 
 export interface NutritionLog {
     id: string;
@@ -48,7 +59,8 @@ export class NutritionService {
 
     constructor(
         private http: HttpClient,
-        private cache: ClientCacheService
+        private cache: ClientCacheService,
+        private api: ApiClient
     ) { }
 
     getTodayData(): Observable<any> {
@@ -57,7 +69,7 @@ export class NutritionService {
             this.applyTodayResponse(cached.data);
         }
 
-        return this.http.get<any>(`${this.apiUrl}/today`).pipe(
+        return this.api.call(nutritionGetToday).pipe(
             tap(res => {
                 if (res.success) {
                     this.cache.set(this.todayCacheKey, res, this.todayCacheTtlMs);
@@ -70,8 +82,25 @@ export class NutritionService {
     logMeal(meal: Omit<NutritionLog, 'id' | 'time'>): Observable<any> {
         return this.optimisticMutation(
             logs => [{ ...meal, id: this.optimisticId(), time: new Date().toISOString(), source: 'manual' }, ...logs],
-            () => this.http.post<any>(`${this.apiUrl}/log`, meal)
+            () => this.api.call(nutritionLogMeal, { body: meal })
         );
+    }
+
+    /** Logs a meal confirmed from a photo estimate. The estimate id is the idempotency key, so retries never double-log. */
+    logPhotoMeal(meal: { name: string; type: string; calories: number; protein: number; carbs: number; fat: number }, estimateId: string): Observable<any> {
+        const idempotencyKey = `photo:${estimateId}`;
+        const body = { ...meal, source: 'photo_ai', estimateId, idempotencyKey };
+        return this.optimisticMutation(
+            logs => [{ ...meal, id: this.optimisticId(), time: new Date().toISOString(), source: 'photo_ai' }, ...logs],
+            () => this.api.call(nutritionLogMeal, { body, 'Idempotency-Key': idempotencyKey })
+        );
+    }
+
+    /** Uploads a (client-resized) meal photo for an itemised estimate. Emits upload progress events. */
+    estimatePhoto(photo: Blob): Observable<HttpEvent<any>> {
+        const form = new FormData();
+        form.append('photo', photo, 'meal.jpg');
+        return this.http.post<any>(`${this.apiUrl}/photo-estimate`, form, { reportProgress: true, observe: 'events' });
     }
 
     logWater(input: { amountMl: number; loggedAt?: string | null }): Observable<any> {
@@ -90,7 +119,7 @@ export class NutritionService {
                 caloriesBurned: 0,
                 source: 'manual'
             }, ...logs],
-            () => this.http.post<any>(`${this.apiUrl}/water-log`, input)
+            () => this.api.call(nutritionLogWater, { body: input })
         );
     }
 
@@ -110,19 +139,19 @@ export class NutritionService {
                 caloriesBurned: exercise.caloriesBurned ?? 0,
                 source: 'manual'
             }, ...logs],
-            () => this.http.post<any>(`${this.apiUrl}/exercise-log`, exercise)
+            () => this.api.call(nutritionLogExercise, { body: { ...exercise, caloriesBurned: exercise.caloriesBurned ?? null } })
         );
     }
 
     deleteLog(id: string): Observable<any> {
         return this.optimisticMutation(
             logs => logs.filter(log => log.id !== id),
-            () => this.http.delete<any>(`${this.apiUrl}/log/${id}`)
+            () => this.api.call(nutritionDeleteMeal, { id })
         );
     }
 
     updateGoals(goals: NutritionGoals): Observable<any> {
-        return this.http.put<any>(`${this.apiUrl}/goals`, goals).pipe(
+        return this.api.call(nutritionUpdateGoals, { body: goals }).pipe(
             tap(res => {
                 if (res.success) {
                     this.goals.set({
@@ -139,11 +168,11 @@ export class NutritionService {
     }
 
     getStravaConnectUrl(): Observable<any> {
-        return this.http.get<any>(`${this.apiUrl}/strava/connect-url`);
+        return this.api.call(nutritionGetStravaConnectUrl);
     }
 
-    connectStrava(code: string): Observable<any> {
-        return this.http.post<any>(`${this.apiUrl}/strava/connect`, { code }).pipe(
+    connectStrava(code: string, state: string | null): Observable<any> {
+        return this.api.call(nutritionConnectStrava, { body: { code, state } }).pipe(
             tap(res => {
                 if (res.success) {
                     this.stravaStatus.set(res.data ?? null);
@@ -153,7 +182,7 @@ export class NutritionService {
     }
 
     importStrava(daysBack = 14): Observable<any> {
-        return this.http.post<any>(`${this.apiUrl}/strava/import`, { daysBack }).pipe(
+        return this.api.call(nutritionImportStravaActivities, { body: { daysBack } }).pipe(
             tap(res => {
                 if (res.success) {
                     this.invalidateAndRefreshToday();
@@ -163,7 +192,7 @@ export class NutritionService {
     }
 
     disconnectStrava(): Observable<any> {
-        return this.http.delete<any>(`${this.apiUrl}/strava/connection`).pipe(
+        return this.api.call(nutritionDisconnectStrava).pipe(
             tap(res => {
                 if (res.success) {
                     this.stravaStatus.set({ isConnected: false });

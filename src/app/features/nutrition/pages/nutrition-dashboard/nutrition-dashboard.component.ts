@@ -1,23 +1,35 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule, DecimalPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NutritionLog, NutritionService } from '../../../../core/services/nutrition.service';
 import { SeoService } from '../../../../core/services/seo.service';
 import { ToastService } from '../../../../core/services/toast.service';
+import { EntitlementService } from '../../../../core/services/entitlement.service';
+import { PhotoMealLogComponent } from '../../components/photo-meal-log/photo-meal-log.component';
+import { WaterGoalComponent } from '../../../../shared/components/water-goal/water-goal.component';
 
 @Component({
-  selector: 'app-nutrition-dashboard',
-  standalone: true,
-  imports: [CommonModule, FormsModule, DecimalPipe, DatePipe],
-  templateUrl: './nutrition-dashboard.component.html',
-  styleUrl: './nutrition-dashboard.component.css'
+    selector: 'app-nutrition-dashboard',
+    imports: [CommonModule, FormsModule, DecimalPipe, DatePipe, PhotoMealLogComponent, WaterGoalComponent],
+    templateUrl: './nutrition-dashboard.component.html',
+    styleUrl: './nutrition-dashboard.component.css'
 })
 export class NutritionDashboardComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   private seoService = inject(SeoService);
   private toastService = inject(ToastService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private entitlementService = inject(EntitlementService);
+
+  showPhotoLog = false;
+  /** Shown when the server has photo logging on: allowed, or out of today's allowance (so the upsell can show). */
+  readonly photoLogVisible = computed(() => {
+    const entitlement = this.entitlementService.entitlements()?.photoMealEstimate;
+    return !!entitlement && (entitlement.allowed || entitlement.dailyLimit != null);
+  });
 
   today = new Date();
   showAddModal = false;
@@ -52,7 +64,12 @@ export class NutritionDashboardComponent implements OnInit {
   ngOnInit() {
     this.seoService.setNoIndex();
     this.nutritionService.getTodayData().subscribe();
+    this.entitlementService.fetchEntitlements().subscribe({ error: () => undefined });
     this.handleStravaReturn();
+  }
+
+  onPhotoMealLogged(): void {
+    this.entitlementService.fetchEntitlements().subscribe({ error: () => undefined });
   }
 
   get mealLogs() {
@@ -102,9 +119,9 @@ export class NutritionDashboardComponent implements OnInit {
 
   get macros() {
     return [
-      { label: 'Protein', icon: '🥩', current: this.totals.protein, goal: this.goals.protein, color: '#16a34a' },
-      { label: 'Carbs', icon: '🌾', current: this.totals.carbs, goal: this.goals.carbs, color: '#0ea5e9' },
-      { label: 'Fat', icon: '🥑', current: this.totals.fat, goal: this.goals.fat, color: '#f59e0b' },
+      { label: 'Protein', current: this.totals.protein, goal: this.goals.protein, color: 'var(--chart-1)' },
+      { label: 'Carbs', current: this.totals.carbs, goal: this.goals.carbs, color: 'var(--chart-4)' },
+      { label: 'Fat', current: this.totals.fat, goal: this.goals.fat, color: 'var(--chart-3)' },
     ];
   }
 
@@ -250,8 +267,9 @@ export class NutritionDashboardComponent implements OnInit {
   }
 
   private handleStravaReturn() {
-    this.route.queryParamMap.subscribe(params => {
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
       const code = params.get('code');
+      const state = params.get('state');
       const error = params.get('error');
 
       if (error) {
@@ -269,7 +287,7 @@ export class NutritionDashboardComponent implements OnInit {
       }
 
       this.stravaBusy = true;
-      this.nutritionService.connectStrava(code).subscribe({
+      this.nutritionService.connectStrava(code, state).subscribe({
         next: () => {
           this.stravaBusy = false;
           this.toastService.success('Strava connected. Importing recent workouts...');

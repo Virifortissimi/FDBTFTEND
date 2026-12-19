@@ -1,25 +1,22 @@
 <div style="min-height: 100vh; background: var(--surface-base);">
 
     <section class="relative overflow-hidden" style="padding: 8rem 1rem 5rem; text-align: center;">
-        <div class="dot-grid-section" aria-hidden="true"></div>
         <div class="relative z-10" style="max-width: 640px; margin: 0 auto;">
-            <span class="type-overline" style="display: block; margin-bottom: 1rem;">Pricing</span>
-            <h1 class="type-display" fbReveal="up">Simple, Transparent Pricing</h1>
-            <p class="type-body" style="margin-top: 1rem; font-size: 1.0625rem;" fbReveal="up">
-                Start free. No credit card required. Upgrade when <em
-                    style="font-style: normal; color: var(--green-600);">you</em> decide you're ready.
+            <h1 class="type-display">Simple pricing</h1>
+            <p class="type-body" style="margin-top: 1rem; font-size: 1.0625rem;">
+                Start free with no card. Upgrade when you're ready.
             </p>
             <p *ngIf="market" class="type-body-s" style="margin-top: 0.75rem; color: var(--ink-secondary);">
-                {{ activeRegionLabel }} · {{ activeProviderLabel }} checkout · {{ market.currencyCode }} billing
+                All plans are billed in Nigerian naira ({{ market.currencySymbol }}) through {{ activeProviderLabel }}. Paying with a card in another currency? Your bank converts it at its own rate.
             </p>
             <p *ngIf="isLoggedIn" class="type-body-s" style="margin-top: 0.75rem; color: var(--ink-secondary);">
                 You are currently on the <strong>{{ currentPlan | titlecase }}</strong> plan.
             </p>
-            <p *ngIf="verifyingReference" class="type-body-s" style="margin-top: 0.75rem; color: var(--green-600);">
+            <p *ngIf="verifyingReference" class="type-body-s" style="margin-top: 0.75rem; color: var(--accent);">
                 Verifying your payment reference...
             </p>
 
-            <div fbReveal="up" class="pricing-billing-control">
+            <div class="pricing-billing-control">
                 <div class="pricing-billing-toggle">
                 <button
                     type="button"
@@ -46,17 +43,24 @@
             <p class="type-body">Loading regional pricing...</p>
         </div>
 
-        <div *ngIf="!loadingPlans" class="grid grid-cols-1 md:grid-cols-3 gap-8" fbStagger [staggerStart]="100">
+        <div *ngIf="pricingUnavailable" class="card" role="alert" style="padding: 2rem; text-align: center; margin-bottom: 1.5rem;">
+            <h2 class="type-title" style="margin-bottom: 0.5rem;">We could not load prices just now</h2>
+            <p class="type-body" style="margin-bottom: 1.25rem;">The Free plan is always available. Paid plan prices will show as soon as we can reach the server.</p>
+            <div class="flex justify-center gap-3 flex-wrap">
+                <button type="button" class="btn-green" (click)="retryLoadPlans()">Try again</button>
+                <a *ngIf="!isLoggedIn" routerLink="/auth/register" class="btn-outline">Create a free account</a>
+            </div>
+        </div>
 
-            <div fbReveal="up" class="card card-hover pricing-plan-card"
+        <div *ngIf="!loadingPlans && !pricingUnavailable" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+            <div class="card pricing-plan-card"
                 [class.pricing-plan-card-current]="isCurrentPlan('free')"
                 [class.pricing-plan-card-muted]="isPlanMuted('free')"
-                style="padding: 2.5rem; display: flex; flex-direction: column;">
-                <div *ngIf="isCurrentPlan('free')" class="pricing-plan-pill">Your Plan</div>
-                <div class="pricing-plan-icon">FR</div>
+                style="padding: 2rem; display: flex; flex-direction: column;">
+                <div *ngIf="isCurrentPlan('free')" class="pricing-plan-pill">Your plan</div>
                 <h2 class="type-title">Free</h2>
-                <p class="type-body-s" style="margin-top: 0.25rem; margin-bottom: 2rem;">Perfect for getting started and
-                    exploring what FoodBot can do.</p>
+                <p class="type-body-s" style="margin-top: 0.25rem;">Plan, cook and track the basics.</p>
                 <div class="pricing-plan-price-block">
                     <div class="pricing-plan-price-row">
                         <span class="pricing-plan-price-value">{{ getFreePlanDisplayAmount() }}</span>
@@ -81,32 +85,26 @@
                 <ul class="space-y-3" style="list-style: none; padding: 0; flex: 1;">
                     <li *ngFor="let f of freeFeatures" class="flex items-start gap-2.5"
                         style="font-size: 0.875rem; color: var(--ink-secondary);">
-                        <span
-                            style="width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--green-50); display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 0.125rem;">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24"
-                                fill="none" stroke="var(--green-600)" stroke-width="3" stroke-linecap="round"
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" style="flex-shrink: 0; margin-top: 0.2rem;" viewBox="0 0 24 24"
+                                fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"
                                 stroke-linejoin="round">
                                 <polyline points="20 6 9 17 4 12" />
                             </svg>
-                        </span>
                         {{f}}
                     </li>
                 </ul>
             </div>
 
-            <div fbReveal="up" class="card card-hover relative pricing-plan-card"
+            <div class="card relative pricing-plan-card"
                 [class.pricing-plan-card-current]="isCurrentPlan('pro')"
                 [class.pricing-plan-card-muted]="isPlanMuted('pro')"
-                style="padding: 2.5rem; border: 2px solid var(--green-100); display: flex; flex-direction: column;">
+                style="padding: 2rem; border-color: var(--accent); display: flex; flex-direction: column;">
                 <div class="pricing-plan-pill"
-                    [class.pricing-plan-pill-current]="isCurrentPlan('pro')"
-                    style="position: absolute; top: -0.875rem; left: 50%; transform: translateX(-50%);">
-                    {{ isCurrentPlan('pro') ? 'Your Plan' : 'Most Popular' }}
+                    [class.pricing-plan-pill-current]="isCurrentPlan('pro')">
+                    {{ isCurrentPlan('pro') ? 'Your plan' : 'Most popular' }}
                 </div>
-                <div class="pricing-plan-icon">PR</div>
                 <h2 class="type-title">Pro</h2>
-                <p class="type-body-s" style="margin-top: 0.25rem; margin-bottom: 2rem;">For people who are serious
-                    about their health and want all the tools.</p>
+                <p class="type-body-s" style="margin-top: 0.25rem;">Every tool for people who track closely.</p>
                 <div class="pricing-plan-price-block">
                     <div class="pricing-plan-price-row">
                         <span class="pricing-plan-price-value">{{ getPlanDisplayAmount('pro') }}</span>
@@ -128,33 +126,28 @@
                     [disabled]="cancellingSubscription"
                     (click)="openCancelSubscriptionModal()"
                     style="display: flex; margin-bottom: 1.5rem;">
-                    {{ cancellingSubscription ? 'Processing...' : 'Cancel Subscription' }}
+                    {{ cancellingSubscription ? 'Processing...' : 'Cancel subscription' }}
                 </button>
                 <ul class="space-y-3" style="list-style: none; padding: 0; flex: 1;">
                     <li *ngFor="let f of proFeatures" class="flex items-start gap-2.5"
                         style="font-size: 0.875rem; color: var(--ink-secondary);">
-                        <span
-                            style="width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--green-50); display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 0.125rem;">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24"
-                                fill="none" stroke="var(--green-600)" stroke-width="3" stroke-linecap="round"
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" style="flex-shrink: 0; margin-top: 0.2rem;" viewBox="0 0 24 24"
+                                fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"
                                 stroke-linejoin="round">
                                 <polyline points="20 6 9 17 4 12" />
                             </svg>
-                        </span>
                         {{f}}
                     </li>
                 </ul>
             </div>
 
-            <div fbReveal="up" class="card card-hover pricing-plan-card"
+            <div class="card pricing-plan-card"
                 [class.pricing-plan-card-current]="isCurrentPlan('coach')"
                 [class.pricing-plan-card-muted]="isPlanMuted('coach')"
-                style="padding: 2.5rem; display: flex; flex-direction: column;">
-                <div *ngIf="isCurrentPlan('coach')" class="pricing-plan-pill">Your Plan</div>
-                <div class="pricing-plan-icon">NC</div>
+                style="padding: 2rem; display: flex; flex-direction: column;">
+                <div *ngIf="isCurrentPlan('coach')" class="pricing-plan-pill">Your plan</div>
                 <h2 class="type-title">Nutrition Coach</h2>
-                <p class="type-body-s" style="margin-top: 0.25rem; margin-bottom: 2rem;">Professional-grade toolkit for
-                    coaches, dietitians, and clinics.</p>
+                <p class="type-body-s" style="margin-top: 0.25rem;">For coaches, dietitians and clinics.</p>
                 <div class="pricing-plan-price-block">
                     <div class="pricing-plan-price-row">
                         <span class="pricing-plan-price-value">{{ getPlanDisplayAmount('coach') }}</span>
@@ -176,19 +169,16 @@
                     [disabled]="cancellingSubscription"
                     (click)="openCancelSubscriptionModal()"
                     style="display: flex; margin-bottom: 1.5rem;">
-                    {{ cancellingSubscription ? 'Processing...' : 'Cancel Subscription' }}
+                    {{ cancellingSubscription ? 'Processing...' : 'Cancel subscription' }}
                 </button>
                 <ul class="space-y-3" style="list-style: none; padding: 0; flex: 1;">
                     <li *ngFor="let f of coachFeatures" class="flex items-start gap-2.5"
                         style="font-size: 0.875rem; color: var(--ink-secondary);">
-                        <span
-                            style="width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--green-50); display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 0.125rem;">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24"
-                                fill="none" stroke="var(--green-600)" stroke-width="3" stroke-linecap="round"
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" style="flex-shrink: 0; margin-top: 0.2rem;" viewBox="0 0 24 24"
+                                fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"
                                 stroke-linejoin="round">
                                 <polyline points="20 6 9 17 4 12" />
                             </svg>
-                        </span>
                         {{f}}
                     </li>
                 </ul>
@@ -196,48 +186,26 @@
         </div>
     </section>
 
-    <section
-        style="background: var(--surface-subtle); padding: 4rem 0; border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);">
-        <div style="max-width: 640px; margin: 0 auto; padding: 0 2rem; text-align: center;" fbReveal="up">
-            <div class="flex justify-center gap-0.5" style="color: #F59E0B; margin-bottom: 1rem;">
-                <svg *ngFor="let s of [1,2,3,4,5]" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
-                    viewBox="0 0 24 24" fill="currentColor">
-                    <polygon
-                        points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                </svg>
-            </div>
-            <blockquote
-                style="font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; color: var(--ink-primary); line-height: 1.6; font-style: italic; margin: 0;">
-                "I was paying for multiple health tools before FoodBot Pro. Now my meal planning, nutrition insights,
-                and coaching workflow live in one place."
-            </blockquote>
-            <p class="type-body-s" style="margin-top: 1rem;">- David K., Personal Trainer</p>
-        </div>
-    </section>
 
     <section style="max-width: 72rem; margin: 0 auto; padding: 5rem 1rem;">
-        <div fbReveal="up" class="text-center" style="margin-bottom: 3rem;">
-            <h2 class="type-heading">Full Feature Comparison</h2>
-            <p class="type-body" style="margin-top: 0.5rem;">Every detail, side by side.</p>
+        <div class="text-center" style="margin-bottom: 3rem;">
+            <h2 class="type-heading">Compare plans</h2>
         </div>
-        <div fbReveal="up" class="card" style="padding: 0; overflow: hidden;">
+        <div class="card" style="padding: 0; overflow: hidden;">
             <table style="width: 100%; font-size: 0.875rem; border-collapse: collapse;">
                 <thead>
                     <tr style="background: var(--surface-subtle);">
-                        <th class="type-overline" style="text-align: left; padding: 1rem 1.5rem;">Feature</th>
-                        <th class="type-overline" style="text-align: center; padding: 1rem;">Free</th>
-                        <th class="type-overline" style="text-align: center; padding: 1rem; color: var(--green-600);">Pro</th>
-                        <th class="type-overline" style="text-align: center; padding: 1rem;">Coach</th>
+                        <th style="text-align: left; padding: 0.75rem 1.5rem; font-weight: 600;">Feature</th>
+                        <th style="text-align: center; padding: 0.75rem; font-weight: 600;">Free</th>
+                        <th style="text-align: center; padding: 0.75rem; font-weight: 600;">Pro</th>
+                        <th style="text-align: center; padding: 0.75rem; font-weight: 600;">Coach</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr *ngFor="let r of comparisonRows"
-                        style="border-top: 1px solid var(--border-faint); transition: background 130ms;"
-                        onmouseenter="this.style.background='var(--surface-hover)'"
-                        onmouseleave="this.style.background='transparent'">
+                    <tr *ngFor="let r of comparisonRows" class="pricing-comparison-row">
                         <td style="padding: 0.875rem 1.5rem; color: var(--ink-secondary); font-weight: 500;">{{r.feature}}</td>
                         <td style="text-align: center; padding: 0.875rem; color: var(--ink-tertiary);">{{r.free}}</td>
-                        <td style="text-align: center; padding: 0.875rem; color: var(--green-600); font-weight: 600;">{{r.pro}}</td>
+                        <td style="text-align: center; padding: 0.875rem; color: var(--ink-primary); font-weight: 600;">{{r.pro}}</td>
                         <td style="text-align: center; padding: 0.875rem; color: var(--ink-secondary);">{{r.coach}}</td>
                     </tr>
                 </tbody>
@@ -247,21 +215,28 @@
 
     <section style="background: var(--surface-subtle); padding: 5rem 0;">
         <div style="max-width: 48rem; margin: 0 auto; padding: 0 2rem;">
-            <div fbReveal="up" class="text-center" style="margin-bottom: 3rem;">
-                <span class="type-overline" style="display: block; margin-bottom: 0.75rem;">FAQ</span>
-                <h2 class="type-heading">Got questions? We've got answers.</h2>
+            <img class="pricing-photo" src="assets/images/photos/smiling-phone-user-1200.webp"
+                srcset="assets/images/photos/smiling-phone-user-600.webp 600w, assets/images/photos/smiling-phone-user-1200.webp 1200w"
+                sizes="(min-width: 800px) 704px, 100vw"
+                alt="A woman smiling at her phone while sitting on a sofa" width="1200" height="800"
+                loading="lazy" decoding="async">
+            <div class="text-center" style="margin-bottom: 3rem;">
+                <h2 class="type-heading">Questions</h2>
             </div>
 
-            <div class="space-y-3" fbStagger>
-                <div *ngFor="let faq of faqs" fbReveal="up" class="card"
-                    style="padding: 0; overflow: hidden; cursor: pointer;" (click)="toggleFaq(faq)">
-                    <div class="flex items-center justify-between" style="padding: 1.25rem 1.5rem;">
-                        <h3 style="font-size: 0.9375rem; font-weight: 600; color: var(--ink-primary);">{{faq.q}}</h3>
-                        <span
-                            style="font-size: 1.25rem; color: var(--ink-placeholder); transform: rotate(0); transition: transform 200ms;"
-                            [style.transform]="faq.open ? 'rotate(45deg)' : 'rotate(0)'">+</span>
-                    </div>
-                    <div *ngIf="faq.open" style="padding: 0 1.5rem 1.25rem;">
+            <div class="space-y-3">
+                <div *ngFor="let faq of faqs; let i = index" class="card"
+                    style="padding: 0; overflow: hidden;">
+                    <h3 style="margin: 0;">
+                        <button type="button" class="pricing-faq-toggle" (click)="toggleFaq(faq)"
+                            [attr.aria-expanded]="faq.open" [attr.aria-controls]="'pricing-faq-' + i">
+                            <span style="font-size: 0.9375rem; font-weight: 600; color: var(--ink-primary);">{{faq.q}}</span>
+                            <span aria-hidden="true"
+                                style="font-size: 1.25rem; color: var(--ink-tertiary); transition: transform 200ms;"
+                                [style.transform]="faq.open ? 'rotate(45deg)' : 'rotate(0)'">+</span>
+                        </button>
+                    </h3>
+                    <div *ngIf="faq.open" [id]="'pricing-faq-' + i" style="padding: 0 1.5rem 1.25rem;">
                         <p class="type-body-s"
                             style="line-height: 1.7; border-top: 1px solid var(--border-faint); padding-top: 1rem;">
                             {{faq.a}}</p>
@@ -271,23 +246,11 @@
         </div>
     </section>
 
-    <section style="background: var(--surface-base); padding: 5rem 0;">
-        <div fbReveal="up" class="text-center" style="max-width: 560px; margin: 0 auto; padding: 0 2rem;">
-            <h2 class="type-heading">Still not sure?</h2>
-            <p class="type-body" style="margin-top: 0.75rem; margin-bottom: 2rem;">
-                Start with the Free plan. Upgrade only when you need more power.
-            </p>
-            <a *ngIf="!isLoggedIn" routerLink="/auth/register" class="btn-green btn-lg">Create My Free Account</a>
-            <a *ngIf="isLoggedIn" routerLink="/dashboard" class="btn-green btn-lg">Back to Dashboard</a>
-        </div>
-    </section>
-
     <div *ngIf="showCancelModal" class="pricing-modal-backdrop" (click)="closeCancelSubscriptionModal()">
         <div class="pricing-modal-card" (click)="$event.stopPropagation()">
             <div class="pricing-modal-header">
                 <div>
-                    <span class="type-overline">Subscription</span>
-                    <h3 class="type-title" style="margin-top: 0.35rem;">Cancel current plan?</h3>
+                    <h3 class="type-title">Cancel current plan?</h3>
                 </div>
                 <button
                     type="button"
