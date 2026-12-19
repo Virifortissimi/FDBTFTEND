@@ -88,7 +88,7 @@ export class DashboardPageComponent implements OnInit {
             next: () => this.prefetchLikelyNextScreens()
         });
         this.badgeService.fetchBadges().subscribe();
-        this.waterGoalService.load().subscribe({ error: () => undefined });
+        this.waterGoalService.load(true).subscribe({ error: () => undefined });
         this.entitlementService.fetchEntitlements().subscribe({ error: () => undefined });
         this.coachService.loadWeeklyReview().subscribe({ error: () => undefined });
     }
@@ -155,6 +155,10 @@ export class DashboardPageComponent implements OnInit {
         const overview = this.analytics?.overview;
         return !!overview && (overview.calorieGoal > 0 || overview.proteinGoalG > 0);
     }
+
+    /** statCards builds new objects on every check; tracking by label keeps the cards (and the
+     *  water widget inside one) alive instead of re-creating them on every change detection. */
+    readonly trackStat = (_: number, stat: { label: string }) => stat.label;
 
     get statCards() {
         const overview = this.analytics?.overview;

@@ -99,7 +99,7 @@
         </div>
 
         <div class="dashboard-stat-grid">
-            <article *ngFor="let stat of statCards" class="card-stat dashboard-stat-card" [appTooltip]="getTooltipContent(stat.label)">
+            <article *ngFor="let stat of statCards; trackBy: trackStat" class="card-stat dashboard-stat-card" [appTooltip]="getTooltipContent(stat.label)">
                 <p class="dashboard-stat-kicker">{{ stat.label }}</p>
                 <p class="dashboard-stat-value">{{ stat.value }}</p>
                 <div class="dashboard-progress-track">

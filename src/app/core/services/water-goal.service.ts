@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, tap } from 'rxjs';
+import { Observable, finalize, of, shareReplay, tap } from 'rxjs';
 import { ApiClient } from '../api/api-client';
 import { nutritionGetWaterGoal } from '../api/generated/fn/nutrition/nutrition-get-water-goal';
 import { nutritionUpdateWaterGoal } from '../api/generated/fn/nutrition/nutrition-update-water-goal';
@@ -21,11 +21,30 @@ export class WaterGoalService {
 
     readonly goal = signal<WaterGoal | null>(null);
 
-    load(): Observable<WaterGoal> {
-        return this.api.call(nutritionGetWaterGoal).pipe(
-            unwrap<WaterGoal>(),
-            tap(goal => this.goal.set(goal))
-        );
+    private inFlight: Observable<WaterGoal> | null = null;
+
+    /**
+     * Loads the target. Callers share one request while it is in flight, and once a target is
+     * loaded it is returned without a request unless `refresh` is true. Without this, a widget
+     * that gets re-created (for example inside an untracked *ngFor) fired a request every time
+     * and flooded the API until the page froze.
+     */
+    load(refresh = false): Observable<WaterGoal> {
+        const current = this.goal();
+        if (current && !refresh) {
+            return of(current);
+        }
+
+        if (!this.inFlight) {
+            this.inFlight = this.api.call(nutritionGetWaterGoal).pipe(
+                unwrap<WaterGoal>(),
+                tap(goal => this.goal.set(goal)),
+                finalize(() => { this.inFlight = null; }),
+                shareReplay({ bufferSize: 1, refCount: false })
+            );
+        }
+
+        return this.inFlight;
     }
 
     /** Sets a target in ml, or `null` to go back to the calculated one. */
