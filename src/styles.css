@@ -1056,6 +1056,66 @@
     line-height: 1.6;
 }
 
+/* Chat replies that type themselves out (fb-typewriter), shared by every chat. */
+.fb-typewriter {
+    white-space: pre-wrap;
+}
+
+.fb-typewriter.is-typing::after {
+    content: '\258D';
+    margin-left: 1px;
+    color: var(--accent);
+    animation: fb-caret-blink 1s steps(2) infinite;
+}
+
+@keyframes fb-caret-blink {
+    50% { opacity: 0; }
+}
+
+/* Three-dot "typing" indicator shown in a bot bubble while a reply is on its way. */
+.typing-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 1.25rem;
+}
+
+.typing-dots > span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ink-muted);
+    animation: fb-typing-dot 1.2s ease-in-out infinite;
+}
+
+.typing-dots > span:nth-child(2) { animation-delay: 0.15s; }
+.typing-dots > span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes fb-typing-dot {
+    0%, 60%, 100% { opacity: 0.35; transform: translateY(0); }
+    30% { opacity: 1; transform: translateY(-3px); }
+}
+
+/* Cards attached to a reply fade in once its text has finished typing. */
+.fb-fade-in {
+    animation: fb-fade-in 220ms ease-out both;
+}
+
+@keyframes fb-fade-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fb-typewriter.is-typing::after,
+    .typing-dots > span,
+    .fb-fade-in {
+        animation: none;
+    }
+
+    .typing-dots > span { opacity: 0.6; }
+}
+
 .coach-modal__composer {
     display: grid;
     grid-template-columns: 1fr auto;
