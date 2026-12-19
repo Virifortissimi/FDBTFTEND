@@ -305,10 +305,19 @@
     }
 
     .btn-base:disabled,
-    .btn-dark:disabled,
-    .btn-green:disabled,
     .btn-outline:disabled {
         opacity: 0.45;
+        pointer-events: none;
+    }
+
+    /* Filled buttons turn neutral grey when disabled instead of a washed-out accent,
+       so they read as "not yet available" rather than broken. */
+    .btn-dark:disabled,
+    .btn-green:disabled {
+        background: var(--border-subtle);
+        border-color: var(--border-subtle);
+        color: var(--ink-secondary);
+        opacity: 1;
         pointer-events: none;
     }
 
@@ -2169,15 +2178,37 @@ summary:focus-visible,
 .legal-group .type-title { font-size: 1.125rem; margin-bottom: 0.5rem; }
 
 /* ───────────── Auth (login, register) ───────────── */
-.auth-layout { min-height: 100vh; display: grid; grid-template-columns: 1fr; background: var(--surface-base); padding-top: var(--public-chrome-height); }
+/* Login and register share one centred container that lines up with the navbar
+   (same --page-max and 2rem side padding): photo column on the left, form on the right. */
+.auth-layout {
+    min-height: 100vh;
+    max-width: var(--page-max);
+    margin: 0 auto;
+    padding: calc(var(--public-chrome-height) + 2.5rem) 1.5rem 3rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 4rem;
+    background: var(--surface-base);
+}
 .auth-aside { display: none; }
-.auth-main { display: flex; align-items: center; justify-content: center; padding: 3rem 1.5rem; }
+.auth-main { display: flex; justify-content: center; }
+.auth-main > div { width: 100%; max-width: 26rem; }
 .auth-link { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 @media (min-width: 1024px) {
-    .auth-layout { grid-template-columns: 1fr 1fr; }
-    .auth-aside { display: flex; flex-direction: column; justify-content: center; gap: 1.5rem; padding: 3rem; background: var(--surface-subtle); border-right: 1px solid var(--border-subtle); }
-    .auth-aside__photo { width: 100%; max-width: 420px; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius); }
-    .auth-aside__copy { max-width: 420px; display: grid; gap: 0.5rem; }
+    .auth-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; padding-left: 2rem; padding-right: 2rem; }
+    .auth-aside { display: grid; gap: 1.25rem; align-content: center; }
+    .auth-main { justify-content: flex-end; }
+    .auth-aside__photo {
+        width: 100%;
+        aspect-ratio: 4 / 5;
+        max-height: calc(100vh - var(--public-chrome-height) - 13rem);
+        min-height: 22rem;
+        object-fit: cover;
+        border-radius: var(--radius);
+        background: var(--surface-subtle);
+    }
+    .auth-aside__copy { display: grid; gap: 0.5rem; max-width: 30rem; }
 }
 
 /* ───────────── Profile badges (global to stay inside the component style budget) ───────────── */
