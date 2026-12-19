@@ -104,13 +104,21 @@
             <h2 class="type-display">How it works</h2>
         </div>
 
-        <ol class="home-steps">
-            <li *ngFor="let step of steps; let i = index" class="card home-step">
-                <span class="home-step__number" aria-hidden="true">{{i + 1}}</span>
-                <h3 class="type-title" style="margin-bottom: 0.5rem;">{{step.title}}</h3>
-                <p class="type-body-s">{{step.body}}</p>
-            </li>
-        </ol>
+        <div class="home-how">
+            <img class="home-how__photo" src="assets/images/photos/shopper-checking-phone-900.webp"
+                srcset="assets/images/photos/shopper-checking-phone-450.webp 450w, assets/images/photos/shopper-checking-phone-900.webp 900w"
+                sizes="(min-width: 1024px) 400px, 100vw"
+                alt="A man checking his phone while shopping for groceries with a basket" width="900" height="1125"
+                loading="lazy" decoding="async">
+
+            <ol class="home-steps home-steps--stacked">
+                <li *ngFor="let step of steps; let i = index" class="card home-step">
+                    <span class="home-step__number" aria-hidden="true">{{i + 1}}</span>
+                    <h3 class="type-title" style="margin-bottom: 0.5rem;">{{step.title}}</h3>
+                    <p class="type-body-s">{{step.body}}</p>
+                </li>
+            </ol>
+        </div>
     </div>
 </section>
 
@@ -130,18 +138,25 @@
 <!-- FINAL CALL TO ACTION -->
 <section class="home-section">
     <div class="home-container">
-        <div class="home-cta">
-            <div class="home-cta__copy">
-                <h2 class="type-display">Start planning this week</h2>
-                <p class="type-body">
-                    The free plan includes an AI meal plan every month, recipe chat with Chef Kora and daily
-                    nutrition tracking. Upgrade when you want more.
-                </p>
+        <div class="home-cta home-cta--photo">
+            <div class="home-cta__body">
+                <div class="home-cta__copy">
+                    <h2 class="type-display">Start planning this week</h2>
+                    <p class="type-body">
+                        The free plan includes an AI meal plan every month, recipe chat with Chef Kora and daily
+                        nutrition tracking. Upgrade when you want more.
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                    <a [routerLink]="finalCta.link" class="btn-green btn-lg">{{finalCta.label}}</a>
+                    <a routerLink="/pricing" class="btn-outline btn-lg">See pricing</a>
+                </div>
             </div>
-            <div class="flex flex-wrap gap-3">
-                <a [routerLink]="finalCta.link" class="btn-green btn-lg">{{finalCta.label}}</a>
-                <a routerLink="/pricing" class="btn-outline btn-lg">See pricing</a>
-            </div>
+            <img class="home-cta__photo" src="assets/images/photos/woman-cooking-outdoors-900.webp"
+                srcset="assets/images/photos/woman-cooking-outdoors-450.webp 450w, assets/images/photos/woman-cooking-outdoors-900.webp 900w"
+                sizes="(min-width: 1024px) 360px, 100vw"
+                alt="A woman smiling as she tends the fire under a pot she is cooking outdoors" width="900" height="1125"
+                loading="lazy" decoding="async">
         </div>
     </div>
 </section>

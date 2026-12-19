@@ -13,6 +13,12 @@ import { RouterLink } from '@angular/router';
           African food. Plan the week, shop from one list, cook from the recipes and see how each day adds up.
         </p>
 
+        <img class="page-photo" src="assets/images/photos/friends-sharing-meal-1200.webp"
+          srcset="assets/images/photos/friends-sharing-meal-600.webp 600w, assets/images/photos/friends-sharing-meal-1200.webp 1200w"
+          sizes="(min-width: 800px) 736px, 100vw"
+          alt="Four friends laughing and eating together around a low table" width="1200" height="800"
+          decoding="async">
+
         <h2 class="type-heading page__section-title">How we build it</h2>
         <ul class="page__list">
           <li><strong>Real food.</strong> We start from local dishes, local markets and real budgets.</li>
