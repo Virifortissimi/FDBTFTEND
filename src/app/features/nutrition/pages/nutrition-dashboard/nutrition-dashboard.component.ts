@@ -8,10 +8,11 @@ import { SeoService } from '../../../../core/services/seo.service';
 import { ToastService } from '../../../../core/services/toast.service';
 import { EntitlementService } from '../../../../core/services/entitlement.service';
 import { PhotoMealLogComponent } from '../../components/photo-meal-log/photo-meal-log.component';
+import { WaterGoalComponent } from '../../../../shared/components/water-goal/water-goal.component';
 
 @Component({
     selector: 'app-nutrition-dashboard',
-    imports: [CommonModule, FormsModule, DecimalPipe, DatePipe, PhotoMealLogComponent],
+    imports: [CommonModule, FormsModule, DecimalPipe, DatePipe, PhotoMealLogComponent, WaterGoalComponent],
     templateUrl: './nutrition-dashboard.component.html',
     styleUrl: './nutrition-dashboard.component.css'
 })

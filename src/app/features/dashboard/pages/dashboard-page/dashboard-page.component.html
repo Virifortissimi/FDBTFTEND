@@ -99,7 +99,11 @@
                 <div class="dashboard-progress-track">
                     <div class="dashboard-progress-fill" [style.width.%]="stat.progress"></div>
                 </div>
-                <p class="dashboard-stat-meta">{{ stat.meta }}</p>
+                @if (stat.label === 'Water') {
+                    <app-water-goal class="dashboard-stat-meta" compact [consumedMl]="stat.consumed"></app-water-goal>
+                } @else {
+                    <p class="dashboard-stat-meta">{{ stat.meta }}</p>
+                }
             </article>
         </div>
 

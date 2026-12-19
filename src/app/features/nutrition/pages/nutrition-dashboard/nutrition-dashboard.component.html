@@ -110,7 +110,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="card">
                 <p class="type-body-s">Water</p>
-                <p class="type-display" style="margin-top: 0.25rem;">{{ waterTotalLitres }} L</p>
+                <app-water-goal [consumedMl]="waterTotalMl" style="display: block; margin-top: 0.25rem;"></app-water-goal>
                 <div class="flex flex-wrap gap-2" style="margin-top: 1rem;">
                     <button type="button" class="btn-outline btn-sm" (click)="quickAddWater(250)">+250ml</button>
                     <button type="button" class="btn-outline btn-sm" (click)="quickAddWater(500)">+500ml</button>
