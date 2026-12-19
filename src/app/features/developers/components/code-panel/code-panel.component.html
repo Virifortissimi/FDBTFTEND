@@ -1,0 +1,40 @@
+<div class="cp">
+    <div class="cp__bar">
+        @if (heading()) {
+            <span class="cp__heading">{{ heading() }}</span>
+        }
+        @if (status()) {
+            <span class="cp__status">{{ status() }}</span>
+        }
+        @if (samples().length > 1) {
+            <div class="cp__tabs" role="tablist" [attr.aria-label]="(heading() || 'Code') + ' language'">
+                @for (sample of samples(); track sample.label; let i = $index) {
+                    <button type="button" role="tab" class="cp__tab"
+                        [id]="id + '-tab-' + i"
+                        [class.is-active]="sample.label === current().label"
+                        [attr.aria-selected]="sample.label === current().label"
+                        [attr.aria-controls]="id + '-code'"
+                        [attr.tabindex]="sample.label === current().label ? 0 : -1"
+                        (click)="select(sample.label)"
+                        (keydown)="onTabKey($event, i)">{{ sample.label }}</button>
+                }
+            </div>
+        } @else if (!heading()) {
+            <span class="cp__heading">{{ current().label }}</span>
+        }
+        <button type="button" class="cp__copy" [class.is-copied]="copied()" (click)="copy()"
+            [attr.aria-label]="copied() ? 'Copied' : 'Copy ' + (heading() || current().label).toLowerCase()">
+            @if (copied()) {
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" /></svg>
+                Copied
+            } @else {
+                <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.5" /><path d="M3 10.5V4a1 1 0 0 1 1-1h6.5" /></svg>
+                Copy
+            }
+        </button>
+    </div>
+    <pre class="cp__pre" [class.cp__pre--wrap]="wrap()" [id]="id + '-code'" tabindex="0"
+        [attr.role]="samples().length > 1 ? 'tabpanel' : null"
+        [attr.aria-label]="(heading() || 'Code') + ': ' + current().label"><code>@for (token of tokens(); track $index) {<span [class]="'tk tk-' + token.kind">{{ token.text }}</span>}</code></pre>
+    <span class="sr-only" aria-live="polite">{{ copied() ? 'Copied to clipboard' : '' }}</span>
+</div>

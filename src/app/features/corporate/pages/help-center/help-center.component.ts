@@ -1,5 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SeoService } from '../../../../core/services/seo.service';
 
@@ -8,42 +7,16 @@ interface HelpSection {
   items: { question: string; answer: string }[];
 }
 
+/** Turns a section title into an id for its anchor, for example "Account and billing" to "account-and-billing". */
+function slugify(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+}
+
 @Component({
-    selector: 'app-help-center',
-    imports: [CommonModule, RouterLink],
-    styles: [`
-    .help-item { border-bottom: 1px solid var(--border-faint); }
-    .help-item summary { cursor: pointer; padding: 0.75rem 0; font-weight: 600; color: var(--ink-primary); list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
-    .help-item summary::-webkit-details-marker { display: none; }
-    .help-item summary::after { content: '+'; color: var(--ink-secondary); font-weight: 600; flex: 0 0 auto; }
-    .help-item[open] summary::after { content: '–'; }
-    .help-item p { padding: 0 0 1rem; margin: 0; }
-  `],
-    template: `
-    <section class="page">
-      <div class="page__inner">
-        <div class="page__header">
-          <h1 class="type-display">Help center</h1>
-          <p class="type-body page__lede">Answers to common questions.</p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10" style="margin-bottom: 4rem;">
-          <div *ngFor="let section of sections">
-            <h2 class="type-title" style="margin-bottom: 0.5rem;">{{section.title}}</h2>
-            <details *ngFor="let item of section.items" class="help-item">
-              <summary>{{item.question}}</summary>
-              <p class="type-body-s">{{item.answer}}</p>
-            </details>
-          </div>
-        </div>
-
-        <div class="card flex flex-wrap items-center justify-between gap-4">
-          <p class="type-body" style="margin: 0;">Can't find your answer? Tell us what happened.</p>
-          <a routerLink="/contact" class="btn-green">Contact support</a>
-        </div>
-      </div>
-    </section>
-  `
+  selector: 'app-help-center',
+  imports: [RouterLink],
+  templateUrl: './help-center.component.html',
+  styleUrls: ['./help-center.component.css', './help-center.extras.css']
 })
 export class HelpCenterComponent implements OnInit {
   private readonly seoService = inject(SeoService);
@@ -101,6 +74,45 @@ export class HelpCenterComponent implements OnInit {
       ]
     }
   ];
+
+  protected readonly query = signal('');
+  /** The category picked in the side list. Null shows every category. */
+  protected readonly category = signal<string | null>(null);
+
+  protected readonly categories = this.sections.map(section => ({
+    id: slugify(section.title),
+    title: section.title,
+    count: section.items.length
+  }));
+
+  protected readonly visibleSections = computed(() => {
+    const words = this.query().trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const category = this.category();
+
+    return this.sections
+      .filter(section => !category || slugify(section.title) === category)
+      .map(section => ({
+        id: slugify(section.title),
+        title: section.title,
+        items: section.items.filter(item => {
+          const text = `${item.question} ${item.answer} ${section.title}`.toLowerCase();
+          return words.every(word => text.includes(word));
+        })
+      }))
+      .filter(section => section.items.length > 0);
+  });
+
+  protected readonly resultCount = computed(() =>
+    this.visibleSections().reduce((total, section) => total + section.items.length, 0));
+
+  protected onSearch(event: Event): void {
+    this.query.set((event.target as HTMLInputElement).value);
+  }
+
+  protected clear(): void {
+    this.query.set('');
+    this.category.set(null);
+  }
 
   ngOnInit(): void {
     this.seoService.setPageMeta({

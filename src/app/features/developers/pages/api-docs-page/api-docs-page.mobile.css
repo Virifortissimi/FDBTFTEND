@@ -1,0 +1,17 @@
+/* Small screens: a sticky contents bar that opens the contents as a drop-down panel. */
+@media (max-width: 1023px) {
+    .ad { grid-template-columns: minmax(0, 1fr); padding: var(--public-chrome-height) 1.25rem 4rem; }
+    .ad-main { grid-column: 1; grid-row: 2; }
+    .ad-mobilebar { display: block; grid-row: 1; position: sticky; top: var(--public-chrome-height); z-index: 30; margin: 0 -1.25rem 1.75rem; padding: 0.5rem 1.25rem; background: var(--surface-base); border-bottom: 1px solid var(--border-subtle); }
+    .ad-mobilebar__toggle { display: flex; align-items: center; gap: 0.5rem; width: 100%; padding: 0.5rem 0.25rem; border: 0; background: transparent; font: inherit; font-size: 0.875rem; color: var(--ink-primary); cursor: pointer; text-align: left; }
+    .ad-mobilebar__toggle svg { width: 1rem; height: 1rem; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .ad-mobilebar__label { font-weight: 600; }
+    .ad-mobilebar__current { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-secondary); }
+    .ad-mobilebar__chevron { transition: transform 150ms; }
+    .ad-mobilebar__chevron.is-open { transform: rotate(180deg); }
+    .ad-nav { display: none; position: fixed; top: calc(var(--public-chrome-height) + 3.5rem); left: 0; right: 0; z-index: 29; max-height: min(70vh, 34rem); padding: 1rem 1.25rem; background: var(--surface-base); border-bottom: 1px solid var(--border-subtle); box-shadow: var(--shadow-overlay); }
+    .ad-nav.is-open { display: block; }
+    .ad-scrim { display: block; position: fixed; inset: 0; z-index: 28; background: rgba(23, 23, 23, 0.16); }
+    .ad-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ad-facts > div.ad-facts__wide { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--border-subtle); }
+}

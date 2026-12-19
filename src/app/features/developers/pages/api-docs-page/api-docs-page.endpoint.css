@@ -1,0 +1,49 @@
+/* Endpoint details: method badges, route, fields, errors and the closing call to action. */
+.ad-method { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; padding: 0.1875rem 0.4375rem; border-radius: var(--radius); background: var(--surface-subtle); font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 700; color: var(--ink-primary); }
+.ad-method[data-method='GET'] { background: var(--accent-tint); color: var(--accent-hover); }
+.ad-method[data-method='POST'] { background: var(--color-info-tint); color: var(--color-info); }
+.ad-method[data-method='PUT'] { background: var(--color-warning-tint); color: var(--color-warning); }
+.ad-method[data-method='DELETE'] { background: var(--color-error-tint); color: var(--color-error); }
+.ad-method--sm { min-width: 2.375rem; padding: 0.0625rem 0.3125rem; font-size: 0.625rem; }
+
+.ad-route { display: flex; align-items: center; gap: 0.625rem; margin-top: 0.875rem; padding: 0.5rem 0.75rem 0.5rem 0.5rem; border: 1px solid var(--border-subtle); border-radius: var(--radius); background: var(--surface-subtle); overflow-x: auto; }
+.ad-route__path { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--ink-primary); white-space: nowrap; }
+.ad-route__query { color: var(--ink-secondary); }
+.ad-prose .ad-auth { font-size: 0.8125rem; }
+.ad-auth span { margin-right: 0.5rem; font-weight: 600; color: var(--ink-primary); }
+
+.ad-fields, .ad-errors { margin: 0.5rem 0 0; border-top: 1px solid var(--border-subtle); }
+.ad-field, .ad-error { padding: 0.75rem 0; border-bottom: 1px solid var(--border-faint); }
+.ad-field dt, .ad-error dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; }
+.ad-field dd, .ad-error dd { margin: 0.25rem 0 0; font-size: 0.875rem; line-height: 1.6; color: var(--ink-secondary); }
+.ad-field__name { font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 600; color: var(--ink-primary); }
+.ad-field__type { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-secondary); }
+.ad-field__req { font-size: 0.6875rem; font-weight: 600; color: var(--color-warning); }
+.ad-errors { margin-top: 1.25rem; }
+.ad-error dt { font-size: 0.9375rem; font-weight: 600; color: var(--ink-primary); }
+.ad-status { min-width: 2.5rem; padding: 0.0625rem 0.375rem; border-radius: var(--radius); text-align: center; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; background: var(--color-warning-tint); color: var(--color-warning); }
+.ad-status[data-status='5'] { background: var(--color-error-tint); color: var(--color-error); }
+
+.ad-note { margin-top: 1.75rem; padding: 0.875rem 1rem; border: 1px solid var(--border-faint); border-radius: var(--radius); background: var(--surface-subtle); }
+.ad-prose .ad-note__title { margin: 0; font-size: 0.8125rem; font-weight: 600; color: var(--ink-primary); }
+.ad-note ul { margin: 0.375rem 0 0; padding-left: 1.1rem; }
+.ad-note li { margin-top: 0.25rem; font-size: 0.875rem; line-height: 1.6; color: var(--ink-secondary); }
+
+.ad-group__head { padding: 4.5rem 0 0.5rem; }
+.ad-group__head .ad-muted { max-width: 40rem; }
+
+.ad-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem; margin-top: 4rem; padding: 1.75rem; border: 1px solid var(--border-subtle); border-radius: var(--radius); background: var(--surface-subtle); }
+.ad-cta .ad-h3 { margin: 0; }
+.ad-cta .ad-actions { margin-top: 0; }
+.ad-link-button { padding: 0; border: 0; background: none; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
+
+@media (max-width: 1279px) {
+    .ad-row { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; padding: 2.75rem 0; }
+    .ad-code { position: static; }
+}
+
+@media (max-width: 1023px) {
+    [data-spy] { scroll-margin-top: calc(var(--public-chrome-height) + 4.5rem); }
+    .ad-group__head { padding-top: 3.5rem; }
+    .ad-anchor { opacity: 1; }
+}
