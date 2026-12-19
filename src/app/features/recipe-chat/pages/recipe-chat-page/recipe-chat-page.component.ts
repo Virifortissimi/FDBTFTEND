@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy, ViewChild, ElementRef, AfterViewChecked, 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { RecipeChatService, Recipe } from '../../services/recipe-chat.service';
+import { RecipeChatService, Recipe, RecipeChatMessage } from '../../services/recipe-chat.service';
 import { AuthService } from '../../../../core/services/auth.service';
 
 import { TooltipDirective } from '../../../../shared/directives/tooltip.directive';
@@ -11,19 +11,25 @@ import { EducationService } from '../../../../core/services/education.service';
 import { FeatureEducationCardComponent } from '../../../../shared/components/feature-education-card/feature-education-card.component';
 import { ToastService } from '../../../../core/services/toast.service';
 import { DayPlan, MealPlanService } from '../../../meal-planner/services/meal-plan.service';
+import { TypewriterComponent } from '../../../../shared/components/typewriter/typewriter.component';
+import { ChatRevealTracker } from '../../../../shared/components/typewriter/typewriter';
 
 @Component({
     selector: 'app-recipe-chat-page',
-    imports: [CommonModule, FormsModule, RouterLink, TooltipDirective, FeatureEducationCardComponent],
+    imports: [CommonModule, FormsModule, RouterLink, TooltipDirective, FeatureEducationCardComponent, TypewriterComponent],
     templateUrl: './recipe-chat-page.component.html',
     styleUrl: './recipe-chat-page.component.css'
 })
 
 export class RecipeChatPageComponent implements OnInit, OnDestroy, AfterViewChecked {
     @ViewChild('scrollContainer') private scrollContainer!: ElementRef;
-    private readonly autoScrollThresholdPx = 120;
+    private readonly autoScrollThresholdPx = 48;
     private shouldStickToBottom = true;
     private pendingAutoScroll = true;
+    /** Content height at the last check: we only follow the bottom when content grows. */
+    private lastScrollHeight = 0;
+    /** Which replies have been shown in full; only newer ones type out. */
+    readonly reveal = new ChatRevealTracker();
 
     userInput = '';
     userName = signal('');
@@ -67,6 +73,9 @@ export class RecipeChatPageComponent implements OnInit, OnDestroy, AfterViewChec
             this.userName.set(this.classicNames[randomIndex]);
         }
 
+        // Messages already here when the page opens are history: they render instantly.
+        this.reveal.settleAll(this.chatService.messages().map(message => this.messageKey(message)));
+
         this.chatService.startConnection();
 
         // Listen for connection status if service had it, but for now just a toast on start
@@ -77,9 +86,29 @@ export class RecipeChatPageComponent implements OnInit, OnDestroy, AfterViewChec
         this.chatService.stopConnection();
     }
 
+    /**
+     * Runs after every change detection, including the ones a scroll event triggers. Scrolling
+     * to the bottom here unconditionally snapped the user back while they tried to scroll up,
+     * so we only follow when the content actually grew (new message, card, typed text).
+     */
     ngAfterViewChecked() {
-        if (this.pendingAutoScroll || this.shouldStickToBottom) {
+        const container = this.scrollContainer?.nativeElement as HTMLDivElement | undefined;
+        if (!container) {
+            return;
+        }
+
+        const grew = container.scrollHeight > this.lastScrollHeight;
+        this.lastScrollHeight = container.scrollHeight;
+        if (this.pendingAutoScroll || (this.shouldStickToBottom && grew)) {
             this.scrollToBottom();
+            this.pendingAutoScroll = false;
+        }
+    }
+
+    /** Scrolling up with the wheel stops following at once, before any distance check. */
+    onWheel(event: WheelEvent): void {
+        if (event.deltaY < 0) {
+            this.shouldStickToBottom = false;
             this.pendingAutoScroll = false;
         }
     }
@@ -102,6 +131,46 @@ export class RecipeChatPageComponent implements OnInit, OnDestroy, AfterViewChec
 
         const distanceFromBottom = container.scrollHeight - container.scrollTop - container.clientHeight;
         this.shouldStickToBottom = distanceFromBottom <= this.autoScrollThresholdPx;
+    }
+
+    /** Stable per message, so streamed updates keep the same row (and its typing state). */
+    messageKey(message: RecipeChatMessage): string {
+        return `${message.createdAt ?? ''}|${message.sender}`;
+    }
+
+    readonly trackMessage = (_index: number, message: RecipeChatMessage): string => this.messageKey(message);
+
+    /** Replies type one at a time: a later reply waits, hidden, until earlier ones finish. */
+    isHeld(message: RecipeChatMessage): boolean {
+        if (message.sender === this.userName()) {
+            return false;
+        }
+
+        const key = this.messageKey(message);
+        if (this.reveal.isSettled(key)) {
+            return false;
+        }
+
+        const replyKeys = this.chatService.messages()
+            .filter(item => item.sender !== this.userName())
+            .map(item => this.messageKey(item));
+        return this.reveal.firstUnsettled(replyKeys) !== key;
+    }
+
+    /** Recipe and action cards appear once the reply text has finished typing. */
+    cardsVisible(message: RecipeChatMessage): boolean {
+        return this.reveal.isSettled(this.messageKey(message));
+    }
+
+    onReplyTyped(message: RecipeChatMessage): void {
+        this.reveal.markTyped(this.messageKey(message));
+    }
+
+    /** Runs outside Angular while a reply types; follows it unless the user scrolled up. */
+    onTypingProgress(): void {
+        if (this.shouldStickToBottom) {
+            this.scrollToBottom();
+        }
     }
 
     parseJson(json: unknown): any {
@@ -131,20 +200,24 @@ export class RecipeChatPageComponent implements OnInit, OnDestroy, AfterViewChec
         return '';
     }
 
-    getMacroPercentage(recipe: Recipe, value: string): number {
-        const nutrition = this.parseJson(recipe.nutrition);
-        const calories = parseFloat(String(nutrition.Calories || 0));
-        if (calories === 0) return 0;
-
-        const v = parseFloat(value);
-        const label = value.toLowerCase();
-
-        // Approx conversion: 1g protein = 4kcal, 1g carb = 4kcal, 1g fat = 9kcal
-        if (label.includes('protein')) return Math.round((v * 4 / calories) * 100);
-        if (label.includes('carb')) return Math.round((v * 4 / calories) * 100);
-        if (label.includes('fat')) return Math.round((v * 9 / calories) * 100);
-
-        return 0;
+    /**
+     * Share of the recipe's macro calories (protein and carbs 4 kcal/g, fat 9 kcal/g) for one
+     * nutrient, so the three bar segments always add up to 100%. The old version looked for the
+     * word "protein"/"fat" inside the value ("42g"), never found it, and drew the whole bar as carbs.
+     */
+    getMacroPercentage(recipe: Recipe, macro: 'protein' | 'carbs' | 'fat'): number {
+        const nutrition = this.parseJson(recipe.nutrition) ?? {};
+        const grams = (value: unknown) => {
+            const parsed = parseFloat(String(value ?? 0));
+            return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+        };
+        const kcal = {
+            protein: grams(nutrition.Protein) * 4,
+            carbs: grams(nutrition.Carbs) * 4,
+            fat: grams(nutrition.Fat) * 9
+        };
+        const total = kcal.protein + kcal.carbs + kcal.fat;
+        return total > 0 ? Math.round((kcal[macro] / total) * 1000) / 10 : 0;
     }
 
     openSaveRecipeModal(recipe: Recipe): void {

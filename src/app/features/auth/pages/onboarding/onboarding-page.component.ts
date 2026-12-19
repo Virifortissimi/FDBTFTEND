@@ -127,44 +127,41 @@ type Recommendation = {
           <header style="margin-bottom: 2rem;">
             <h1 class="type-display" style="margin-bottom: 0.5rem;">Your daily target</h1>
             <p class="type-body" style="color: var(--ink-secondary);">
-              Calories are the energy your body gets from food. This daily total helps FoodBot guide your tracker, meal plan, and dashboard.
+              How much to eat in a whole day. It sets the targets in your tracker and meal plan. You can change it later in Profile.
             </p>
           </header>
 
           <section class="recommendation-card" *ngIf="recommendation() as rec">
-            <div>
-              <span class="recommendation-card__eyebrow">Recommended for {{ activeGoalPreset().label | lowercase }}</span>
-              <h2 class="recommendation-card__value">{{ goals.calories }} kcal</h2>
+            <div class="recommendation-card__main">
+              <span class="recommendation-card__eyebrow">
+                {{ goals.calories === rec.calories ? 'Recommended for ' + (activeGoalPreset().label | lowercase) : 'Your target' }}
+              </span>
+              <p class="recommendation-card__value">{{ goals.calories | number }} kcal <span>a day</span></p>
               <p class="recommendation-card__body">{{ activeGoalPreset().summary }}</p>
+              <button *ngIf="goals.calories !== rec.calories" type="button" class="btn-outline recommendation-card__reset" (click)="resetToRecommendation()">
+                Use recommended {{ rec.calories | number }} kcal
+              </button>
             </div>
-            <div class="recommendation-card__stats">
-              <p>BMR {{ rec.bmr }} kcal</p>
-              <p>TDEE {{ rec.tdee }} kcal</p>
-              <button type="button" class="btn-outline" style="margin-top: 0.75rem;" (click)="resetToRecommendation()">Reset to recommendation</button>
-            </div>
+            <dl class="recommendation-card__stats">
+              <div>
+                <dt>You burn at rest</dt>
+                <dd>{{ rec.bmr | number }} kcal</dd>
+              </div>
+              <div>
+                <dt>You burn with your activity</dt>
+                <dd>{{ rec.tdee | number }} kcal</dd>
+              </div>
+            </dl>
           </section>
 
-          <div class="helper-grid" style="margin-top: 1rem;">
-            <div class="helper-card">
-              <strong>What this means</strong>
-              <p>Lower targets usually support weight loss, middle targets support maintenance, and higher targets support weight or muscle gain.</p>
-            </div>
-            <div class="helper-card">
-              <strong>Example day</strong>
-              <p>This is your total for the full day, not per meal.</p>
-            </div>
-          </div>
-
-          <details class="helper-details">
+          <details class="helper-details" style="margin-top: 1rem;">
             <summary>Why this number?</summary>
             <p>
-              FoodBot estimated your baseline energy needs from your profile, then adjusted that number for your goal. You can fine-tune it now and change it later in Profile.
+              We estimate what your body burns at rest from your age, height, weight and sex, then add your activity level.
+              For weight loss we take a little off that total; for gain we add a little. Eating your target most days moves you
+              toward your goal at a steady, safe pace.
             </p>
           </details>
-
-          <p class="type-body-s" style="margin-top: 1rem; color: var(--ink-secondary);">
-            Not sure? Start with our recommendation. You can change this later in Profile.
-          </p>
 
           <div class="space-y-6" style="margin-top: 2rem;">
             <div class="manual-edit-card">
@@ -227,7 +224,7 @@ type Recommendation = {
 
         <div *ngIf="currentStep() === 5" style="text-align: center;">
           <div class="onboarding-complete-icon" role="img" aria-label="FoodBot setup complete">
-            <span>OK</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
           </div>
           <h1 class="type-display" style="margin-bottom: 0.75rem;">You're all set</h1>
           <p class="type-body" style="color: var(--ink-secondary); margin-bottom: 3rem;">
@@ -304,24 +301,33 @@ type Recommendation = {
     }
     .recommendation-card {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 1rem;
+      gap: 1.5rem;
       padding: 1.5rem;
       border-radius: var(--radius);
       background: var(--accent-tint);
       border: 1px solid var(--green-100);
     }
+    .recommendation-card__main { flex: 1 1 18rem; min-width: 0; }
+    .recommendation-card__reset { margin-top: 1rem; }
     .recommendation-card__stats {
-      text-align: right;
-      min-width: 10rem;
+      display: grid;
+      gap: 0.75rem;
+      margin: 0;
+      flex: 0 1 13rem;
     }
+    .recommendation-card__stats dt { font-size: 0.8125rem; color: var(--ink-secondary); }
+    .recommendation-card__stats dd { margin: 0; font-weight: 600; color: var(--ink-primary); }
     .recommendation-card__value {
       font-size: 2rem;
       line-height: 1;
       margin: 0.5rem 0;
       color: var(--accent);
+      font-weight: 600;
     }
+    .recommendation-card__value span { font-size: 1rem; font-weight: 400; color: var(--ink-secondary); }
     .helper-grid {
       display: grid;
       gap: 1rem;

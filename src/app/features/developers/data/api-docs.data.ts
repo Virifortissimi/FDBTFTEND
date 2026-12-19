@@ -93,7 +93,7 @@ const KEY_HEADER: ApiDocEndpointField[] = [
     { name: 'X-API-Key', type: 'string', required: true, description: 'Your FoodBot API key. Starts with fb_test_ or fb_live_.' }
 ];
 
-/** The same request in three languages. */
+/** The same request in four languages. */
 function samples(method: 'GET' | 'POST', path: string, body?: Record<string, unknown>): ApiDocCodeSample[] {
     const url = `${API_DOCS_BASE_URL}${path}`;
     const json = body ? JSON.stringify(body, null, 2) : null;
@@ -119,9 +119,53 @@ function samples(method: 'GET' | 'POST', path: string, body?: Record<string, unk
             code: json
                 ? `import os, requests\n\nresponse = requests.post(\n    '${url}',\n    headers={'X-API-Key': os.environ['FOODBOT_API_KEY']},\n    json=${json.replace(/\n/g, '\n    ').replace(/"/g, "'")}\n)\n\npayload = response.json()`
                 : `import os, requests\n\nresponse = requests.get(\n    '${url}',\n    headers={'X-API-Key': os.environ['FOODBOT_API_KEY']}\n)\n\npayload = response.json()`
+        },
+        {
+            label: 'C#',
+            language: 'csharp',
+            code: body
+                ? `using System.Net.Http.Json;\n\nusing var client = new HttpClient();\nclient.DefaultRequestHeaders.Add("X-API-Key", Environment.GetEnvironmentVariable("FOODBOT_API_KEY"));\n\nvar response = await client.PostAsJsonAsync("${url}", new\n{\n${csharpMembers(body)}\n});\n\nvar payload = await response.Content.ReadAsStringAsync();`
+                : `using var client = new HttpClient();\nclient.DefaultRequestHeaders.Add("X-API-Key", Environment.GetEnvironmentVariable("FOODBOT_API_KEY"));\n\nvar payload = await client.GetStringAsync("${url}");`
         }
     ];
 }
+
+/** The body as C# anonymous-object members, one per line. */
+function csharpMembers(body: Record<string, unknown>): string {
+    return Object.entries(body)
+        .map(([key, value]) => `    ${key} = ${JSON.stringify(value)}`)
+        .join(',\n');
+}
+
+/** The body every error response uses. These are the messages the API key check really sends. */
+export const API_DOCS_ERROR_EXAMPLES: ApiDocCodeSample[] = [
+    {
+        label: '401',
+        language: 'json',
+        code: `{
+  "success": false,
+  "data": null,
+  "errors": ["A valid API key is required in the X-API-Key header."]
+}`
+    },
+    {
+        label: '429',
+        language: 'json',
+        code: `{
+  "success": false,
+  "data": null,
+  "errors": ["This key is limited to 60 requests a minute. Try again in 42 seconds."]
+}`
+    }
+];
+
+/** The response headers that report a key's limit, as listed on the integrations page. */
+export const API_DOCS_RATE_LIMIT_HEADERS: ApiDocEndpointField[] = [
+    { name: 'X-RateLimit-Limit', type: 'number', description: 'Requests this key may make each minute.' },
+    { name: 'X-RateLimit-Remaining', type: 'number', description: 'Requests left in the current minute.' },
+    { name: 'Retry-After', type: 'number', description: 'Sent with a 429. Seconds until the next minute starts.' },
+    { name: 'X-Trace-Id', type: 'string', description: 'Sent with every response. Quote it when you contact us.' }
+];
 
 const TARGETS_BODY = { sex: 'female', ageYears: 28, heightCm: 165, weightKg: 60, activityLevel: 'light', goal: 'maintain' };
 

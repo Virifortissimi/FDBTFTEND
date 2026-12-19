@@ -3,6 +3,34 @@
     height: 100%;
 }
 
+/* The chat must fit the window exactly, so only the message list scrolls and the
+   page itself never shifts. Signed-out pages have the public navbar on top; inside
+   the signed-in shell there is no navbar, and below 1024px the shell's mobile top
+   bar (2.8rem button + 2rem padding + 1px border) sits above the page instead. */
+.chat-wrapper {
+    position: relative;
+    --chat-offset: var(--public-chrome-height);
+    margin-top: var(--chat-offset);
+    height: calc(100vh - var(--chat-offset));
+    height: calc(100dvh - var(--chat-offset));
+    background: var(--surface-base);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+:host-context(.app-shell) .chat-wrapper {
+    --chat-offset: 0px;
+    margin-top: 0;
+}
+
+@media (max-width: 1024px) {
+    :host-context(.app-shell) .chat-wrapper {
+        height: calc(100vh - 4.8rem - 1px);
+        height: calc(100dvh - 4.8rem - 1px);
+    }
+}
+
 .chat-avatar {
     width: 2.25rem;
     height: 2.25rem;
@@ -54,15 +82,6 @@
     font-weight: 600;
 }
 
-.chat-stream-caret {
-    color: var(--accent);
-    animation: chat-caret-blink 1s steps(2) infinite;
-}
-
-@keyframes chat-caret-blink {
-    50% { opacity: 0; }
-}
-
 .chat-action-card {
     margin-top: 0.75rem;
     padding-top: 0.75rem;
@@ -90,4 +109,9 @@
     padding: 0.625rem 0.875rem;
     border-radius: var(--radius);
     background: var(--surface-subtle);
+}
+
+/* Keeps absolutely positioned children (screen-reader live regions) inside the scroll area. */
+.chat-scroll-area {
+    position: relative;
 }

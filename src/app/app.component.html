@@ -271,16 +271,24 @@
   </header>
 
   <div *ngIf="!coachModalMinimized()" class="coach-modal__body">
-    <div class="coach-modal__messages">
+    <div #coachMessagesEl class="coach-modal__messages">
       <div
-        *ngFor="let message of coachMessages()"
+        *ngFor="let message of coachMessages(); trackBy: trackCoachMessage"
         class="coach-bubble"
         [class.is-user]="message.role === 'user'">
-        <p>{{ message.content }}</p>
+        <p *ngIf="message.role === 'user'; else coachReply">{{ message.content }}</p>
+        <ng-template #coachReply>
+          <p>
+            <fb-typewriter [text]="message.content" [animate]="!coachReveal.isSettled(coachMessageKey(message))"
+              (progress)="followCoachReply(coachMessagesEl)"
+              (done)="coachReveal.markTyped(coachMessageKey(message))"></fb-typewriter>
+          </p>
+        </ng-template>
       </div>
 
-      <div *ngIf="coachSending()" class="coach-bubble">
-        <p>Thinking...</p>
+      <div *ngIf="coachSending()" class="coach-bubble" role="status">
+        <span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="sr-only">The AI coach is typing</span>
       </div>
     </div>
 

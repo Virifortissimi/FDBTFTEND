@@ -1,6 +1,5 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { animate, style, transition, trigger } from '@angular/animations';
 import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
@@ -9,7 +8,7 @@ import { ToastService } from '../../../core/services/toast.service';
     template: `
     <div class="toast-container" role="status" aria-live="polite">
       @for (toast of toastService.toasts$ | async; track toast.id) {
-        <div class="toast" [class]="toast.type" @slideIn>
+        <div class="toast" [class]="toast.type">
           <div class="toast-content">
             <span class="toast-message">{{ toast.message }}</span>
           </div>
@@ -98,18 +97,17 @@ import { ToastService } from '../../../core/services/toast.service';
       background: var(--surface-hover);
       color: var(--ink-primary);
     }
-  `],
-    animations: [
-        trigger('slideIn', [
-            transition(':enter', [
-                style({ transform: 'translateX(100%)', opacity: 0 }),
-                animate('300ms cubic-bezier(0.23, 1, 0.32, 1)', style({ transform: 'translateX(0)', opacity: 1 }))
-            ]),
-            transition(':leave', [
-                animate('200ms ease-in', style({ transform: 'translateX(100%)', opacity: 0 }))
-            ])
-        ])
-    ]
+    /* CSS entry animation: the app registers no Angular animations provider, so an
+       @trigger here throws NG05105 and leaves an empty toast box. */
+    .toast { animation: fb-toast-in 300ms cubic-bezier(0.23, 1, 0.32, 1); }
+    @keyframes fb-toast-in {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .toast { animation: none; }
+    }
+  `]
 })
 export class ToastContainerComponent {
     toastService = inject(ToastService);

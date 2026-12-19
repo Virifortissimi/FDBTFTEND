@@ -1,5 +1,5 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { Component, computed, effect, Inject, PLATFORM_ID, signal } from '@angular/core';
+import { Component, computed, effect, ElementRef, Inject, PLATFORM_ID, signal, ViewChild } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { filter, firstValueFrom } from 'rxjs';
@@ -15,9 +15,11 @@ import { SeoService } from './core/services/seo.service';
 import { APP_SIDEBAR_LINKS, isPrivatePath } from './core/navigation';
 
 import { BrandLogoComponent } from './shared/components/brand-logo/brand-logo.component';
+import { TypewriterComponent } from './shared/components/typewriter/typewriter.component';
+import { ChatRevealTracker, isNearBottom } from './shared/components/typewriter/typewriter';
 @Component({
     selector: 'app-root',
-    imports: [CommonModule, FormsModule, RouterOutlet, RouterLink, RouterLinkActive, NavbarComponent, FooterComponent, ToastContainerComponent, BrandLogoComponent],
+    imports: [CommonModule, FormsModule, RouterOutlet, RouterLink, RouterLinkActive, NavbarComponent, FooterComponent, ToastContainerComponent, BrandLogoComponent, TypewriterComponent],
     templateUrl: './app.component.html',
     styleUrl: './app.component.css'
 })
@@ -36,6 +38,9 @@ export class AppComponent {
   protected readonly sidebarCollapsed = signal(false);
   protected readonly mobileSidebarOpen = signal(false);
   protected coachDraft = '';
+  /** Coach replies type out once; a reply already shown stays put when the window reopens. */
+  protected readonly coachReveal = new ChatRevealTracker();
+  @ViewChild('coachMessagesEl') private coachMessagesEl?: ElementRef<HTMLElement>;
   protected readonly authResolved = computed(() => this.authService.initialized());
   protected readonly routeLooksAuthenticated = computed(() => isPrivatePath(this.currentUrl()));
   protected readonly showWorkspaceLoader = computed(() =>
@@ -226,6 +231,7 @@ export class AppComponent {
     this.coachMessages.set(nextMessages);
     this.coachDraft = '';
     this.coachSending.set(true);
+    this.scrollCoachToBottom();
 
     try {
       const reply = await this.aiCoachService.ask(nextMessages, message);
@@ -237,6 +243,28 @@ export class AppComponent {
     } finally {
       this.coachSending.set(false);
     }
+  }
+
+  protected coachMessageKey(message: AiCoachMessage): string {
+    return `${message.createdAt}|${message.role}`;
+  }
+
+  protected readonly trackCoachMessage = (_index: number, message: AiCoachMessage): string => this.coachMessageKey(message);
+
+  /** Follows a typing reply unless the user scrolled up to read earlier messages. */
+  protected followCoachReply(container: HTMLElement): void {
+    if (isNearBottom(container)) {
+      container.scrollTop = container.scrollHeight;
+    }
+  }
+
+  private scrollCoachToBottom(): void {
+    setTimeout(() => {
+      const container = this.coachMessagesEl?.nativeElement;
+      if (container) {
+        container.scrollTop = container.scrollHeight;
+      }
+    });
   }
 
   protected onCoachComposerKeydown(event: KeyboardEvent): void {

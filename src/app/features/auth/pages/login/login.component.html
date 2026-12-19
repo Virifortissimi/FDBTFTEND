@@ -24,7 +24,7 @@
                     <label for="password" class="form-label">Password</label>
                     <div style="position: relative;">
                         <input id="password" name="password" [type]="showPassword ? 'text' : 'password'" autocomplete="current-password" required
-                            formControlName="password" class="form-input" placeholder="........" style="padding-right: 3rem;">
+                            formControlName="password" class="form-input" style="padding-right: 3rem;">
                         <button type="button" (click)="togglePasswordVisibility()"
                             [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
                             style="position: absolute; right: 0.875rem; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: var(--ink-secondary); cursor: pointer; padding: 0; display: inline-flex; align-items: center; justify-content: center;">

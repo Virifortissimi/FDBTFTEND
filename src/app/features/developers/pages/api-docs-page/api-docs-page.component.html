@@ -1,240 +1,299 @@
-<section class="docs-page">
-    <div class="docs-page__hero">
-        <div class="docs-page__hero-copy">
-            <h1 class="type-display">Partner API reference</h1>
-            <p class="type-body docs-page__lede">
-                Read FoodBot's recipe library and glossary and use its nutrition calculator from your own product. Create your own keys once you are logged in: a test key to build with, then a live key when you launch.
+<div class="ad">
+    <!-- Contents bar for small screens -->
+    <div class="ad-mobilebar">
+        <button type="button" class="ad-mobilebar__toggle" aria-controls="api-docs-nav"
+            [attr.aria-expanded]="navOpen()" (click)="navOpen.set(!navOpen())">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h7" /></svg>
+            <span class="ad-mobilebar__label">Contents</span>
+            <span class="ad-mobilebar__current">{{ activeLabel() }}</span>
+            <svg class="ad-mobilebar__chevron" [class.is-open]="navOpen()" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
+        </button>
+    </div>
+
+    <!-- Contents -->
+    <aside class="ad-nav" id="api-docs-nav" [class.is-open]="navOpen()" aria-label="API reference contents" (keydown)="onNavKeydown($event)">
+        <div class="ad-nav__inner">
+            <label class="ad-search">
+                <span class="sr-only">Filter endpoints</span>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5L14 14" /></svg>
+                <input type="search" placeholder="Filter endpoints" autocomplete="off" [value]="query()" (input)="onSearch($event)" />
+            </label>
+
+            <nav>
+                <p class="ad-nav__group">Guide</p>
+                <ul class="ad-nav__list">
+                    @for (link of guideLinks; track link.id) {
+                        <li>
+                            <a class="ad-nav__link" [routerLink]="['/api-docs']" [fragment]="link.id"
+                                [class.is-active]="activeId() === link.id"
+                                [attr.aria-current]="activeId() === link.id ? 'location' : null"
+                                (click)="goToSection(link.id, $event)">{{ link.label }}</a>
+                        </li>
+                    }
+                </ul>
+
+                @for (section of filteredSections(); track section.id) {
+                    <a class="ad-nav__group ad-nav__group--link" [routerLink]="['/api-docs']" [fragment]="section.id"
+                        [class.is-active]="activeId() === section.id"
+                        (click)="goToSection(section.id, $event)">{{ section.title }}</a>
+                    <ul class="ad-nav__list">
+                        @for (endpoint of section.endpoints; track endpoint.id) {
+                            <li>
+                                <a class="ad-nav__link ad-nav__link--endpoint" [routerLink]="['/api-docs']" [fragment]="endpoint.id"
+                                    [class.is-active]="activeId() === endpoint.id"
+                                    [attr.aria-current]="activeId() === endpoint.id ? 'location' : null"
+                                    (click)="goToSection(endpoint.id, $event)">
+                                    <span class="ad-method ad-method--sm" [attr.data-method]="endpoint.method">{{ endpoint.method }}</span>
+                                    <span>{{ endpoint.title }}</span>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                } @empty {
+                    <p class="ad-nav__empty">No endpoints match "{{ query() }}".</p>
+                }
+            </nav>
+
+            <div class="ad-nav__footer">
+                <a routerLink="/integrations" fragment="keys">Get an API key</a>
+                <a href="assets/downloads/FoodBot-Partner-API.postman_collection.json" download>Postman collection</a>
+            </div>
+        </div>
+    </aside>
+    @if (navOpen()) {
+        <div class="ad-scrim" (click)="navOpen.set(false)" aria-hidden="true"></div>
+    }
+
+    <div class="ad-main">
+        <!-- Header -->
+        <header class="ad-header">
+            <p class="ad-eyebrow">Developers · Partner API v1</p>
+            <h1 class="ad-title">Partner API reference</h1>
+            <p class="ad-lede">
+                Read FoodBot's recipe library and glossary and use its nutrition calculator from your own product.
+                Create your own keys once you are logged in: a test key to build with, then a live key when you launch.
             </p>
-            <div class="docs-page__hero-actions">
+            <div class="ad-actions">
                 <a class="btn-green" routerLink="/integrations" fragment="keys">Get a test key</a>
                 <a class="btn-outline" routerLink="/integrations">Integration guide</a>
-                <button type="button" class="btn-outline" (click)="copyText(baseUrl, 'Base URL')">Copy base URL</button>
             </div>
+            <dl class="ad-facts">
+                <div><dt>Version</dt><dd>v1</dd></div>
+                <div><dt>Auth</dt><dd><code>X-API-Key</code> header</dd></div>
+                <div><dt>Format</dt><dd>JSON</dd></div>
+                <div class="ad-facts__wide"><dt>Base URL</dt><dd><code>{{ baseUrl }}</code></dd></div>
+            </dl>
+        </header>
 
-            <div class="docs-page__hero-meta">
-                <div class="docs-metric">
-                    <span class="docs-metric__label">Version</span>
-                    <strong>v1</strong>
-                </div>
-                <div class="docs-metric">
-                    <span class="docs-metric__label">Auth</span>
-                    <strong>X-API-Key header</strong>
-                </div>
-                <div class="docs-metric">
-                    <span class="docs-metric__label">Base URL</span>
-                    <strong>{{ baseUrl }}</strong>
+        <!-- Overview -->
+        <section id="overview" class="ad-row" data-spy aria-labelledby="overview-title">
+            <div class="ad-prose">
+                <h2 id="overview-title" class="ad-h2">
+                    Overview
+                    <a class="ad-anchor" [routerLink]="['/api-docs']" fragment="overview" (click)="goToSection('overview', $event)" aria-label="Link to Overview">#</a>
+                </h2>
+                <p>Built for partner and client integrations. Send your key in the <code>X-API-Key</code> header and every endpoint answers in the same shape: <code>{{ '{ success, data, meta, errors }' }}</code>.</p>
+                <ul class="ad-points">
+                    @for (item of highlights; track item.title) {
+                        <li>
+                            <strong>{{ item.title }}</strong>
+                            <span>{{ item.description }}</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+            <div class="ad-code">
+                <app-code-panel heading="Base URL" [samples]="baseUrlSample" [wrap]="true" />
+                <app-code-panel heading="Response shape" [samples]="envelopeSample" />
+            </div>
+        </section>
+
+        <!-- Authentication -->
+        <section id="authentication" class="ad-row" data-spy aria-labelledby="authentication-title">
+            <div class="ad-prose">
+                <h2 id="authentication-title" class="ad-h2">
+                    Authentication
+                    <a class="ad-anchor" [routerLink]="['/api-docs']" fragment="authentication" (click)="goToSection('authentication', $event)" aria-label="Link to Authentication">#</a>
+                </h2>
+                <p>Send your key with every request in the <code>X-API-Key</code> header.</p>
+                <p>Test keys start with <code>fb_test_</code> and live keys with <code>fb_live_</code>. Call the API from your server and keep live keys out of browser and app code. If a key leaks, revoke it on the Integrations page and create a new one.</p>
+                <h3 class="ad-h3">How access works</h3>
+                <ol class="ad-steps">
+                    @for (step of authSteps; track $index) {
+                        <li>{{ step }}</li>
+                    }
+                </ol>
+            </div>
+            <div class="ad-code">
+                <app-code-panel heading="Header" [samples]="headerSample" />
+                <app-code-panel heading="Check your key" [samples]="pingSamples" [selected]="language()" (selectedChange)="language.set($event)" />
+            </div>
+        </section>
+
+        <!-- Environments -->
+        <section id="environments" class="ad-row ad-row--single" data-spy aria-labelledby="environments-title">
+            <div class="ad-prose">
+                <h2 id="environments-title" class="ad-h2">
+                    Base URL and keys
+                    <a class="ad-anchor" [routerLink]="['/api-docs']" fragment="environments" (click)="goToSection('environments', $event)" aria-label="Link to Base URL and keys">#</a>
+                </h2>
+                <p>Test and live keys use the same address and return the same responses. Only the key changes.</p>
+                <div class="ad-table-wrap">
+                    <table class="ad-table">
+                        <thead>
+                            <tr><th scope="col">Key</th><th scope="col">Prefix</th><th scope="col">Requests a minute</th><th scope="col">Recipes</th><th scope="col">Use it for</th></tr>
+                        </thead>
+                        <tbody>
+                            @for (env of environments; track env.label) {
+                                <tr>
+                                    <th scope="row"><span class="ad-pill" [attr.data-env]="env.label">{{ env.label }}</span></th>
+                                    <td><code>{{ env.keyPrefix }}</code></td>
+                                    <td>{{ env.requestsPerMinute }}</td>
+                                    <td>{{ env.recipes }}</td>
+                                    <td class="ad-muted">{{ env.purpose }}</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <aside class="docs-page__intro-card card-glass">
-            <p class="type-overline">How access works</p>
-            <ol class="docs-steps">
-                <li *ngFor="let step of authSteps">{{ step }}</li>
-            </ol>
-        </aside>
-    </div>
-
-    <div class="docs-page__highlights">
-        <article *ngFor="let item of highlights" class="card docs-highlight">
-            <p class="type-overline">{{ item.title }}</p>
-            <p class="type-body">{{ item.description }}</p>
-        </article>
-    </div>
-
-    <div class="docs-layout">
-        <aside class="docs-sidebar card-glass">
-            <p class="type-overline">In this page</p>
-            <nav class="docs-sidebar__nav">
-                <a
-                    *ngFor="let item of navItems()"
-                    [routerLink]="['/api-docs']"
-                    [fragment]="item.id"
-                    (click)="goToSection(item.id, $event)">
-                    {{ item.label }}
-                </a>
-            </nav>
-        </aside>
-
-        <div class="docs-content">
-            <section id="overview" class="docs-panel card">
-                <div class="docs-panel__header">
-                    <div>
-                        <p class="type-overline">Overview</p>
-                        <h2 class="type-title">Built for partner and client integrations</h2>
-                    </div>
-                    <button type="button" class="btn-ghost" (click)="copyText(baseUrl, 'Base URL')">Copy base URL</button>
-                </div>
-
-                <div class="docs-grid docs-grid--two">
-                    <div class="card-inset">
-                        <p class="docs-kicker">What you send</p>
-                        <code class="docs-inline-code">X-API-Key: YOUR_API_KEY</code>
-                    </div>
-                    <div class="card-inset">
-                        <p class="docs-kicker">Response format</p>
-                        <code class="docs-inline-code">{{ '{ success, data, meta, errors }' }}</code>
-                    </div>
-                </div>
-            </section>
-
-            <section id="authentication" class="docs-panel card">
-                <div class="docs-panel__header">
-                    <div>
-                        <p class="type-overline">Authentication</p>
-                        <h2 class="type-title">Send your key with every request</h2>
-                    </div>
-                </div>
-
-                <div class="docs-grid docs-grid--two">
-                    <div class="card-inset">
-                        <p class="docs-kicker">Header</p>
-                        <pre class="docs-pre"><code>X-API-Key: YOUR_API_KEY</code></pre>
-                    </div>
-                    <div class="card-inset">
-                        <p class="docs-kicker">Lifecycle</p>
-                        <p class="type-body-s">
-                            Test keys start with fb_test_ and live keys with fb_live_. Call the API from your server and keep live keys out of browser and app code. If a key leaks, revoke it on the Integrations page and create a new one.
-                        </p>
-                    </div>
-                </div>
-            </section>
-
-            <section *ngFor="let section of sections; trackBy: trackSection" [id]="section.id" class="docs-section">
-                <div class="docs-section__intro">
-                    <p class="type-overline">{{ section.eyebrow }}</p>
-                    <h2 class="type-title">{{ section.title }}</h2>
-                    <p class="type-body">{{ section.description }}</p>
-                </div>
-
-                <article *ngFor="let endpoint of section.endpoints; trackBy: trackEndpoint" class="docs-endpoint card">
-                    <div class="docs-endpoint__topline">
-                        <span class="docs-method" [attr.data-method]="endpoint.method">{{ endpoint.method }}</span>
-                        <code class="docs-path">{{ endpoint.path }}</code>
-                    </div>
-
-                    <div class="docs-panel__header">
-                        <div>
-                            <h3 class="type-title">{{ endpoint.title }}</h3>
-                            <p class="type-body-s">{{ endpoint.summary }}</p>
+        <!-- Rate limits -->
+        <section id="rate-limits" class="ad-row" data-spy aria-labelledby="rate-limits-title">
+            <div class="ad-prose">
+                <h2 id="rate-limits-title" class="ad-h2">
+                    Rate limits
+                    <a class="ad-anchor" [routerLink]="['/api-docs']" fragment="rate-limits" (click)="goToSection('rate-limits', $event)" aria-label="Link to Rate limits">#</a>
+                </h2>
+                <p>Each key has its own limit per minute: {{ environments[0].requestsPerMinute }} for a test key and {{ environments[1].requestsPerMinute }} for a live key. When a key goes over, the API answers <code>429</code> until the next minute starts.</p>
+                <dl class="ad-fields">
+                    @for (field of rateLimitHeaders; track field.name) {
+                        <div class="ad-field">
+                            <dt><code class="ad-field__name">{{ field.name }}</code><span class="ad-field__type">{{ field.type }}</span></dt>
+                            <dd>{{ field.description }}</dd>
                         </div>
-                        <button
-                            type="button"
-                            class="btn-ghost"
-                            (click)="copyText(baseUrl + endpoint.path, endpoint.title + ' URL')">
-                            Copy URL
-                        </button>
-                    </div>
+                    }
+                </dl>
+            </div>
+            <div class="ad-code">
+                <app-code-panel heading="Response headers" [samples]="rateLimitSample" />
+            </div>
+        </section>
 
-                    <p class="type-body">{{ endpoint.description }}</p>
-
-                    <div class="docs-grid docs-grid--two">
-                        <div class="card-inset">
-                            <p class="docs-kicker">Authentication</p>
-                            <p class="type-body-s">{{ endpoint.auth }}</p>
-
-                            <ng-container *ngIf="endpoint.headers?.length">
-                                <p class="docs-kicker docs-kicker--spaced">Headers</p>
-                                <ul class="docs-field-list">
-                                    <li *ngFor="let field of endpoint.headers">
-                                        <strong>{{ field.name }}</strong>
-                                        <span>{{ field.type }}</span>
-                                        <p>{{ field.description }}</p>
-                                    </li>
-                                </ul>
-                            </ng-container>
-
-                            <ng-container *ngIf="endpoint.queryParams?.length">
-                                <p class="docs-kicker docs-kicker--spaced">Query params</p>
-                                <ul class="docs-field-list">
-                                    <li *ngFor="let field of endpoint.queryParams">
-                                        <strong>{{ field.name }}</strong>
-                                        <span>{{ field.type }}</span>
-                                        <p>{{ field.description }}</p>
-                                    </li>
-                                </ul>
-                            </ng-container>
-
-                            <ng-container *ngIf="endpoint.bodyFields?.length">
-                                <p class="docs-kicker docs-kicker--spaced">Body fields</p>
-                                <ul class="docs-field-list">
-                                    <li *ngFor="let field of endpoint.bodyFields">
-                                        <strong>{{ field.name }}</strong>
-                                        <span>{{ field.type }}</span>
-                                        <p>{{ field.description }}</p>
-                                    </li>
-                                </ul>
-                            </ng-container>
+        <!-- Errors -->
+        <section id="errors" class="ad-row" data-spy aria-labelledby="errors-title">
+            <div class="ad-prose">
+                <h2 id="errors-title" class="ad-h2">
+                    Errors
+                    <a class="ad-anchor" [routerLink]="['/api-docs']" fragment="errors" (click)="goToSection('errors', $event)" aria-label="Link to Errors">#</a>
+                </h2>
+                <p>Failures use standard HTTP status codes. The body has <code>success: false</code> and an <code>errors</code> list you can show or log.</p>
+                <dl class="ad-errors">
+                    @for (error of errorRows; track error.code) {
+                        <div class="ad-error">
+                            <dt><span class="ad-status" [attr.data-status]="error.code[0]">{{ error.code }}</span>{{ error.title }}</dt>
+                            <dd>{{ error.description }}</dd>
                         </div>
+                    }
+                </dl>
+            </div>
+            <div class="ad-code">
+                <app-code-panel heading="Error body" [samples]="errorExamples" />
+            </div>
+        </section>
 
-                        <div class="docs-samples card-inset">
-                            <div class="docs-samples__tabs">
-                                <button
-                                    *ngFor="let sample of endpoint.samples"
-                                    type="button"
-                                    class="docs-samples__tab"
-                                    [class.is-active]="currentSample(endpoint).label === sample.label"
-                                    (click)="selectSample(endpoint.id, sample.label)">
-                                    {{ sample.label }}
-                                </button>
+        <!-- Endpoints -->
+        @for (section of filteredSections(); track section.id) {
+            <section class="ad-group" [id]="section.id" data-spy [attr.aria-labelledby]="section.id + '-title'">
+                <div class="ad-group__head">
+                    <p class="ad-eyebrow">{{ section.eyebrow }}</p>
+                    <h2 class="ad-h2" [id]="section.id + '-title'">{{ section.title }}</h2>
+                    <p class="ad-muted">{{ section.description }}</p>
+                </div>
+
+                @for (endpoint of section.endpoints; track endpoint.id) {
+                    <article class="ad-row ad-endpoint" [id]="endpoint.id" data-spy [attr.aria-labelledby]="endpoint.id + '-title'">
+                        <div class="ad-prose">
+                            <h3 class="ad-h3 ad-endpoint__title" [id]="endpoint.id + '-title'">
+                                {{ endpoint.title }}
+                                <a class="ad-anchor" [routerLink]="['/api-docs']" [fragment]="endpoint.id" (click)="goToSection(endpoint.id, $event)" [attr.aria-label]="'Link to ' + endpoint.title">#</a>
+                            </h3>
+                            <div class="ad-route">
+                                <span class="ad-method" [attr.data-method]="endpoint.method">{{ endpoint.method }}</span>
+                                <code class="ad-route__path">{{ pathParts(endpoint.path).base }}<span class="ad-route__query">{{ pathParts(endpoint.path).query }}</span></code>
                             </div>
+                            <p class="ad-summary">{{ endpoint.summary }}</p>
+                            <p>{{ endpoint.description }}</p>
+                            <p class="ad-auth"><span>Authentication</span>{{ endpoint.auth }}</p>
 
-                            <pre class="docs-pre"><code>{{ currentSample(endpoint).code }}</code></pre>
+                            @if (endpoint.headers?.length) {
+                                <h4 class="ad-h4">Headers</h4>
+                                <dl class="ad-fields">
+                                    @for (field of endpoint.headers; track field.name) {
+                                        <div class="ad-field">
+                                            <dt><code class="ad-field__name">{{ field.name }}</code><span class="ad-field__type">{{ field.type }}</span>@if (field.required) {<span class="ad-field__req">Required</span>}</dt>
+                                            <dd>{{ field.description }}</dd>
+                                        </div>
+                                    }
+                                </dl>
+                            }
+                            @if (endpoint.queryParams?.length) {
+                                <h4 class="ad-h4">Query parameters</h4>
+                                <dl class="ad-fields">
+                                    @for (field of endpoint.queryParams; track field.name) {
+                                        <div class="ad-field">
+                                            <dt><code class="ad-field__name">{{ field.name }}</code><span class="ad-field__type">{{ field.type }}</span>@if (field.required) {<span class="ad-field__req">Required</span>}</dt>
+                                            <dd>{{ field.description }}</dd>
+                                        </div>
+                                    }
+                                </dl>
+                            }
+                            @if (endpoint.bodyFields?.length) {
+                                <h4 class="ad-h4">Body</h4>
+                                <dl class="ad-fields">
+                                    @for (field of endpoint.bodyFields; track field.name) {
+                                        <div class="ad-field">
+                                            <dt><code class="ad-field__name">{{ field.name }}</code><span class="ad-field__type">{{ field.type }}</span>@if (field.required) {<span class="ad-field__req">Required</span>}</dt>
+                                            <dd>{{ field.description }}</dd>
+                                        </div>
+                                    }
+                                </dl>
+                            }
+                            @if (endpoint.notes?.length) {
+                                <div class="ad-note">
+                                    <p class="ad-note__title">Good to know</p>
+                                    <ul>
+                                        @for (note of endpoint.notes; track $index) {
+                                            <li>{{ note }}</li>
+                                        }
+                                    </ul>
+                                </div>
+                            }
                         </div>
-                    </div>
-
-                    <div class="docs-grid docs-grid--two">
-                        <div class="card-inset">
-                            <div class="docs-response-header">
-                                <p class="docs-kicker">Example response</p>
-                                <button type="button" class="btn-ghost" (click)="copyText(endpoint.responseExample, endpoint.title + ' response')">
-                                    Copy JSON
-                                </button>
-                            </div>
-                            <pre class="docs-pre"><code>{{ endpoint.responseExample }}</code></pre>
+                        <div class="ad-code">
+                            <app-code-panel heading="Request" [samples]="endpoint.samples" [selected]="language()" (selectedChange)="language.set($event)" />
+                            <app-code-panel heading="Response" status="200 OK" [samples]="responseSamples[endpoint.id]" />
                         </div>
-
-                        <div class="card-inset" *ngIf="endpoint.notes?.length">
-                            <p class="docs-kicker">Integration notes</p>
-                            <ul class="docs-note-list">
-                                <li *ngFor="let note of endpoint.notes">{{ note }}</li>
-                            </ul>
-                        </div>
-                    </div>
-                </article>
-            </section>
-
-            <section id="errors" class="docs-panel card">
-                <div class="docs-panel__header">
-                    <div>
-                        <p class="type-overline">Errors</p>
-                        <h2 class="type-title">Standard integration responses</h2>
-                    </div>
-                </div>
-
-                <div class="docs-error-grid">
-                    <article *ngFor="let error of errorRows" class="card-inset docs-error-card">
-                        <strong>{{ error.code }}</strong>
-                        <h3>{{ error.title }}</h3>
-                        <p>{{ error.description }}</p>
                     </article>
-                </div>
+                }
             </section>
-
-            <section class="docs-panel docs-cta card">
-                <div>
-                    <p class="type-overline">Need access?</p>
-                    <h2 class="type-title">Get your keys in a minute.</h2>
-                    <p class="type-body">
-                        Log in, confirm the code we email you, and create a test or live key yourself. No need to message us first.
-                    </p>
-                </div>
-
-                <div class="docs-page__hero-actions">
-                    <a class="btn-green" routerLink="/integrations" fragment="keys">Get an API key</a>
-                    <a class="btn-outline" href="mailto:api@foodbot.ng?subject=FoodBot API onboarding">Email the API team</a>
-                </div>
+        } @empty {
+            <section class="ad-row ad-row--single">
+                <p class="ad-muted">No endpoints match "{{ query() }}". <button type="button" class="ad-link-button" (click)="query.set('')">Clear the filter</button></p>
             </section>
-        </div>
+        }
+
+        <!-- Get access -->
+        <section class="ad-cta" aria-labelledby="access-title">
+            <div>
+                <h2 id="access-title" class="ad-h3">Get your keys in a minute</h2>
+                <p class="ad-muted">Log in, confirm the code we email you, and create a test or live key yourself. No need to message us first.</p>
+            </div>
+            <div class="ad-actions">
+                <a class="btn-green" routerLink="/integrations" fragment="keys">Get an API key</a>
+                <a class="btn-outline" href="mailto:api@foodbot.ng?subject=FoodBot API onboarding">Email the API team</a>
+            </div>
+        </section>
     </div>
-</section>
+</div>
