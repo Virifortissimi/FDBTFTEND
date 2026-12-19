@@ -207,4 +207,21 @@ describe('RecipeChatPageComponent typing', () => {
         expect(protein + fat + carbs).toBeCloseTo(100, 0);
         expect(page.getMacroPercentage({ ...recipe, nutrition: '{}' }, 'carbs')).toBe(0);
     });
+
+    it('keeps screen-reader live regions inside the chat so the page itself never scrolls', fakeAsync(() => {
+        const fixture = setup([]);
+        messages.set([message('A typed reply that gets a live region.', 'Chef Kora', '2026-01-01T10:00:00Z')]);
+        fixture.detectChanges();
+        flush();
+        fixture.detectChanges();
+
+        const root = fixture.nativeElement as HTMLElement;
+        const area = root.querySelector('.chat-scroll-area') as HTMLElement;
+        const live = Array.from(root.querySelectorAll('.fb-typewriter .sr-only')) as HTMLElement[];
+        expect(live.length).toBeGreaterThan(0);
+        for (const region of live) {
+            expect(getComputedStyle(region).position).toBe('absolute');
+            expect(area.contains(region.offsetParent)).toBeTrue();
+        }
+    }));
 });

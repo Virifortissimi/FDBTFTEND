@@ -1059,6 +1059,9 @@
 /* Chat replies that type themselves out (fb-typewriter), shared by every chat. */
 .fb-typewriter {
     white-space: pre-wrap;
+    /* Contains the absolutely positioned .sr-only live region. Without a positioned ancestor
+       it escaped the chat's scroll area and made the whole page scroll. */
+    position: relative;
 }
 
 .fb-typewriter.is-typing::after {

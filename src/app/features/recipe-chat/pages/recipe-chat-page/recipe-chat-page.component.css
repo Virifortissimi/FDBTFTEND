@@ -8,6 +8,7 @@
    the signed-in shell there is no navbar, and below 1024px the shell's mobile top
    bar (2.8rem button + 2rem padding + 1px border) sits above the page instead. */
 .chat-wrapper {
+    position: relative;
     --chat-offset: var(--public-chrome-height);
     margin-top: var(--chat-offset);
     height: calc(100vh - var(--chat-offset));
@@ -108,4 +109,9 @@
     padding: 0.625rem 0.875rem;
     border-radius: var(--radius);
     background: var(--surface-subtle);
+}
+
+/* Keeps absolutely positioned children (screen-reader live regions) inside the scroll area. */
+.chat-scroll-area {
+    position: relative;
 }
