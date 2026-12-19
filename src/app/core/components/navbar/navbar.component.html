@@ -110,7 +110,9 @@
         </svg>
       </button>
 
-      <fb-settings-panel *ngIf="settingsOpen" (close)="settingsOpen = false"></fb-settings-panel>
+      @defer (when settingsOpen) {
+        <fb-settings-panel *ngIf="settingsOpen" (close)="settingsOpen = false"></fb-settings-panel>
+      }
     </div>
 
     <!-- Mobile Hamburger -->

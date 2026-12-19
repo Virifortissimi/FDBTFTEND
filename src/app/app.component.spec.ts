@@ -1,32 +1,32 @@
 import { signal } from '@angular/core';
-import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
+import { ComponentFixture, DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 import { AppComponent } from './app.component';
 import { AuthService } from './core/services/auth.service';
 import { UserService } from './core/services/user.service';
 import { AiCoachService } from './core/services/ai-coach.service';
 import { SeoService } from './core/services/seo.service';
-import { TYPEWRITER_REDUCED_MOTION } from './shared/components/typewriter/typewriter.component';
 
-describe('AppComponent AI coach typing', () => {
-    let ask: jasmine.Spy;
-
-    function setup(): ComponentFixture<AppComponent> {
-        ask = jasmine.createSpy('ask').and.resolveTo('Swap white rice for ofada rice to add fibre.');
+describe('AppComponent lazy shell parts', () => {
+    function setup(user: object | null): ComponentFixture<AppComponent> {
         TestBed.configureTestingModule({
             imports: [AppComponent],
+            deferBlockBehavior: DeferBlockBehavior.Manual,
             providers: [
                 provideRouter([]),
-                { provide: TYPEWRITER_REDUCED_MOTION, useValue: () => false },
+                provideHttpClient(),
+                provideHttpClientTesting(),
                 {
                     provide: AuthService, useValue: {
-                        user: signal({ id: 'u1', fullName: 'Ada Test', email: 'ada@example.com' }),
+                        user: signal(user), token: signal(null),
                         initialized: signal(true), sessionHint: signal(false), signOut: () => Promise.resolve()
                     }
                 },
                 { provide: UserService, useValue: { profile: signal({ name: 'Ada Test' }), getProfile: () => of(null), syncTimeZone: () => undefined } },
-                { provide: AiCoachService, useValue: { ask } },
+                { provide: AiCoachService, useValue: { ask: () => Promise.resolve('') } },
                 { provide: SeoService, useValue: { applyRouteDefaults: () => undefined } }
             ]
         });
@@ -36,45 +36,34 @@ describe('AppComponent AI coach typing', () => {
     }
 
     const root = (fixture: ComponentFixture<AppComponent>) => fixture.nativeElement as HTMLElement;
-    const replies = (fixture: ComponentFixture<AppComponent>) =>
-        Array.from(root(fixture).querySelectorAll('.coach-modal fb-typewriter')) as HTMLElement[];
-    const shown = (element: HTMLElement) => element.querySelector('.fb-typewriter__text')?.textContent ?? '';
-    const open = (fixture: ComponentFixture<AppComponent>) => {
+    /** Completes every deferred block on the page (coach window, signed-in shell, navbar settings). */
+    async function renderDeferred(fixture: ComponentFixture<AppComponent>): Promise<void> {
+        for (const block of await fixture.getDeferBlocks()) {
+            await block.render(DeferBlockState.Complete);
+        }
+        fixture.detectChanges();
+    }
+
+    it('loads the coach window only once the coach is opened', async () => {
+        const fixture = setup(null);
+        expect(root(fixture).querySelector('app-coach-modal')).toBeNull();
+
         (fixture.componentInstance as any).openCoachModal();
         fixture.detectChanges();
-    };
+        await renderDeferred(fixture);
 
-    it('types the greeting and replies, then shows them instantly when reopened', fakeAsync(() => {
-        const fixture = setup();
-        open(fixture);
+        expect(root(fixture).querySelector('app-coach-modal .coach-modal')).not.toBeNull();
+        expect(root(fixture).querySelector('.coach-modal fb-typewriter')).not.toBeNull();
+    });
 
-        const [greeting] = replies(fixture);
-        expect(greeting.classList).toContain('is-typing');
-        tick(3000);
-        flush();
-        expect(greeting.classList).not.toContain('is-typing');
+    it('renders the signed-in sidebar from its deferred shell', async () => {
+        const fixture = setup({ id: 'u1', fullName: 'Ada Test', email: 'ada@example.com' });
+        expect(root(fixture).querySelector('.app-sidebar')).toBeNull();
 
-        const app = fixture.componentInstance as any;
-        app.coachDraft = 'How do I eat more fibre?';
-        void app.sendCoachMessage();
-        fixture.detectChanges();
-        expect(root(fixture).querySelector('.coach-modal .typing-dots')).not.toBeNull();
-        // The user's own message is plain text, never typed.
-        expect(replies(fixture).length).toBe(1);
+        await renderDeferred(fixture);
 
-        tick();
-        fixture.detectChanges();
-        const reply = replies(fixture)[1];
-        expect(root(fixture).querySelector('.coach-modal .typing-dots')).toBeNull();
-        expect(reply.classList).toContain('is-typing');
-        tick(3000);
-        flush();
-        expect(shown(reply)).toBe('Swap white rice for ofada rice to add fibre.');
-
-        app.closeCoachModal();
-        fixture.detectChanges();
-        open(fixture);
-        expect(replies(fixture).every(element => !element.classList.contains('is-typing'))).toBeTrue();
-        expect(shown(replies(fixture)[1])).toBe('Swap white rice for ofada rice to add fibre.');
-    }));
+        expect(root(fixture).querySelector('app-shell .app-sidebar')).not.toBeNull();
+        expect(root(fixture).querySelector('app-shell router-outlet')).not.toBeNull();
+        expect(root(fixture).querySelector('.app-sidebar__profile-copy strong')?.textContent).toBe('Ada Test');
+    });
 });

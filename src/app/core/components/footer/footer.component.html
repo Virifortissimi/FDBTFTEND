@@ -7,7 +7,7 @@
         <div>
           <label class="form-label" for="footer-newsletter-email">Newsletter</label>
           <div class="flex gap-2">
-            <input id="footer-newsletter-email" [(ngModel)]="newsletterEmail" type="email" autocomplete="email" placeholder="Email address" class="form-input" style="flex: 1;">
+            <input id="footer-newsletter-email" [value]="newsletterEmail" (input)="newsletterEmail = $any($event.target).value" type="email" autocomplete="email" placeholder="Email address" class="form-input" style="flex: 1;">
             <button class="btn-dark" type="button" [disabled]="subscribing || !newsletterEmail.trim()" (click)="joinNewsletter()">
               {{ subscribing ? 'Joining...' : 'Join' }}
             </button>

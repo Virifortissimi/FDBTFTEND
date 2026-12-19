@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { CommunicationsService } from '../../services/communications.service';
@@ -10,7 +9,7 @@ import { COMPANY_LINKS, LEGAL_LINKS, PRODUCT_LINKS, RESOURCE_LINKS } from '../..
 import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
 @Component({
     selector: 'app-footer',
-    imports: [CommonModule, FormsModule, RouterLink, BrandLogoComponent],
+    imports: [CommonModule, RouterLink, BrandLogoComponent],
     templateUrl: './footer.component.html',
     styleUrl: './footer.component.css'
 })

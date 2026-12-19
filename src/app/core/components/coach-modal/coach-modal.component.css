@@ -1,0 +1,188 @@
+/* The AI coach window. Kept with the component so it loads only when the coach opens. */
+.coach-modal {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 5rem;
+    z-index: 44;
+    width: min(26rem, calc(100vw - 2rem));
+    height: min(38rem, calc(100vh - 8rem));
+    min-width: 20rem;
+    min-height: 18rem;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface-base);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-overlay);
+    overflow: hidden;
+    resize: both;
+}
+
+.coach-modal.is-maximized {
+    left: 50%;
+    top: 50%;
+    right: auto;
+    bottom: auto;
+    width: min(68rem, calc(100vw - 3rem));
+    height: min(48rem, calc(100vh - 3rem));
+    transform: translate(-50%, -50%);
+    resize: none;
+}
+
+.coach-modal.is-minimized {
+    height: auto;
+    min-height: 0;
+    resize: none;
+}
+
+.coach-modal__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    color: var(--ink-primary);
+    background: var(--surface-base);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.coach-modal__eyebrow {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--ink-secondary);
+}
+
+.coach-modal__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.coach-modal__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.coach-modal__icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    padding: 0;
+    background: transparent;
+    color: var(--ink-secondary);
+    transition: background 150ms, color 150ms;
+}
+
+.coach-modal__icon-btn:hover {
+    background: var(--surface-hover);
+    color: var(--ink-primary);
+}
+
+.coach-modal__icon-btn--danger:hover {
+    color: var(--color-error);
+    background: var(--color-error-tint);
+}
+
+.coach-modal__body {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+}
+
+.coach-modal__messages {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 1rem;
+    background: var(--surface-base);
+}
+
+.coach-bubble {
+    width: fit-content;
+    max-width: 88%;
+    margin-bottom: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-subtle);
+    color: var(--ink-primary);
+}
+
+.coach-bubble.is-user {
+    margin-left: auto;
+    border-color: var(--ink-primary);
+    background: var(--ink-primary);
+    color: var(--ink-inverse);
+}
+
+.coach-bubble p {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+}
+
+.coach-modal__composer {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border-top: 1px solid var(--border-subtle);
+    background: var(--surface-base);
+}
+
+.coach-modal__input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--ink-primary);
+    background: var(--surface-base);
+    resize: none;
+}
+
+.coach-modal__input:focus {
+    outline: none;
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px var(--accent-tint);
+}
+
+@media (max-width: 640px) {
+    .coach-modal {
+        right: 1rem;
+        left: 1rem;
+        width: auto;
+        bottom: 4.5rem;
+        height: min(70vh, 32rem);
+        min-width: 0;
+        resize: none;
+    }
+
+    .coach-modal.is-maximized {
+        top: 1rem;
+        right: 1rem;
+        left: 1rem;
+        bottom: 1rem;
+        width: auto;
+        height: calc(100vh - 2rem);
+        transform: none;
+    }
+
+    .coach-modal__composer {
+        grid-template-columns: 1fr;
+    }
+}

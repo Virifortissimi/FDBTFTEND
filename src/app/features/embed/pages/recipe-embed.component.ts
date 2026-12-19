@@ -6,6 +6,7 @@ import { foodbotLink, readEmbedOptions, reportEmbedHeight } from '../embed-host'
 /** Embeddable recipe card: one dish with its ingredients and method. */
 @Component({
   selector: 'app-recipe-embed',
+  styleUrls: ['./embed.css', './recipe-embed.component.css'],
   template: `
     <section class="fb-embed" [style.--fb-embed-accent]="options.accent">
       @if (recipe(); as r) {
