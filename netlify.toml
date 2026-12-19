@@ -6,6 +6,26 @@
   NODE_VERSION = "20"
   NPM_VERSION = "10"
 
+# App Links (Android) and Universal Links (iOS) verification files for the mobile app.
+# Both must be served as JSON, without a redirect, and never as the SPA's index.html.
+[[headers]]
+  for = "/.well-known/assetlinks.json"
+  [headers.values]
+    Content-Type = "application/json"
+    Cache-Control = "public, max-age=3600"
+
+[[headers]]
+  for = "/.well-known/apple-app-site-association"
+  [headers.values]
+    Content-Type = "application/json"
+    Cache-Control = "public, max-age=3600"
+
+# Keep /.well-known/* out of the SPA fallback below: a missing file is a 404, not the app.
+[[redirects]]
+  from = "/.well-known/*"
+  to = "/.well-known/:splat"
+  status = 200
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

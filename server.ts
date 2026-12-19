@@ -41,6 +41,15 @@ export function app(): express.Express {
       .send(`globalThis.__FOODBOT_CONFIG__ = ${JSON.stringify(runtimeConfig)};`);
   });
 
+  // App Links / Universal Links verification files for the mobile app. Served as JSON
+  // (apple-app-site-association has no extension) and never handed to the Angular engine.
+  server.use('/.well-known', express.static(join(browserDistFolder, '.well-known'), {
+    dotfiles: 'allow',
+    fallthrough: false,
+    maxAge: '1h',
+    setHeaders: (res) => res.setHeader('Content-Type', 'application/json'),
+  }));
+
   // Example Express Rest API endpoints
   // server.get('/api/**', (req, res) => { });
   // Serve static files from /browser
