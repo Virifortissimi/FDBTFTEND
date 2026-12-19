@@ -81,15 +81,6 @@
     font-weight: 600;
 }
 
-.chat-stream-caret {
-    color: var(--accent);
-    animation: chat-caret-blink 1s steps(2) infinite;
-}
-
-@keyframes chat-caret-blink {
-    50% { opacity: 0; }
-}
-
 .chat-action-card {
     margin-top: 0.75rem;
     padding-top: 0.75rem;

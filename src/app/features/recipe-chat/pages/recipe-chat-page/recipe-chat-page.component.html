@@ -50,8 +50,9 @@
             </div>
 
             <!-- Messages Loop -->
-            <div *ngFor="let msg of chatService.messages()" class="flex gap-3"
-                [class.flex-row-reverse]="msg.sender === userName()">
+            <div *ngFor="let msg of chatService.messages(); trackBy: trackMessage" class="flex gap-3"
+                [class.flex-row-reverse]="msg.sender === userName()"
+                [style.display]="isHeld(msg) ? 'none' : null">
 
                 <!-- Avatar -->
                 <div class="chat-avatar" [class.chat-avatar--user]="msg.sender === userName()" [class.chat-avatar--bot]="msg.sender !== userName()" aria-hidden="true">
@@ -64,10 +65,19 @@
                         [style.background]="msg.sender === userName() ? 'var(--surface-subtle)' : 'var(--surface-base)'"
                         [style.borderColor]="msg.sender === userName() ? 'var(--border-subtle)' : 'var(--border-default)'">
 
-                        <p style="white-space: pre-wrap; font-size: 0.9375rem;">{{ msg.content }}<span *ngIf="msg.streaming" class="chat-stream-caret" aria-hidden="true">▍</span></p>
+                        <p *ngIf="msg.sender === userName(); else botText" style="white-space: pre-wrap; font-size: 0.9375rem;">{{ msg.content }}</p>
+                        <!-- Replies type out; history and reduced motion show at once -->
+                        <ng-template #botText>
+                            <p style="font-size: 0.9375rem;">
+                                <fb-typewriter [text]="msg.content" [animate]="!reveal.isSettled(messageKey(msg))"
+                                    [streaming]="!!msg.streaming" [hold]="isHeld(msg)"
+                                    (progress)="onTypingProgress()" (done)="onReplyTyped(msg)"></fb-typewriter>
+                            </p>
+                        </ng-template>
 
                         <!-- Agent action card: writes only happen after the user confirms -->
-                        <div *ngIf="msg.action as action" class="chat-action-card" role="group" aria-label="Confirm action">
+                        <div *ngIf="cardsVisible(msg) && msg.action as action" class="chat-action-card" role="group" aria-label="Confirm action"
+                            [class.fb-fade-in]="reveal.wasTyped(messageKey(msg))">
                             <ng-container [ngSwitch]="action.state">
                                 <div *ngSwitchCase="'pending'" class="chat-action-buttons">
                                     <button type="button" class="btn-green btn-sm" (click)="confirmAction(action.actionId)">Confirm</button>
@@ -81,7 +91,8 @@
                         </div>
 
                         <!-- Recipe Result Card (if present) -->
-                        <div *ngIf="msg.recipe" class="mt-4 space-y-6">
+                        <div *ngIf="msg.recipe && cardsVisible(msg)" class="mt-4 space-y-6"
+                            [class.fb-fade-in]="reveal.wasTyped(messageKey(msg))">
                             <div class="card overflow-hidden" style="padding: 0;">
                                 <!-- Recipe Header with Image if available -->
                                 <div class="relative h-48 bg-[var(--surface-hover)]" *ngIf="msg.recipe.imageUrl">
@@ -197,10 +208,9 @@
             <!-- Typing Indicator -->
             <div *ngIf="chatService.isTyping()" class="flex gap-3">
                 <div class="chat-avatar chat-avatar--bot" aria-hidden="true">CK</div>
-                <div class="card" style="padding: 0.75rem 1rem;" aria-label="Chef Kora is typing">
-                    <div style="display: flex; align-items: center; justify-content: center;">
-                        <span class="w-5 h-5 border-2 border-[var(--green-100)] border-t-[var(--accent)] rounded-full animate-spin"></span>
-                    </div>
+                <div class="card" style="padding: 0.75rem 1rem;" role="status">
+                    <span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                    <span class="sr-only">Chef Kora is typing</span>
                 </div>
             </div>
         </div>

@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy, ViewChild, ElementRef, AfterViewChecked, 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { RecipeChatService, Recipe } from '../../services/recipe-chat.service';
+import { RecipeChatService, Recipe, RecipeChatMessage } from '../../services/recipe-chat.service';
 import { AuthService } from '../../../../core/services/auth.service';
 
 import { TooltipDirective } from '../../../../shared/directives/tooltip.directive';
@@ -11,10 +11,12 @@ import { EducationService } from '../../../../core/services/education.service';
 import { FeatureEducationCardComponent } from '../../../../shared/components/feature-education-card/feature-education-card.component';
 import { ToastService } from '../../../../core/services/toast.service';
 import { DayPlan, MealPlanService } from '../../../meal-planner/services/meal-plan.service';
+import { TypewriterComponent } from '../../../../shared/components/typewriter/typewriter.component';
+import { ChatRevealTracker } from '../../../../shared/components/typewriter/typewriter';
 
 @Component({
     selector: 'app-recipe-chat-page',
-    imports: [CommonModule, FormsModule, RouterLink, TooltipDirective, FeatureEducationCardComponent],
+    imports: [CommonModule, FormsModule, RouterLink, TooltipDirective, FeatureEducationCardComponent, TypewriterComponent],
     templateUrl: './recipe-chat-page.component.html',
     styleUrl: './recipe-chat-page.component.css'
 })
@@ -24,6 +26,8 @@ export class RecipeChatPageComponent implements OnInit, OnDestroy, AfterViewChec
     private readonly autoScrollThresholdPx = 120;
     private shouldStickToBottom = true;
     private pendingAutoScroll = true;
+    /** Which replies have been shown in full; only newer ones type out. */
+    readonly reveal = new ChatRevealTracker();
 
     userInput = '';
     userName = signal('');
@@ -67,6 +71,9 @@ export class RecipeChatPageComponent implements OnInit, OnDestroy, AfterViewChec
             this.userName.set(this.classicNames[randomIndex]);
         }
 
+        // Messages already here when the page opens are history: they render instantly.
+        this.reveal.settleAll(this.chatService.messages().map(message => this.messageKey(message)));
+
         this.chatService.startConnection();
 
         // Listen for connection status if service had it, but for now just a toast on start
@@ -102,6 +109,46 @@ export class RecipeChatPageComponent implements OnInit, OnDestroy, AfterViewChec
 
         const distanceFromBottom = container.scrollHeight - container.scrollTop - container.clientHeight;
         this.shouldStickToBottom = distanceFromBottom <= this.autoScrollThresholdPx;
+    }
+
+    /** Stable per message, so streamed updates keep the same row (and its typing state). */
+    messageKey(message: RecipeChatMessage): string {
+        return `${message.createdAt ?? ''}|${message.sender}`;
+    }
+
+    readonly trackMessage = (_index: number, message: RecipeChatMessage): string => this.messageKey(message);
+
+    /** Replies type one at a time: a later reply waits, hidden, until earlier ones finish. */
+    isHeld(message: RecipeChatMessage): boolean {
+        if (message.sender === this.userName()) {
+            return false;
+        }
+
+        const key = this.messageKey(message);
+        if (this.reveal.isSettled(key)) {
+            return false;
+        }
+
+        const replyKeys = this.chatService.messages()
+            .filter(item => item.sender !== this.userName())
+            .map(item => this.messageKey(item));
+        return this.reveal.firstUnsettled(replyKeys) !== key;
+    }
+
+    /** Recipe and action cards appear once the reply text has finished typing. */
+    cardsVisible(message: RecipeChatMessage): boolean {
+        return this.reveal.isSettled(this.messageKey(message));
+    }
+
+    onReplyTyped(message: RecipeChatMessage): void {
+        this.reveal.markTyped(this.messageKey(message));
+    }
+
+    /** Runs outside Angular while a reply types; follows it unless the user scrolled up. */
+    onTypingProgress(): void {
+        if (this.shouldStickToBottom) {
+            this.scrollToBottom();
+        }
     }
 
     parseJson(json: unknown): any {
