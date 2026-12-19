@@ -18,6 +18,9 @@ import { TooltipDirective } from '../../../../shared/directives/tooltip.directiv
 import { DashboardInsightCardComponent } from '../../components/insight-card/insight-card.component';
 import { WaterGoalComponent } from '../../../../shared/components/water-goal/water-goal.component';
 import { WaterGoalService } from '../../../../core/services/water-goal.service';
+import { CoachService } from '../../../../core/services/coach.service';
+import { EntitlementService } from '../../../../core/services/entitlement.service';
+import { CoachReviewCardComponent } from '../../../../shared/components/coach-review-card/coach-review-card.component';
 
 @Component({
     selector: 'app-dashboard-page',
@@ -28,7 +31,8 @@ import { WaterGoalService } from '../../../../core/services/water-goal.service';
         TooltipDirective,
         FeatureEducationCardComponent,
         SettingsPanelComponent,
-        WaterGoalComponent
+        WaterGoalComponent,
+        CoachReviewCardComponent
     ],
     templateUrl: './dashboard-page.component.html',
     styleUrl: './dashboard-page.component.css'
@@ -70,7 +74,9 @@ export class DashboardPageComponent implements OnInit {
         private shoppingListService: ShoppingListService,
         private subscriptionService: SubscriptionService,
         private authService: AuthService,
-        private waterGoalService: WaterGoalService
+        private waterGoalService: WaterGoalService,
+        public coachService: CoachService,
+        public entitlementService: EntitlementService
     ) { }
 
     ngOnInit(): void {
@@ -83,6 +89,8 @@ export class DashboardPageComponent implements OnInit {
         });
         this.badgeService.fetchBadges().subscribe();
         this.waterGoalService.load().subscribe({ error: () => undefined });
+        this.entitlementService.fetchEntitlements().subscribe({ error: () => undefined });
+        this.coachService.loadWeeklyReview().subscribe({ error: () => undefined });
     }
 
     private prefetchLikelyNextScreens(): void {

@@ -44,6 +44,7 @@ export const APP_SIDEBAR_LINKS: NavLink[] = [
   { label: 'Dashboard', icon: 'dashboard', link: '/dashboard', exact: true },
   ...PRODUCT_LINKS,
   { label: 'Pantry', icon: 'box', link: '/pantry' },
+  { label: 'Weekly review', icon: 'trend', link: '/coach' },
   { label: 'Courses', icon: 'graduation', link: '/learn/courses' },
   { label: 'Pricing', icon: 'sparkles', link: '/pricing' }
 ];
@@ -56,6 +57,7 @@ export const PRIVATE_PAGES: { prefix: string; title: string }[] = [
   { prefix: '/nutrition', title: 'Health Tracking' },
   { prefix: '/shopping-list', title: 'Shopping List' },
   { prefix: '/pantry', title: 'Pantry' },
+  { prefix: '/coach', title: 'Weekly Review' },
   { prefix: '/profile', title: 'Profile' },
   { prefix: '/onboarding', title: 'Set Up Your Profile' },
   { prefix: '/learn/courses', title: 'Courses' },

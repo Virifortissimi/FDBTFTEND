@@ -51,6 +51,12 @@
             </app-dashboard-insight-card>
         </section>
 
+        @if (coachService.weeklyReview() !== undefined && entitlementService.entitlements()) {
+            <app-coach-review-card [review]="coachService.weeklyReview() ?? null"
+                [mode]="entitlementService.entitlements()!.adaptiveCoachMode"
+                [upgradeMessage]="entitlementService.entitlements()!.adaptiveCoach.message"></app-coach-review-card>
+        }
+
         <section *ngIf="recentBadges.length > 0" class="dashboard-badge-celebrations">
             <div class="dashboard-badge-logo-strip" aria-label="Recently earned badges">
                 <button

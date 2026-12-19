@@ -46,6 +46,11 @@ export const routes: Routes = [
         canActivate: [authGuard, onboardingGuard]
     },
     {
+        path: 'coach',
+        loadComponent: () => import('./features/coach/pages/coach-page/coach-page.component').then(m => m.CoachPageComponent),
+        canActivate: [authGuard, onboardingGuard]
+    },
+    {
         path: 'shopping-list',
         loadChildren: () => import('./features/shopping-list/shopping-list.module').then(m => m.ShoppingListModule),
         canActivate: [authGuard, onboardingGuard],
