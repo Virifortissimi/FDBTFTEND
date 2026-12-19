@@ -191,4 +191,20 @@ describe('RecipeChatPageComponent typing', () => {
             expect(area.scrollHeight - area.scrollTop - area.clientHeight).toBeLessThanOrEqual(2);
         }));
     });
+
+    it('splits the calorie bar by the macros, not all into carbs', () => {
+        const fixture = setup([]);
+        const egusi: Recipe = { ...recipe, nutrition: '{"Calories":694,"Protein":"42g","Carbs":"10g","Fat":"54g"}' };
+        const page = fixture.componentInstance;
+
+        const protein = page.getMacroPercentage(egusi, 'protein');
+        const fat = page.getMacroPercentage(egusi, 'fat');
+        const carbs = page.getMacroPercentage(egusi, 'carbs');
+
+        expect(protein).toBeCloseTo(24.2, 1);
+        expect(fat).toBeCloseTo(70, 1);
+        expect(carbs).toBeCloseTo(5.8, 1);
+        expect(protein + fat + carbs).toBeCloseTo(100, 0);
+        expect(page.getMacroPercentage({ ...recipe, nutrition: '{}' }, 'carbs')).toBe(0);
+    });
 });

@@ -171,12 +171,12 @@
                                         <h4 class="chat-section-title">Where the calories come from</h4>
                                         <div
                                             class="h-2 w-full bg-[var(--surface-hover)] rounded overflow-hidden flex">
-                                            <div [style.width.%]="getMacroPercentage(msg.recipe, parseJson(msg.recipe.nutrition).Protein)"
+                                            <div [style.width.%]="getMacroPercentage(msg.recipe, 'protein')"
                                                 style="background: var(--chart-1);" [appTooltip]="'Protein Calories'">
                                             </div>
-                                            <div [style.width.%]="getMacroPercentage(msg.recipe, parseJson(msg.recipe.nutrition).Fat)"
+                                            <div [style.width.%]="getMacroPercentage(msg.recipe, 'fat')"
                                                 style="background: var(--chart-3);" [appTooltip]="'Fat Calories'"></div>
-                                            <div [style.width.%]="100 - getMacroPercentage(msg.recipe, parseJson(msg.recipe.nutrition).Protein) - getMacroPercentage(msg.recipe, parseJson(msg.recipe.nutrition).Fat)"
+                                            <div [style.width.%]="getMacroPercentage(msg.recipe, 'carbs')"
                                                 style="background: var(--chart-4);" [appTooltip]="'Carb Calories'"></div>
                                         </div>
                                         <div class="flex gap-4 mt-3 justify-center">

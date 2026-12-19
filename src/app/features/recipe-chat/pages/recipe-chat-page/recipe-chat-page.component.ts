@@ -200,20 +200,24 @@ export class RecipeChatPageComponent implements OnInit, OnDestroy, AfterViewChec
         return '';
     }
 
-    getMacroPercentage(recipe: Recipe, value: string): number {
-        const nutrition = this.parseJson(recipe.nutrition);
-        const calories = parseFloat(String(nutrition.Calories || 0));
-        if (calories === 0) return 0;
-
-        const v = parseFloat(value);
-        const label = value.toLowerCase();
-
-        // Approx conversion: 1g protein = 4kcal, 1g carb = 4kcal, 1g fat = 9kcal
-        if (label.includes('protein')) return Math.round((v * 4 / calories) * 100);
-        if (label.includes('carb')) return Math.round((v * 4 / calories) * 100);
-        if (label.includes('fat')) return Math.round((v * 9 / calories) * 100);
-
-        return 0;
+    /**
+     * Share of the recipe's macro calories (protein and carbs 4 kcal/g, fat 9 kcal/g) for one
+     * nutrient, so the three bar segments always add up to 100%. The old version looked for the
+     * word "protein"/"fat" inside the value ("42g"), never found it, and drew the whole bar as carbs.
+     */
+    getMacroPercentage(recipe: Recipe, macro: 'protein' | 'carbs' | 'fat'): number {
+        const nutrition = this.parseJson(recipe.nutrition) ?? {};
+        const grams = (value: unknown) => {
+            const parsed = parseFloat(String(value ?? 0));
+            return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+        };
+        const kcal = {
+            protein: grams(nutrition.Protein) * 4,
+            carbs: grams(nutrition.Carbs) * 4,
+            fat: grams(nutrition.Fat) * 9
+        };
+        const total = kcal.protein + kcal.carbs + kcal.fat;
+        return total > 0 ? Math.round((kcal[macro] / total) * 1000) / 10 : 0;
     }
 
     openSaveRecipeModal(recipe: Recipe): void {
