@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 
 /**
  * FoodBot wordmark drawn in code so it follows the design tokens
- * (sage mark, ink text) in both light and dark mode.
+ * (sage mark, ink text).
  *
  * variant="full": mark + "FoodBot" text, exposed to assistive tech as "FoodBot".
  * variant="mark": the square mark only, decorative (the caller shows the name).

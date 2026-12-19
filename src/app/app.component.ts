@@ -7,7 +7,6 @@ import { NavbarComponent } from './core/components/navbar/navbar.component';
 import { FooterComponent } from './core/components/footer/footer.component';
 import { ToastContainerComponent } from './shared/components/toast-container/toast-container.component';
 import { AuthService } from './core/services/auth.service';
-import { ThemeService } from './core/services/theme.service';
 import { ToastService } from './core/services/toast.service';
 import { UserService } from './core/services/user.service';
 import { environment } from '../environments/environment';
@@ -69,14 +68,12 @@ export class AppComponent {
   constructor(
     private router: Router,
     private authService: AuthService,
-    private themeService: ThemeService,
     private userService: UserService,
     private toastService: ToastService,
     private aiCoachService: AiCoachService,
     private seoService: SeoService,
     @Inject(PLATFORM_ID) private platformId: object
   ) {
-    this.themeService.init();
     // Use the address bar on first load so embeds never flash the full site while the router starts.
     this.currentUrl.set(isPlatformBrowser(this.platformId) ? window.location.pathname + window.location.search : this.router.url);
 
