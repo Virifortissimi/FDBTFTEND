@@ -23,9 +23,11 @@ import { ChatRevealTracker } from '../../../../shared/components/typewriter/type
 
 export class RecipeChatPageComponent implements OnInit, OnDestroy, AfterViewChecked {
     @ViewChild('scrollContainer') private scrollContainer!: ElementRef;
-    private readonly autoScrollThresholdPx = 120;
+    private readonly autoScrollThresholdPx = 48;
     private shouldStickToBottom = true;
     private pendingAutoScroll = true;
+    /** Content height at the last check: we only follow the bottom when content grows. */
+    private lastScrollHeight = 0;
     /** Which replies have been shown in full; only newer ones type out. */
     readonly reveal = new ChatRevealTracker();
 
@@ -84,9 +86,29 @@ export class RecipeChatPageComponent implements OnInit, OnDestroy, AfterViewChec
         this.chatService.stopConnection();
     }
 
+    /**
+     * Runs after every change detection, including the ones a scroll event triggers. Scrolling
+     * to the bottom here unconditionally snapped the user back while they tried to scroll up,
+     * so we only follow when the content actually grew (new message, card, typed text).
+     */
     ngAfterViewChecked() {
-        if (this.pendingAutoScroll || this.shouldStickToBottom) {
+        const container = this.scrollContainer?.nativeElement as HTMLDivElement | undefined;
+        if (!container) {
+            return;
+        }
+
+        const grew = container.scrollHeight > this.lastScrollHeight;
+        this.lastScrollHeight = container.scrollHeight;
+        if (this.pendingAutoScroll || (this.shouldStickToBottom && grew)) {
             this.scrollToBottom();
+            this.pendingAutoScroll = false;
+        }
+    }
+
+    /** Scrolling up with the wheel stops following at once, before any distance check. */
+    onWheel(event: WheelEvent): void {
+        if (event.deltaY < 0) {
+            this.shouldStickToBottom = false;
             this.pendingAutoScroll = false;
         }
     }

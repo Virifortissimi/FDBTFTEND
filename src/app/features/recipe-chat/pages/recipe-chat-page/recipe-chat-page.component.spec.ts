@@ -147,4 +147,48 @@ describe('RecipeChatPageComponent typing', () => {
         expect(dots!.children.length).toBe(3);
         expect(root(fixture).textContent).toContain('Chef Kora is typing');
     });
+
+    describe('scrolling', () => {
+        function scrollArea(fixture: ComponentFixture<RecipeChatPageComponent>): HTMLDivElement {
+            const area = (fixture.nativeElement as HTMLElement).querySelector('.chat-scroll-area') as HTMLDivElement;
+            area.style.flex = 'none';
+            area.style.height = '200px';
+            return area;
+        }
+
+        function longHistory(): RecipeChatMessage[] {
+            return Array.from({ length: 30 }, (_, i) =>
+                message(`Message number ${i} with enough words to take up a line.`, i % 2 ? USER : 'Chef Kora', `2026-01-01T10:${String(i).padStart(2, '0')}:00Z`));
+        }
+
+        it('does not pull the user back down when they scroll up', fakeAsync(() => {
+            const fixture = setup(longHistory());
+            const area = scrollArea(fixture);
+            fixture.detectChanges();
+            flush();
+
+            area.dispatchEvent(new WheelEvent('wheel', { deltaY: -120 }));
+            area.scrollTop = 0;
+            area.dispatchEvent(new Event('scroll'));
+            fixture.detectChanges();
+            fixture.detectChanges();
+
+            expect(area.scrollTop).toBe(0);
+        }));
+
+        it('still follows new messages while the user is at the bottom', fakeAsync(() => {
+            const fixture = setup(longHistory());
+            const area = scrollArea(fixture);
+            fixture.detectChanges();
+            area.scrollTop = area.scrollHeight;
+            area.dispatchEvent(new Event('scroll'));
+            fixture.detectChanges();
+
+            messages.set([...messages(), message('A brand new reply.', USER, '2026-01-01T11:00:00Z')]);
+            fixture.detectChanges();
+            flush();
+
+            expect(area.scrollHeight - area.scrollTop - area.clientHeight).toBeLessThanOrEqual(2);
+        }));
+    });
 });
