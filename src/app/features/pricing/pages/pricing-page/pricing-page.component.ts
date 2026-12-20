@@ -42,12 +42,14 @@ export class PricingPageComponent implements OnInit {
     'Unlimited recipe chat',
     '10 shopping lists a month',
     'Advanced analytics and the AI coach',
+    'Try photo meal logging (3 photos)',
     'Full learning library'
   ];
   coachFeatures = [
     'Unlimited meal plans and shopping lists',
     'Unlimited recipes and recipe chat',
     'Full AI coach access',
+    'Photo meal logging, 50 a day',
     'Dedicated support',
     'API access by approval'
   ];
@@ -59,6 +61,7 @@ export class PricingPageComponent implements OnInit {
     { feature: 'Saved recipes', free: '10', pro: '50', coach: 'Unlimited' },
     { feature: 'Recipe chat', free: '10/day, 200/month', pro: 'Unlimited', coach: 'Unlimited' },
     { feature: 'AI coach', free: 'No', pro: 'Limited', coach: 'Full' },
+    { feature: 'Photo meal logging', free: 'No', pro: '3 tries', coach: '50/day' },
     { feature: 'Shopping lists', free: '1/month', pro: '3/week, 10/month', coach: 'Unlimited' },
     { feature: 'Shopping list editing', free: 'Unlimited', pro: 'Unlimited', coach: 'Unlimited' },
     { feature: 'Dashboard analytics', free: 'Basic', pro: 'Advanced', coach: 'Coach-grade' },
