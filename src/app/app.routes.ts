@@ -1,11 +1,13 @@
 import { Routes } from '@angular/router';
-import { HomePageComponent } from './features/home/pages/home-page/home-page.component';
 import { onboardingGuard } from './core/guards/onboarding.guard';
 import { authGuard } from './core/guards/auth.guard';
 import { fallbackRouteGuard } from './core/guards/fallback-route.guard';
 
+// The landing page is lazy too: it is prerendered, so its HTML shows before this chunk arrives.
+const loadHomePage = () => import('./features/home/pages/home-page/home-page.component').then(m => m.HomePageComponent);
+
 export const routes: Routes = [
-    { path: '', component: HomePageComponent, canActivate: [onboardingGuard] },
+    { path: '', loadComponent: loadHomePage, canActivate: [onboardingGuard] },
     {
         path: 'onboarding',
         loadComponent: () => import('./features/auth/pages/onboarding/onboarding-page.component').then(m => m.OnboardingPageComponent),
@@ -72,5 +74,5 @@ export const routes: Routes = [
     { path: 'legal', loadComponent: () => import('./features/corporate/pages/legal-page/legal-page.component').then(m => m.LegalPageComponent) },
     { path: 'privacy-policy', loadComponent: () => import('./features/corporate/pages/legal-page/legal-page.component').then(m => m.LegalPageComponent) },
     { path: 'terms-of-service', loadComponent: () => import('./features/corporate/pages/legal-page/legal-page.component').then(m => m.LegalPageComponent) },
-    { path: '**', canActivate: [fallbackRouteGuard], component: HomePageComponent }
+    { path: '**', canActivate: [fallbackRouteGuard], loadComponent: loadHomePage }
 ];

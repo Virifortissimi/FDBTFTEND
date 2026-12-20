@@ -48,7 +48,7 @@ describe('AuthService', () => {
   });
 
   it('should fetch and persist auth public key metadata', async () => {
-    const promise = (service as any).getAuthPublicKey();
+    const promise = (await (service as any).payloadEncryption()).getAuthPublicKey();
     await settle(); // the service checks its cache asynchronously before it calls the API
 
     const request = httpMock.expectOne(`${environment.apiUrl}/auth/public-key?platform=web`);
@@ -68,7 +68,7 @@ describe('AuthService', () => {
   it('should reuse persisted auth public key while it is valid', async () => {
     localStorage.setItem(publicKeyCacheKey, JSON.stringify(validPublicKey));
 
-    const publicKey = await (service as any).getAuthPublicKey();
+    const publicKey = await (await (service as any).payloadEncryption()).getAuthPublicKey();
 
     expect(publicKey).toEqual({
       ...validPublicKey,
@@ -82,7 +82,7 @@ describe('AuthService', () => {
   it('should clear malformed persisted auth public key and refetch', async () => {
     localStorage.setItem(publicKeyCacheKey, '{not-json');
 
-    const promise = (service as any).getAuthPublicKey();
+    const promise = (await (service as any).payloadEncryption()).getAuthPublicKey();
     await settle(); // the service checks its cache asynchronously before it calls the API
 
     const request = httpMock.expectOne(`${environment.apiUrl}/auth/public-key?platform=web`);

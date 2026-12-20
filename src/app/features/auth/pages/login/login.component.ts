@@ -9,7 +9,7 @@ import { ToastService } from '../../../../core/services/toast.service';
     selector: 'app-login',
     imports: [CommonModule, ReactiveFormsModule, RouterLink],
     templateUrl: './login.component.html',
-    styleUrl: './login.component.css'
+    styleUrls: ['../auth-layout.css', './login.component.css']
 })
 export class LoginComponent implements OnInit {
   loginForm: FormGroup;

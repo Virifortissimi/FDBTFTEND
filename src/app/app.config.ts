@@ -1,10 +1,9 @@
-import { APP_INITIALIZER, ApplicationConfig, isDevMode } from '@angular/core';
+import { APP_INITIALIZER, ApplicationConfig } from '@angular/core';
 import { provideRouter, withInMemoryScrolling, withPreloading } from '@angular/router';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { serverTimeoutInterceptor } from './core/interceptors/server-timeout.interceptor';
-import { provideServiceWorker } from '@angular/service-worker';
 import { provideClientHydration } from '@angular/platform-browser';
 import { AuthService } from './core/services/auth.service';
 import { DeviceModeService } from './core/services/device-mode.service';
@@ -13,6 +12,7 @@ import { AuthAwarePreloadingStrategy } from './core/services/auth-aware-preloadi
 import { provideErrorReporting } from './core/observability/error-reporting';
 import { provideApiConfiguration } from './core/api/generated/api-configuration';
 import { apiRootUrl } from './core/api/api-client';
+import { provideServiceWorkerRegistration } from './core/services/service-worker-registration';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -45,9 +45,7 @@ export const appConfig: ApplicationConfig = {
       deps: [DeviceModeService],
       useFactory: (deviceModeService: DeviceModeService) => () => deviceModeService.initialize()
     },
-    provideServiceWorker('ngsw-worker.js', {
-        enabled: !isDevMode(),
-        registrationStrategy: 'registerWhenStable:30000'
-    }), provideClientHydration()
-]
+    provideServiceWorkerRegistration(),
+    provideClientHydration()
+  ]
 };

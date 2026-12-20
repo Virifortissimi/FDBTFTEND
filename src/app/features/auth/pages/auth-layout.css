@@ -1,0 +1,33 @@
+/* Shared by the login and register pages. Kept with them so other pages never load it. */
+/* Login and register share one centred container that lines up with the navbar
+   (same --page-max and 2rem side padding): photo column on the left, form on the right. */
+.auth-layout {
+    min-height: 100vh;
+    max-width: var(--page-max);
+    margin: 0 auto;
+    padding: calc(var(--public-chrome-height) + 2.5rem) 1.5rem 3rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 4rem;
+    background: var(--surface-base);
+}
+.auth-aside { display: none; }
+.auth-main { display: flex; justify-content: center; }
+.auth-main > div { width: 100%; max-width: 26rem; }
+.auth-link { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 1024px) {
+    .auth-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; padding-left: 2rem; padding-right: 2rem; }
+    .auth-aside { display: grid; gap: 1.25rem; align-content: center; }
+    .auth-main { justify-content: flex-end; }
+    .auth-aside__photo {
+        width: 100%;
+        aspect-ratio: 4 / 5;
+        max-height: calc(100vh - var(--public-chrome-height) - 13rem);
+        min-height: 22rem;
+        object-fit: cover;
+        border-radius: var(--radius);
+        background: var(--surface-subtle);
+    }
+    .auth-aside__copy { display: grid; gap: 0.5rem; max-width: 30rem; }
+}

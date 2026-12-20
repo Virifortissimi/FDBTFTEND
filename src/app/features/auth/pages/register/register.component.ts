@@ -9,7 +9,7 @@ import { ToastService } from '../../../../core/services/toast.service';
     selector: 'app-register',
     imports: [CommonModule, ReactiveFormsModule, RouterLink],
     templateUrl: './register.component.html',
-    styleUrls: ['./register.component.css']
+    styleUrls: ['../auth-layout.css', './register.component.css']
 })
 export class RegisterComponent {
   registerForm: FormGroup;

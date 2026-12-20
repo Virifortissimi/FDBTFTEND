@@ -27,7 +27,13 @@
               "src/manifest.webmanifest",
               "src/robots.txt",
               "src/sitemap.xml",
-              "src/embed.js"
+              "src/embed.js",
+              {
+                "glob": "**/*",
+                "input": "src/.well-known",
+                "output": ".well-known",
+                "ignore": ["README.md"]
+              }
             ],
             "styles": [
               "src/styles.css"

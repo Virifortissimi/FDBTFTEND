@@ -12,6 +12,7 @@ import { foodbotLink, readEmbedOptions, reportEmbedHeight } from '../embed-host'
 @Component({
   selector: 'app-calculator-embed',
   imports: [FormsModule],
+  styleUrls: ['./embed.css', './calculator-embed.component.css'],
   template: `
     <section class="fb-embed" [style.--fb-embed-accent]="options.accent">
       <header class="fb-embed__header">

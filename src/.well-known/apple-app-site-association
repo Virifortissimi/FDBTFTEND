@@ -1,0 +1,85 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": [
+          "REPLACE_WITH_APPLE_TEAM_ID.com.foodbot.app"
+        ],
+        "components": [
+          {
+            "/": "/app"
+          },
+          {
+            "/": "/app/dashboard"
+          },
+          {
+            "/": "/app/chat"
+          },
+          {
+            "/": "/app/log"
+          },
+          {
+            "/": "/app/plan"
+          },
+          {
+            "/": "/app/plan/day/*"
+          },
+          {
+            "/": "/app/shop"
+          },
+          {
+            "/": "/app/profile"
+          },
+          {
+            "/": "/app/pricing"
+          },
+          {
+            "/": "/app/recipes"
+          },
+          {
+            "/": "/app/recipes/*"
+          },
+          {
+            "/": "/app/coach"
+          },
+          {
+            "/": "/app/pantry"
+          },
+          {
+            "/": "/app/weekly-review"
+          },
+          {
+            "/": "/app/learn"
+          },
+          {
+            "/": "/app/learn/courses/*"
+          },
+          {
+            "/": "/app/learn/lessons/*"
+          }
+        ],
+        "appID": "REPLACE_WITH_APPLE_TEAM_ID.com.foodbot.app",
+        "paths": [
+          "/app",
+          "/app/dashboard",
+          "/app/chat",
+          "/app/log",
+          "/app/plan",
+          "/app/plan/day/*",
+          "/app/shop",
+          "/app/profile",
+          "/app/pricing",
+          "/app/recipes",
+          "/app/recipes/*",
+          "/app/coach",
+          "/app/pantry",
+          "/app/weekly-review",
+          "/app/learn",
+          "/app/learn/courses/*",
+          "/app/learn/lessons/*"
+        ]
+      }
+    ]
+  }
+}

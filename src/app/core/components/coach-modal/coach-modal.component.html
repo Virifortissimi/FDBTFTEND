@@ -1,0 +1,108 @@
+<section
+  *ngIf="isOpen"
+  class="coach-modal"
+  [class.is-minimized]="minimized()"
+  [class.is-maximized]="maximized()">
+  <header class="coach-modal__header">
+    <div>
+      <h2 class="coach-modal__title">AI coach</h2>
+    </div>
+    <div class="coach-modal__actions">
+      <button
+        type="button"
+        class="coach-modal__icon-btn"
+        [attr.aria-label]="minimized() ? 'Restore coach window' : 'Minimize coach window'"
+        [title]="minimized() ? 'Restore' : 'Minimize'"
+        (click)="toggleMinimize()">
+        <svg *ngIf="!minimized()" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+          viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M5 12h14" />
+        </svg>
+        <svg *ngIf="minimized()" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+          viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+          <path d="M16 3h3a2 2 0 0 1 2 2v3" />
+          <path d="M8 21H5a2 2 0 0 1-2-2v-3" />
+          <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="coach-modal__icon-btn"
+        [attr.aria-label]="maximized() ? 'Restore coach size' : 'Enlarge coach window'"
+        [title]="maximized() ? 'Restore size' : 'Enlarge'"
+        (click)="toggleMaximize()">
+        <svg *ngIf="!maximized()" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+          viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M15 3h6v6" />
+          <path d="M9 21H3v-6" />
+          <path d="M21 3l-7 7" />
+          <path d="M3 21l7-7" />
+        </svg>
+        <svg *ngIf="maximized()" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+          viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+          <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+          <path d="M3 8l6-6" />
+          <path d="M21 16l-6 6" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="coach-modal__icon-btn coach-modal__icon-btn--danger"
+        aria-label="Close coach window"
+        title="Close"
+        (click)="close()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div *ngIf="!minimized()" class="coach-modal__body">
+    <div #coachMessagesEl class="coach-modal__messages">
+      <div
+        *ngFor="let message of messages(); trackBy: trackMessage"
+        class="coach-bubble"
+        [class.is-user]="message.role === 'user'">
+        <p *ngIf="message.role === 'user'; else coachReply">{{ message.content }}</p>
+        <ng-template #coachReply>
+          <p>
+            <fb-typewriter [text]="message.content" [animate]="!reveal.isSettled(messageKey(message))"
+              (progress)="followReply(coachMessagesEl)"
+              (done)="reveal.markTyped(messageKey(message))"></fb-typewriter>
+          </p>
+        </ng-template>
+      </div>
+
+      <div *ngIf="sending()" class="coach-bubble" role="status">
+        <span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="sr-only">The AI coach is typing</span>
+      </div>
+    </div>
+
+    <div class="coach-modal__composer">
+      <textarea
+        [value]="draft"
+        (input)="draft = $any($event.target).value"
+        rows="3"
+        class="coach-modal__input"
+        placeholder="Ask about meals, macros or habits"
+        (keydown)="onComposerKeydown($event)"></textarea>
+      <button
+        type="button"
+        class="btn-green"
+        [disabled]="sending() || !draft.trim()"
+        (click)="send()">
+        {{ sending() ? 'Sending...' : 'Send' }}
+      </button>
+    </div>
+  </div>
+</section>
