@@ -16,8 +16,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const tomlPath = path.join(root, 'netlify.toml');
 const routesPath = path.join(root, 'src', 'app', 'app.routes.ts');
 
-/** The production API. Change it here (and run --write) if the API moves. */
-export const API_ORIGINS = ['https://foodbot-api-latest.onrender.com', 'wss://foodbot-api-latest.onrender.com'];
+/** The production API (api.foodbot.ng, the custom domain in front of Render). If FOODBOT_API_URL points the app elsewhere, add that origin here and run --write. */
+export const API_ORIGINS = ['https://api.foodbot.ng', 'wss://api.foodbot.ng'];
 
 /**
  * Hosts error reports are sent to. Empty while Sentry has no DSN; when a DSN is set in runtime
