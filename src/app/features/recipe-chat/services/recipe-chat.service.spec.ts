@@ -162,6 +162,42 @@ describe('RecipeChatService turns', () => {
         expect(bot()[0]).toEqual(jasmine.objectContaining({ content: 'Okra soup is quick to make.', stopped: false, streaming: false }));
     }));
 
+    it('ends the turn on TurnComplete before the call returns', fakeAsync(() => {
+        void service.sendMessage(USER, 'Egusi?');
+        hub.emit('ReceiveDelta', 's1', 'm1', 'Egusi is');
+        hub.emit('ReceiveMessage', 'Chef Kora', 'Egusi is a melon-seed soup.');
+        hub.emit('TurnComplete', 's1', 'm1', 'length');
+        flush();
+
+        expect(service.isTyping()).toBeFalse();
+        expect(bot()[0]).toEqual(jasmine.objectContaining({ sender: 'Chef Kora', content: 'Egusi is a melon-seed soup.', streaming: false }));
+        expect(bot()[0].stopped).toBeFalsy();
+        tick(TIMEOUT * 2);
+        expect(bot()[0].stopped).toBeFalsy();
+        hub.last.resolve('session-1');
+        flush();
+    }));
+
+    it('shows a stopped turn when TurnComplete reports an error with no reply', fakeAsync(() => {
+        void service.sendMessage(USER, 'Ofada?');
+        hub.emit('TurnComplete', 's1', '', 'error');
+        flush();
+
+        expect(service.isTyping()).toBeFalse();
+        expect(bot()[0]).toEqual(jasmine.objectContaining({ content: '', stopped: true }));
+        hub.last.resolve('session-1');
+        flush();
+    }));
+
+    it('labels streamed text as Chef Kora', fakeAsync(() => {
+        void service.sendMessage(USER, 'Akara?');
+        hub.emit('ReceiveDelta', 's1', 'm1', 'Akara');
+        expect(bot()[0].sender).toBe('Chef Kora');
+        hub.emit('TurnComplete', 's1', 'm1', 'complete');
+        hub.last.resolve('session-1');
+        flush();
+    }));
+
     it('ends a normal turn without marking anything stopped', fakeAsync(() => {
         void service.sendMessage(USER, 'Plantain?');
         hub.emit('ReceiveMessage', 'Chef Kora', 'Fry it.');

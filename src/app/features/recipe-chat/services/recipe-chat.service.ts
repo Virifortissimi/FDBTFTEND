@@ -143,7 +143,7 @@ export class RecipeChatService {
                     const current = this.messages()[index];
                     this.updateMessage(index, { content: current.content + chunk, streaming: true, stopped: false }, false);
                 } else {
-                    this.appendMessage({ sender: 'Chef Ada', content: chunk, streamId: messageId, streaming: true }, false);
+                    this.appendMessage({ sender: 'Chef Kora', content: chunk, streamId: messageId, streaming: true }, false);
                 }
             });
 
@@ -155,7 +155,7 @@ export class RecipeChatService {
             this.hubConnection.on('ConfirmAction', (action: { actionId: string; tool: string; summary: string; expiresAt: string }) => {
                 this.isTyping.set(false);
                 this.appendMessage({
-                    sender: 'Chef Ada',
+                    sender: 'Chef Kora',
                     content: action.summary,
                     action: { actionId: action.actionId, tool: action.tool, summary: action.summary, expiresAt: action.expiresAt, state: 'pending' }
                 });
@@ -176,6 +176,11 @@ export class RecipeChatService {
 
             this.hubConnection.on('ReceiveMode', (_sessionId: string, mode: string) => {
                 this.mode.set(mode === 'basic' ? 'basic' : 'agent');
+            });
+
+            // Always the last event of a turn: whatever the reason, the turn is over.
+            this.hubConnection.on('TurnComplete', (_sessionId: string, _messageId: string, reason: string) => {
+                void this.completeTurn(this.turnId, reason);
             });
 
             this.hubConnection.on('ReceiveRecipe', (recipe: BackendRecipe) => {
@@ -335,6 +340,33 @@ export class RecipeChatService {
 
         this.turnActive = false;
         this.clearWatchdog();
+    }
+
+    /**
+     * The server's TurnComplete. The final text (already tidied if the reply was cut short) has
+     * arrived by now, so the turn ends cleanly; only an error with no reply is shown as stopped.
+     */
+    private async completeTurn(turn: number, reason: string): Promise<void> {
+        await this.assistantRenderQueue;
+        if (turn !== this.turnId || !this.turnActive) {
+            return;
+        }
+
+        const failed = reason === 'error' || reason === 'provider_error';
+        const hasReply = this.messages().some(message => message.streaming) || !this.isTyping();
+        if (failed && !hasReply) {
+            this.stopTurn(turn, true);
+            return;
+        }
+
+        this.turnActive = false;
+        this.clearWatchdog();
+        this.isTyping.set(false);
+        this.toolStatus.set(null);
+        const index = this.messages().findIndex(message => message.streaming);
+        if (index >= 0) {
+            this.updateMessage(index, { streaming: false });
+        }
     }
 
     /** Stops the typing indicator and keeps the text so far, marked as stopped. */

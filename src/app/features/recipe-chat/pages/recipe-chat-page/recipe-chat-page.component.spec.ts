@@ -121,17 +121,17 @@ describe('RecipeChatPageComponent typing', () => {
     it('keeps typing the same row as a streamed reply grows', fakeAsync(() => {
         const fixture = setup([]);
         const at = '2026-12-19T10:00:00.000Z';
-        messages.set([message('Doro wat is', 'Chef Ada', at, { streamId: 'm1', streaming: true })]);
+        messages.set([message('Doro wat is', 'Chef Kora', at, { streamId: 'm1', streaming: true })]);
         fixture.detectChanges();
         const first = typewriters(fixture)[0];
 
         tick(1200);
-        messages.set([message('Doro wat is a spicy Ethiopian stew.', 'Chef Ada', at, { streamId: 'm1', streaming: true })]);
+        messages.set([message('Doro wat is a spicy Ethiopian stew.', 'Chef Kora', at, { streamId: 'm1', streaming: true })]);
         fixture.detectChanges();
         expect(typewriters(fixture)[0]).toBe(first);
 
         tick(1200);
-        messages.set([message('Doro wat is a spicy Ethiopian stew.', 'Chef Ada', at, { streamId: 'm1', streaming: false })]);
+        messages.set([message('Doro wat is a spicy Ethiopian stew.', 'Chef Kora', at, { streamId: 'm1', streaming: false })]);
         fixture.detectChanges();
         tick(3000);
         flush();
@@ -155,7 +155,7 @@ describe('RecipeChatPageComponent typing', () => {
     it('shows the text so far and a retry under a reply that stopped', () => {
         const fixture = setup([
             message('Jollof please', USER, '2026-12-01T10:00:00.000Z'),
-            message('Jollof rice is a', 'Chef Ada', '2026-12-01T10:00:01.000Z', { streamId: 'm1', stopped: true })
+            message('Jollof rice is a', 'Chef Kora', '2026-12-01T10:00:01.000Z', { streamId: 'm1', stopped: true })
         ]);
 
         const note = root(fixture).querySelector('.chat-stopped') as HTMLElement;
