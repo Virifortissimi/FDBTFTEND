@@ -222,4 +222,41 @@ describe('RecipeChatService turns', () => {
         tick(TIMEOUT + 1);
         flush();
     }));
+
+    describe('basic mode', () => {
+        beforeEach(() => service.mode.set('basic'));
+
+        const recipe = (id: string, name: string) => ({ id, name, cuisine: 'Nigerian', ingredients: [], steps: [], nutrition: {} });
+
+        it('keeps every recipe card of a turn on its reply', fakeAsync(() => {
+            void service.sendMessage(USER, 'High-protein dinner');
+            hub.emit('ReceiveMessage', 'Chef Kora', 'Here are **3** matches:');
+            hub.emit('ReceiveRecipe', recipe('r1', 'Suya'));
+            hub.emit('ReceiveRecipe', recipe('r2', 'Egusi'));
+            hub.emit('ReceiveRecipe', recipe('r3', 'Moi moi'));
+            hub.emit('TurnComplete', 's1', 'm1', 'complete');
+            hub.last.resolve();
+            flush();
+
+            expect(bot().length).toBe(1);
+            expect(bot()[0].content).toBe('Here are **3** matches:');
+            expect(bot()[0].recipes!.map(item => item.name)).toEqual(['Suya', 'Egusi', 'Moi moi']);
+        }));
+
+        it('shows quick replies after the reply and clears them when a new turn starts', fakeAsync(() => {
+            void service.sendMessage(USER, 'Breakfast');
+            hub.emit('ReceiveMessage', 'Chef Kora', 'Try akara.');
+            hub.emit('ReceiveSuggestions', [' Quicker ones ', '', 'Vegetarian', 'Under 500 kcal', 'More', 'Too many']);
+            hub.emit('TurnComplete', 's1', 'm1', 'complete');
+            hub.last.resolve();
+            flush();
+            expect(service.suggestions()).toEqual(['Quicker ones', 'Vegetarian', 'Under 500 kcal', 'More']);
+
+            void service.sendMessage(USER, 'Vegetarian');
+            expect(service.suggestions()).toEqual([]);
+            hub.last.resolve();
+            flush();
+            tick(TIMEOUT + 1);
+        }));
+    });
 });

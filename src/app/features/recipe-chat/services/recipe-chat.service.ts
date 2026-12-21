@@ -49,7 +49,10 @@ export interface AgentActionCard {
 export type RecipeChatMessage = {
     sender: string;
     content: string;
+    /** Older saved messages carry one card here; new turns use `recipes`. */
     recipe?: Recipe;
+    /** Every recipe card of one reply, shown together under its text. */
+    recipes?: Recipe[];
     createdAt?: string;
     /** Server message id while an agent reply is streaming. */
     streamId?: string;
@@ -100,6 +103,10 @@ export class RecipeChatService {
     writeToolsEnabled = signal(false);
     /** e.g. "Searching recipes…" while the agent runs a tool. */
     toolStatus = signal<string | null>(null);
+    /** Quick replies for the latest turn; a new turn clears them. */
+    suggestions = signal<string[]>([]);
+    /** Who sent the current turn, so its recipe cards join the reply rather than the question. */
+    private turnUser = '';
     private static readonly SESSION_KEY_PREFIX = 'foodbot.recipe-chat.session.v1';
     private toastService = inject(ToastService);
 
@@ -183,13 +190,26 @@ export class RecipeChatService {
                 void this.completeTurn(this.turnId, reason);
             });
 
+            this.hubConnection.on('ReceiveSuggestions', (suggestions: string[]) => {
+                const chips = (Array.isArray(suggestions) ? suggestions : [])
+                    .map(item => String(item ?? '').trim()).filter(Boolean).slice(0, 4);
+                void this.queueAssistantRender(() => this.suggestions.set(chips));
+            });
+
             this.hubConnection.on('ReceiveRecipe', (recipe: BackendRecipe) => {
                 const normalizedRecipe = this.normalizeRecipe(recipe);
                 void this.queueAssistantRender(() => {
+                    // Several cards in one turn sit together under that turn's reply.
+                    const last = this.messages().length - 1;
+                    const reply = this.messages()[last];
+                    if (reply && reply.sender !== this.turnUser && !reply.action && !reply.stopped) {
+                        this.updateMessage(last, { recipes: [...(reply.recipes ?? []), normalizedRecipe] });
+                        return;
+                    }
                     this.appendMessage({
                         sender: 'Chef Kora',
                         content: `I found a great ${normalizedRecipe.cuisine} recipe for you: ${normalizedRecipe.name}!`,
-                        recipe: normalizedRecipe
+                        recipes: [normalizedRecipe]
                     });
                 });
             });
@@ -250,6 +270,8 @@ export class RecipeChatService {
     async sendMessage(user: string, message: string) {
         if (this.hubConnection && this.hubConnection.state === signalR.HubConnectionState.Connected) {
             this.appendMessage({ sender: user, content: message });
+            this.turnUser = user;
+            this.suggestions.set([]);
             this.thinkingReadyAt = Date.now() + this.minimumThinkingMs;
             this.isTyping.set(true);
             const turn = this.beginTurn();
@@ -475,6 +497,7 @@ export class RecipeChatService {
 
     clearHistory(): void {
         this.messages.set([]);
+        this.suggestions.set([]);
         this.persistMessages();
         try {
             sessionStorage.removeItem(this.sessionStorageKey());
