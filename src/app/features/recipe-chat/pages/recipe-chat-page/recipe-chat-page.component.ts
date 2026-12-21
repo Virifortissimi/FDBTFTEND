@@ -163,6 +163,24 @@ export class RecipeChatPageComponent implements OnInit, OnDestroy, AfterViewChec
         return recipes.length ? recipes : null;
     }
 
+    /** Compact recipe cards the user opened, by reply and position. */
+    private readonly openRecipes = new Set<string>();
+
+    recipeDetailsId(message: RecipeChatMessage, index: number): string {
+        return `chat-recipe-${Date.parse(message.createdAt ?? '') || 0}-${index}`;
+    }
+
+    isRecipeOpen(message: RecipeChatMessage, index: number): boolean {
+        return this.openRecipes.has(this.recipeDetailsId(message, index));
+    }
+
+    toggleRecipe(message: RecipeChatMessage, index: number): void {
+        const id = this.recipeDetailsId(message, index);
+        if (!this.openRecipes.delete(id)) {
+            this.openRecipes.add(id);
+        }
+    }
+
     /** Starters on an empty chat; otherwise the latest turn's quick replies, once its reply has shown. */
     chips(): string[] {
         const all = this.chatService.messages();

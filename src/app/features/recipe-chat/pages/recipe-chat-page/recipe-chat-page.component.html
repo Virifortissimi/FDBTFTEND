@@ -87,32 +87,37 @@
                         <!-- Recipe cards of this reply: stacked, or a grid on wide screens -->
                         <div *ngIf="cardsVisible(msg) && recipesOf(msg) as recipes" class="chat-recipes"
                             [class.chat-recipes--grid]="recipes.length > 1" [class.fb-fade-in]="reveal.wasTyped(messageKey(msg))">
-                            <ng-container *ngFor="let recipe of recipes">
-                                <div class="card overflow-hidden" style="padding: 0;">
+                            <!-- Two or more cards are compact; "Show recipe" opens the full details in place -->
+                            <ng-container *ngFor="let recipe of recipes; let index = index; let count = count">
+                                <div class="card overflow-hidden" style="padding: 0;" [class.chat-recipe--compact]="count > 1">
                                     <!-- Recipe Header with Image if available -->
-                                    <div class="relative h-48 bg-[var(--surface-hover)]" *ngIf="recipe.imageUrl">
+                                    <div class="relative h-48 bg-[var(--surface-hover)]" *ngIf="recipe.imageUrl && count === 1">
                                         <img [src]="recipe.imageUrl" [alt]="recipe.name"
                                             class="w-full h-full object-cover">
                                     </div>
-                        
-                                    <div style="padding: 1.25rem;">
-                                        <div class="flex justify-between items-start mb-4">
-                                            <h3 class="type-title">{{ recipe.name }}
-                                            </h3>
-                                            <div class="flex gap-2">
-                                                <span class="tag">{{ recipe.cuisine }}</span>
-                                            </div>
+
+                                    <div class="chat-recipe-body">
+                                        <div class="flex justify-between items-start gap-2 mb-4">
+                                            <h3 class="type-title">{{ recipe.name }}</h3>
+                                            <span class="tag">{{ recipe.cuisine }}</span>
                                         </div>
-                        
-                                        <button type="button" class="btn-green btn-sm mb-5"
-                                            (click)="openSaveRecipeModal(recipe)">
-                                            Save to meal plan
-                                        </button>
-                        
-                                        <p class="type-body-s mb-6 line-clamp-3">{{ recipe.description }}</p>
-                        
+
+                                        <div class="flex flex-wrap gap-2 mb-5">
+                                            <button type="button" class="btn-green btn-sm" (click)="openSaveRecipeModal(recipe)">
+                                                Save to meal plan
+                                            </button>
+                                            <button *ngIf="count > 1" type="button" class="btn-outline btn-sm chat-recipe-toggle"
+                                                [attr.aria-expanded]="isRecipeOpen(msg, index)"
+                                                [attr.aria-controls]="recipeDetailsId(msg, index)"
+                                                (click)="toggleRecipe(msg, index)">
+                                                {{ isRecipeOpen(msg, index) ? 'Hide recipe' : 'Show recipe' }}
+                                            </button>
+                                        </div>
+
+                                        <p *ngIf="count === 1" class="type-body-s mb-6 line-clamp-3">{{ recipe.description }}</p>
+
                                         <!-- Quick Stats -->
-                                        <div class="grid grid-cols-3 gap-3 mb-8">
+                                        <div class="grid grid-cols-3 gap-3 chat-recipe-stats">
                                             <div class="chat-stat"
                                                 [appTooltip]="getTooltipContent('calories')">
                                                 <p class="type-body-s" style="font-size: 0.75rem;">Calories</p>
@@ -132,59 +137,61 @@
                                                     recipe.cookTimeMin }}m</p>
                                             </div>
                                         </div>
-                        
-                                        <!-- Ingredients -->
-                                        <div class="mb-8">
-                                            <h4 class="chat-section-title">Ingredients</h4>
-                                            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
-                                                <li *ngFor="let item of parseJson(recipe.ingredients)"
-                                                    class="flex items-start gap-2 type-body-s"
-                                                    style="font-size: 0.8125rem;">
-                                                    <span aria-hidden="true" style="color: var(--ink-muted);">•</span>
-                                                    {{ item }}
-                                                </li>
-                                            </ul>
-                                        </div>
-                        
-                                        <!-- Steps -->
-                                        <div class="mb-8">
-                                            <h4 class="chat-section-title">Method</h4>
-                                            <div class="space-y-4">
-                                                <div *ngFor="let step of parseJson(recipe.steps); let i = index"
-                                                    class="flex gap-3">
-                                                    <span class="chat-step-number">
-                                                        {{ i + 1 }}
-                                                    </span>
-                                                    <p class="type-body-s">{{
-                                                        step }}</p>
+
+                                        <div *ngIf="count === 1 || isRecipeOpen(msg, index)" [id]="recipeDetailsId(msg, index)" class="chat-recipe-details">
+                                            <!-- Ingredients -->
+                                            <div class="mb-8">
+                                                <h4 class="chat-section-title">Ingredients</h4>
+                                                <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
+                                                    <li *ngFor="let item of parseJson(recipe.ingredients)"
+                                                        class="flex items-start gap-2 type-body-s"
+                                                        style="font-size: 0.8125rem;">
+                                                        <span aria-hidden="true" style="color: var(--ink-muted);">•</span>
+                                                        {{ item }}
+                                                    </li>
+                                                </ul>
+                                            </div>
+
+                                            <!-- Steps -->
+                                            <div class="mb-8">
+                                                <h4 class="chat-section-title">Method</h4>
+                                                <div class="space-y-4">
+                                                    <div *ngFor="let step of parseJson(recipe.steps); let i = index"
+                                                        class="flex gap-3">
+                                                        <span class="chat-step-number">
+                                                            {{ i + 1 }}
+                                                        </span>
+                                                        <p class="type-body-s">{{
+                                                            step }}</p>
+                                                    </div>
                                                 </div>
                                             </div>
-                                        </div>
-                        
-                                        <!-- Visual Nutrition Breakdown -->
-                                        <div class="pt-6" style="border-top: 1px solid var(--border-subtle);">
-                                            <h4 class="chat-section-title">Where the calories come from</h4>
-                                            <div
-                                                class="h-2 w-full bg-[var(--surface-hover)] rounded overflow-hidden flex">
-                                                <div [style.width.%]="getMacroPercentage(recipe, 'protein')"
-                                                    style="background: var(--chart-1);" [appTooltip]="'Protein Calories'">
+
+                                            <!-- Visual Nutrition Breakdown -->
+                                            <div class="pt-6" style="border-top: 1px solid var(--border-subtle);">
+                                                <h4 class="chat-section-title">Where the calories come from</h4>
+                                                <div
+                                                    class="h-2 w-full bg-[var(--surface-hover)] rounded overflow-hidden flex">
+                                                    <div [style.width.%]="getMacroPercentage(recipe, 'protein')"
+                                                        style="background: var(--chart-1);" [appTooltip]="'Protein Calories'">
+                                                    </div>
+                                                    <div [style.width.%]="getMacroPercentage(recipe, 'fat')"
+                                                        style="background: var(--chart-3);" [appTooltip]="'Fat Calories'"></div>
+                                                    <div [style.width.%]="getMacroPercentage(recipe, 'carbs')"
+                                                        style="background: var(--chart-4);" [appTooltip]="'Carb Calories'"></div>
                                                 </div>
-                                                <div [style.width.%]="getMacroPercentage(recipe, 'fat')"
-                                                    style="background: var(--chart-3);" [appTooltip]="'Fat Calories'"></div>
-                                                <div [style.width.%]="getMacroPercentage(recipe, 'carbs')"
-                                                    style="background: var(--chart-4);" [appTooltip]="'Carb Calories'"></div>
-                                            </div>
-                                            <div class="flex gap-4 mt-3 justify-center">
-                                                <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm"
-                                                        style="background: var(--chart-1);"></span><span
-                                                        class="type-body-s" style="font-size: 0.75rem;">Protein</span>
+                                                <div class="flex gap-4 mt-3 justify-center">
+                                                    <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm"
+                                                            style="background: var(--chart-1);"></span><span
+                                                            class="type-body-s" style="font-size: 0.75rem;">Protein</span>
+                                                    </div>
+                                                    <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm"
+                                                            style="background: var(--chart-3);"></span><span class="type-body-s"
+                                                            style="font-size: 0.75rem;">Fat</span></div>
+                                                    <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm"
+                                                            style="background: var(--chart-4);"></span><span class="type-body-s"
+                                                            style="font-size: 0.75rem;">Carbs</span></div>
                                                 </div>
-                                                <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm"
-                                                        style="background: var(--chart-3);"></span><span class="type-body-s"
-                                                        style="font-size: 0.75rem;">Fat</span></div>
-                                                <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm"
-                                                        style="background: var(--chart-4);"></span><span class="type-body-s"
-                                                        style="font-size: 0.75rem;">Carbs</span></div>
                                             </div>
                                         </div>
                                     </div>

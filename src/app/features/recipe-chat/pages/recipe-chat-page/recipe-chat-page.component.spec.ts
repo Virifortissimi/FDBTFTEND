@@ -333,7 +333,7 @@ describe('RecipeChatPageComponent typing', () => {
             expect(group.classList).toContain('chat-recipes--grid');
             const titles = Array.from(group.querySelectorAll(':scope > .card h3')).map(title => title.textContent!.trim());
             expect(titles).toEqual(['Jollof Rice', 'Egusi Soup', 'Moi Moi']);
-            expect(group.querySelectorAll('button').length).toBe(3);
+            expect(group.querySelectorAll('.chat-recipe-toggle').length).toBe(3);
         });
 
         it('hides tool status and action cards in basic mode', () => {
@@ -350,6 +350,57 @@ describe('RecipeChatPageComponent typing', () => {
             expect(root(fixture).querySelector('.chat-tool-status')).toBeNull();
             expect(root(fixture).querySelector('.chat-action-card')).toBeNull();
             expect(root(fixture).textContent).not.toMatch(/\bAI\b/);
+        });
+
+        it('shows compact cards with a "Show recipe" toggle when a reply has several recipes', () => {
+            const fixture = setup([
+                message('Two matches:', 'Chef Kora', '2026-12-01T10:00:01.000Z', {
+                    recipes: [recipe, { ...recipe, id: 'r2', name: 'Egusi Soup' }]
+                })
+            ]);
+
+            const cards = Array.from(root(fixture).querySelectorAll('.chat-recipes > .card')) as HTMLElement[];
+            expect(cards.length).toBe(2);
+            for (const card of cards) {
+                expect(card.classList).toContain('chat-recipe--compact');
+                expect(card.textContent).toContain('Calories');
+                expect(card.textContent).toContain('Save to meal plan');
+                expect(card.textContent).not.toContain('Ingredients');
+            }
+
+            const toggle = cards[0].querySelector('.chat-recipe-toggle') as HTMLButtonElement;
+            expect(toggle.tagName).toBe('BUTTON');
+            expect(toggle.getAttribute('aria-expanded')).toBe('false');
+            expect(toggle.textContent!.trim()).toBe('Show recipe');
+
+            toggle.click();
+            fixture.detectChanges();
+            expect(toggle.getAttribute('aria-expanded')).toBe('true');
+            expect(toggle.textContent!.trim()).toBe('Hide recipe');
+            const details = root(fixture).querySelector(`#${toggle.getAttribute('aria-controls')}`) as HTMLElement;
+            expect(cards[0].contains(details)).toBeTrue();
+            expect(details.textContent).toContain('Ingredients');
+            expect(details.textContent).toContain('Method');
+            expect(details.textContent).toContain('Where the calories come from');
+            expect(cards[1].textContent).not.toContain('Ingredients');
+
+            toggle.click();
+            fixture.detectChanges();
+            expect(toggle.getAttribute('aria-expanded')).toBe('false');
+            expect(cards[0].textContent).not.toContain('Ingredients');
+        });
+
+        it('keeps the full card when a reply has one recipe', () => {
+            const fixture = setup([
+                message('One match:', 'Chef Kora', '2026-12-01T10:00:01.000Z', { recipes: [recipe] })
+            ]);
+
+            const card = root(fixture).querySelector('.chat-recipes > .card') as HTMLElement;
+            expect(card.classList).not.toContain('chat-recipe--compact');
+            expect(card.querySelector('.chat-recipe-toggle')).toBeNull();
+            expect(card.textContent).toContain('Smoky party rice.');
+            expect(card.textContent).toContain('Ingredients');
+            expect(card.textContent).toContain('Where the calories come from');
         });
     });
 });
