@@ -126,7 +126,8 @@
     color: var(--ink-inverse);
 }
 
-.coach-bubble p {
+.coach-bubble p,
+.coach-bubble > div {
     margin: 0;
     font-size: 0.9375rem;
     line-height: 1.6;

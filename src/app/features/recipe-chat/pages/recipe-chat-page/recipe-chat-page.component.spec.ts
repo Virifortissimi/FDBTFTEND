@@ -137,6 +137,19 @@ describe('RecipeChatPageComponent typing', () => {
         expect(first.classList).not.toContain('is-typing');
     }));
 
+    it('renders reply Markdown as formatted text and hides leaked tool JSON', () => {
+        const fixture = setup([
+            message('**Jollof** plan:\n\n| Meal | kcal |\n|---|---|\n| Jollof | 520 |\n\n```json\n{"reason": "x", "recipe_ids": ["r1"]}\n```',
+                'Chef Kora', '2026-12-01T10:00:01.000Z')
+        ]);
+
+        const [reply] = typewriters(fixture);
+        expect(reply.querySelector('strong')?.textContent).toBe('Jollof');
+        expect(reply.querySelector('.fb-md-table td')?.textContent).toBe('Jollof');
+        expect(shownText(reply)).not.toContain('recipe_ids');
+        expect(shownText(reply)).not.toContain('**');
+    });
+
     it('shows a three-dot typing indicator while waiting for a reply', () => {
         const fixture = setup([]);
         isTyping.set(true);

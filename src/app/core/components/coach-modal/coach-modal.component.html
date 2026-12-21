@@ -74,11 +74,11 @@
         [class.is-user]="message.role === 'user'">
         <p *ngIf="message.role === 'user'; else coachReply">{{ message.content }}</p>
         <ng-template #coachReply>
-          <p>
-            <fb-typewriter [text]="message.content" [animate]="!reveal.isSettled(messageKey(message))"
+          <div>
+            <fb-typewriter [text]="message.content" [animate]="!reveal.isSettled(messageKey(message))" [markdown]="true"
               (progress)="followReply(coachMessagesEl)"
               (done)="reveal.markTyped(messageKey(message))"></fb-typewriter>
-          </p>
+          </div>
         </ng-template>
       </div>
 
