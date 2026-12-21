@@ -34,18 +34,11 @@
                 description="Tell Chef Kora the ingredients in your kitchen and get a recipe to match." (onDismiss)="educationService.dismiss('ai_inspiration')">
             </app-feature-education-card>
 
-            <div *ngIf="chatService.mode() === 'basic' && chatService.messages().length" class="chat-mode-notice" role="status">
-                Basic mode: the AI assistant is unavailable, so Chef Kora is matching recipes from the catalogue.
-            </div>
-
             <!-- Initial Welcome -->
             <div class="flex gap-3">
                 <div class="chat-avatar chat-avatar--bot" aria-hidden="true">CK</div>
-                <div class="card" style="padding: 1rem 1.25rem; max-width: 80%;">
-                    <p style="color: var(--ink-primary);">
-                        Hi {{ userName() }}, I'm Chef Kora. Tell me what's in your kitchen, or ask for a dish like
-                        <strong>jollof rice</strong> or <strong>egusi soup</strong>.
-                    </p>
+                <div class="chat-reply">
+                    <p>Hi {{ userName() }}, I'm Chef Kora. Ask for a dish, a meal goal or the ingredients you have.</p>
                 </div>
             </div>
 
@@ -59,153 +52,151 @@
                     {{ msg.sender === userName() ? (userName() | slice:0:1) : 'CK' }}
                 </div>
 
-                <!-- Message Bubble -->
-                <div class="flex flex-col gap-2" [class.items-end]="msg.sender === userName()" style="max-width: 85%; min-width: 0;">
-                    <div class="card" style="padding: 1rem 1.25rem;"
-                        [style.background]="msg.sender === userName() ? 'var(--surface-subtle)' : 'var(--surface-base)'"
-                        [style.borderColor]="msg.sender === userName() ? 'var(--border-subtle)' : 'var(--border-default)'">
-
-                        <p *ngIf="msg.sender === userName(); else botText" style="white-space: pre-wrap; font-size: 0.9375rem;">{{ msg.content }}</p>
+                <!-- The user's messages sit in a bubble; Chef Kora's replies are plain text on the page -->
+                <p *ngIf="msg.sender === userName(); else botReply" class="chat-bubble">{{ msg.content }}</p>
+                <ng-template #botReply>
+                    <div class="chat-turn">
                         <!-- Replies type out; history and reduced motion show at once -->
-                        <ng-template #botText>
-                            <div style="font-size: 0.9375rem;">
-                                <fb-typewriter [text]="msg.content" [animate]="!reveal.isSettled(messageKey(msg))"
-                                    [streaming]="!!msg.streaming" [hold]="isHeld(msg)" [markdown]="true"
-                                    (progress)="onTypingProgress()" (done)="onReplyTyped(msg)"></fb-typewriter>
-                            </div>
+                        <div class="chat-reply">
+                            <fb-typewriter [text]="msg.content" [animate]="!reveal.isSettled(messageKey(msg))"
+                                [streaming]="!!msg.streaming" [hold]="isHeld(msg)" [markdown]="true"
+                                (progress)="onTypingProgress()" (done)="onReplyTyped(msg)"></fb-typewriter>
+
                             <!-- The turn ended early (error, time-out, cut-off): keep the text so far and offer a retry -->
                             <div *ngIf="msg.stopped && cardsVisible(msg)" class="chat-stopped" [class.chat-stopped--alone]="!msg.content" role="status">
                                 <span>Chef Kora stopped — try again.</span>
                                 <button *ngIf="canRetry(msg)" type="button" class="btn-outline btn-sm" (click)="retry()">Send again</button>
                             </div>
-                        </ng-template>
 
-                        <!-- Agent action card: writes only happen after the user confirms -->
-                        <div *ngIf="cardsVisible(msg) && msg.action as action" class="chat-action-card" role="group" aria-label="Confirm action"
-                            [class.fb-fade-in]="reveal.wasTyped(messageKey(msg))">
-                            <ng-container [ngSwitch]="action.state">
-                                <div *ngSwitchCase="'pending'" class="chat-action-buttons">
-                                    <button type="button" class="btn-green btn-sm" (click)="confirmAction(action.actionId)">Confirm</button>
-                                    <button type="button" class="btn-outline btn-sm" (click)="rejectAction(action.actionId)">Cancel</button>
-                                </div>
-                                <p *ngSwitchCase="'working'" class="type-body-s">Working on it…</p>
-                                <p *ngSwitchCase="'confirmed'" class="type-body-s chat-action-ok">{{ action.resultMessage || 'Done.' }}</p>
-                                <p *ngSwitchCase="'rejected'" class="type-body-s">Cancelled.</p>
-                                <p *ngSwitchCase="'failed'" class="type-body-s chat-action-failed">{{ action.resultMessage || 'That did not work.' }}</p>
-                            </ng-container>
-                        </div>
-
-                        <!-- Recipe Result Card (if present) -->
-                        <div *ngIf="msg.recipe && cardsVisible(msg)" class="mt-4 space-y-6"
-                            [class.fb-fade-in]="reveal.wasTyped(messageKey(msg))">
-                            <div class="card overflow-hidden" style="padding: 0;">
-                                <!-- Recipe Header with Image if available -->
-                                <div class="relative h-48 bg-[var(--surface-hover)]" *ngIf="msg.recipe.imageUrl">
-                                    <img [src]="msg.recipe.imageUrl" [alt]="msg.recipe.name"
-                                        class="w-full h-full object-cover">
-                                </div>
-
-                                <div style="padding: 1.25rem;">
-                                    <div class="flex justify-between items-start mb-4">
-                                        <h3 class="type-title">{{ msg.recipe.name }}
-                                        </h3>
-                                        <div class="flex gap-2">
-                                            <span class="tag">{{ msg.recipe.cuisine }}</span>
-                                        </div>
+                            <!-- Agent action card (agent mode only): writes only happen after the user confirms -->
+                            <div *ngIf="chatService.mode() === 'agent' && cardsVisible(msg) && msg.action as action" class="chat-action-card" role="group" aria-label="Confirm action"
+                                [class.fb-fade-in]="reveal.wasTyped(messageKey(msg))">
+                                <ng-container [ngSwitch]="action.state">
+                                    <div *ngSwitchCase="'pending'" class="chat-action-buttons">
+                                        <button type="button" class="btn-green btn-sm" (click)="confirmAction(action.actionId)">Confirm</button>
+                                        <button type="button" class="btn-outline btn-sm" (click)="rejectAction(action.actionId)">Cancel</button>
                                     </div>
-
-                                    <button type="button" class="btn-green btn-sm mb-5"
-                                        (click)="openSaveRecipeModal(msg.recipe)">
-                                        Save to meal plan
-                                    </button>
-
-                                    <p class="type-body-s mb-6 line-clamp-3">{{ msg.recipe.description }}</p>
-
-                                    <!-- Quick Stats -->
-                                    <div class="grid grid-cols-3 gap-3 mb-8">
-                                        <div class="chat-stat"
-                                            [appTooltip]="getTooltipContent('calories')">
-                                            <p class="type-body-s" style="font-size: 0.75rem;">Calories</p>
-                                            <p style="font-size: 1rem; font-weight: 600; color: var(--ink-primary);">{{
-                                                parseJson(msg.recipe.nutrition).Calories }}</p>
-                                        </div>
-                                        <div class="chat-stat"
-                                            [appTooltip]="getTooltipContent('protein')">
-                                            <p class="type-body-s" style="font-size: 0.75rem;">Protein</p>
-                                            <p style="font-size: 1rem; font-weight: 600; color: var(--ink-primary);">{{
-                                                parseJson(msg.recipe.nutrition).Protein }}</p>
-                                        </div>
-                                        <div class="chat-stat"
-                                            [appTooltip]="getTooltipContent('time')">
-                                            <p class="type-body-s" style="font-size: 0.75rem;">Time</p>
-                                            <p style="font-size: 1rem; font-weight: 600; color: var(--ink-primary);">{{
-                                                msg.recipe.cookTimeMin }}m</p>
-                                        </div>
-                                    </div>
-
-                                    <!-- Ingredients -->
-                                    <div class="mb-8">
-                                        <h4 class="chat-section-title">Ingredients</h4>
-                                        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
-                                            <li *ngFor="let item of parseJson(msg.recipe.ingredients)"
-                                                class="flex items-start gap-2 type-body-s"
-                                                style="font-size: 0.8125rem;">
-                                                <span aria-hidden="true" style="color: var(--ink-muted);">•</span>
-                                                {{ item }}
-                                            </li>
-                                        </ul>
-                                    </div>
-
-                                    <!-- Steps -->
-                                    <div class="mb-8">
-                                        <h4 class="chat-section-title">Method</h4>
-                                        <div class="space-y-4">
-                                            <div *ngFor="let step of parseJson(msg.recipe.steps); let i = index"
-                                                class="flex gap-3">
-                                                <span class="chat-step-number">
-                                                    {{ i + 1 }}
-                                                </span>
-                                                <p class="type-body-s">{{
-                                                    step }}</p>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Visual Nutrition Breakdown -->
-                                    <div class="pt-6" style="border-top: 1px solid var(--border-subtle);">
-                                        <h4 class="chat-section-title">Where the calories come from</h4>
-                                        <div
-                                            class="h-2 w-full bg-[var(--surface-hover)] rounded overflow-hidden flex">
-                                            <div [style.width.%]="getMacroPercentage(msg.recipe, 'protein')"
-                                                style="background: var(--chart-1);" [appTooltip]="'Protein Calories'">
-                                            </div>
-                                            <div [style.width.%]="getMacroPercentage(msg.recipe, 'fat')"
-                                                style="background: var(--chart-3);" [appTooltip]="'Fat Calories'"></div>
-                                            <div [style.width.%]="getMacroPercentage(msg.recipe, 'carbs')"
-                                                style="background: var(--chart-4);" [appTooltip]="'Carb Calories'"></div>
-                                        </div>
-                                        <div class="flex gap-4 mt-3 justify-center">
-                                            <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm"
-                                                    style="background: var(--chart-1);"></span><span
-                                                    class="type-body-s" style="font-size: 0.75rem;">Protein</span>
-                                            </div>
-                                            <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm"
-                                                    style="background: var(--chart-3);"></span><span class="type-body-s"
-                                                    style="font-size: 0.75rem;">Fat</span></div>
-                                            <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm"
-                                                    style="background: var(--chart-4);"></span><span class="type-body-s"
-                                                    style="font-size: 0.75rem;">Carbs</span></div>
-                                        </div>
-                                    </div>
-                                </div>
+                                    <p *ngSwitchCase="'working'" class="type-body-s">Working on it…</p>
+                                    <p *ngSwitchCase="'confirmed'" class="type-body-s chat-action-ok">{{ action.resultMessage || 'Done.' }}</p>
+                                    <p *ngSwitchCase="'rejected'" class="type-body-s">Cancelled.</p>
+                                    <p *ngSwitchCase="'failed'" class="type-body-s chat-action-failed">{{ action.resultMessage || 'That did not work.' }}</p>
+                                </ng-container>
                             </div>
                         </div>
+
+                        <!-- Recipe cards of this reply: stacked, or a grid on wide screens -->
+                        <div *ngIf="cardsVisible(msg) && recipesOf(msg) as recipes" class="chat-recipes"
+                            [class.chat-recipes--grid]="recipes.length > 1" [class.fb-fade-in]="reveal.wasTyped(messageKey(msg))">
+                            <ng-container *ngFor="let recipe of recipes">
+                                <div class="card overflow-hidden" style="padding: 0;">
+                                    <!-- Recipe Header with Image if available -->
+                                    <div class="relative h-48 bg-[var(--surface-hover)]" *ngIf="recipe.imageUrl">
+                                        <img [src]="recipe.imageUrl" [alt]="recipe.name"
+                                            class="w-full h-full object-cover">
+                                    </div>
+                        
+                                    <div style="padding: 1.25rem;">
+                                        <div class="flex justify-between items-start mb-4">
+                                            <h3 class="type-title">{{ recipe.name }}
+                                            </h3>
+                                            <div class="flex gap-2">
+                                                <span class="tag">{{ recipe.cuisine }}</span>
+                                            </div>
+                                        </div>
+                        
+                                        <button type="button" class="btn-green btn-sm mb-5"
+                                            (click)="openSaveRecipeModal(recipe)">
+                                            Save to meal plan
+                                        </button>
+                        
+                                        <p class="type-body-s mb-6 line-clamp-3">{{ recipe.description }}</p>
+                        
+                                        <!-- Quick Stats -->
+                                        <div class="grid grid-cols-3 gap-3 mb-8">
+                                            <div class="chat-stat"
+                                                [appTooltip]="getTooltipContent('calories')">
+                                                <p class="type-body-s" style="font-size: 0.75rem;">Calories</p>
+                                                <p style="font-size: 1rem; font-weight: 600; color: var(--ink-primary);">{{
+                                                    parseJson(recipe.nutrition).Calories }}</p>
+                                            </div>
+                                            <div class="chat-stat"
+                                                [appTooltip]="getTooltipContent('protein')">
+                                                <p class="type-body-s" style="font-size: 0.75rem;">Protein</p>
+                                                <p style="font-size: 1rem; font-weight: 600; color: var(--ink-primary);">{{
+                                                    parseJson(recipe.nutrition).Protein }}</p>
+                                            </div>
+                                            <div class="chat-stat"
+                                                [appTooltip]="getTooltipContent('time')">
+                                                <p class="type-body-s" style="font-size: 0.75rem;">Time</p>
+                                                <p style="font-size: 1rem; font-weight: 600; color: var(--ink-primary);">{{
+                                                    recipe.cookTimeMin }}m</p>
+                                            </div>
+                                        </div>
+                        
+                                        <!-- Ingredients -->
+                                        <div class="mb-8">
+                                            <h4 class="chat-section-title">Ingredients</h4>
+                                            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
+                                                <li *ngFor="let item of parseJson(recipe.ingredients)"
+                                                    class="flex items-start gap-2 type-body-s"
+                                                    style="font-size: 0.8125rem;">
+                                                    <span aria-hidden="true" style="color: var(--ink-muted);">•</span>
+                                                    {{ item }}
+                                                </li>
+                                            </ul>
+                                        </div>
+                        
+                                        <!-- Steps -->
+                                        <div class="mb-8">
+                                            <h4 class="chat-section-title">Method</h4>
+                                            <div class="space-y-4">
+                                                <div *ngFor="let step of parseJson(recipe.steps); let i = index"
+                                                    class="flex gap-3">
+                                                    <span class="chat-step-number">
+                                                        {{ i + 1 }}
+                                                    </span>
+                                                    <p class="type-body-s">{{
+                                                        step }}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                        
+                                        <!-- Visual Nutrition Breakdown -->
+                                        <div class="pt-6" style="border-top: 1px solid var(--border-subtle);">
+                                            <h4 class="chat-section-title">Where the calories come from</h4>
+                                            <div
+                                                class="h-2 w-full bg-[var(--surface-hover)] rounded overflow-hidden flex">
+                                                <div [style.width.%]="getMacroPercentage(recipe, 'protein')"
+                                                    style="background: var(--chart-1);" [appTooltip]="'Protein Calories'">
+                                                </div>
+                                                <div [style.width.%]="getMacroPercentage(recipe, 'fat')"
+                                                    style="background: var(--chart-3);" [appTooltip]="'Fat Calories'"></div>
+                                                <div [style.width.%]="getMacroPercentage(recipe, 'carbs')"
+                                                    style="background: var(--chart-4);" [appTooltip]="'Carb Calories'"></div>
+                                            </div>
+                                            <div class="flex gap-4 mt-3 justify-center">
+                                                <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm"
+                                                        style="background: var(--chart-1);"></span><span
+                                                        class="type-body-s" style="font-size: 0.75rem;">Protein</span>
+                                                </div>
+                                                <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm"
+                                                        style="background: var(--chart-3);"></span><span class="type-body-s"
+                                                        style="font-size: 0.75rem;">Fat</span></div>
+                                                <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm"
+                                                        style="background: var(--chart-4);"></span><span class="type-body-s"
+                                                        style="font-size: 0.75rem;">Carbs</span></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </ng-container>
+                        </div>
                     </div>
-                </div>
+                </ng-template>
             </div>
 
-            <!-- Agent tool status -->
-            <div *ngIf="chatService.toolStatus() as status" class="chat-tool-status" role="status" aria-live="polite">
+            <!-- Agent tool status (agent mode only) -->
+            <div *ngIf="chatService.mode() === 'agent' && chatService.toolStatus() as status" class="chat-tool-status" role="status" aria-live="polite">
                 <span class="w-3 h-3 border-2 border-[var(--green-100)] border-t-[var(--accent)] rounded-full animate-spin"></span>
                 {{ status }}
             </div>
@@ -213,23 +204,16 @@
             <!-- Typing Indicator -->
             <div *ngIf="chatService.isTyping()" class="flex gap-3">
                 <div class="chat-avatar chat-avatar--bot" aria-hidden="true">CK</div>
-                <div class="card" style="padding: 0.75rem 1rem;" role="status">
+                <div class="chat-reply" role="status">
                     <span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
                     <span class="sr-only">Chef Kora is typing</span>
                 </div>
             </div>
-        </div>
-    </div>
 
-    <!-- Suggested Prompts Strip -->
-    <div style="background: var(--surface-base); border-top: 1px solid var(--border-subtle); padding: 0.75rem 0;"
-        *ngIf="!chatService.messages().length">
-        <div style="max-width: 56rem; margin: 0 auto; display: flex; gap: 0.75rem; overflow-x: auto; padding: 0 1rem;"
-            class="hide-scrollbar">
-            <button *ngFor="let prompt of suggestedPrompts" (click)="sendMessage(prompt)"
-                class="tag cursor-pointer whitespace-nowrap" style="padding: 0.375rem 0.75rem; font-size: 0.875rem;">
-                Ask about {{ prompt }}
-            </button>
+            <!-- Quick replies under the latest reply (starters while the chat is empty) -->
+            <div *ngIf="chips().length" class="chat-chips" role="group" aria-label="Suggested replies">
+                <button *ngFor="let chip of chips()" type="button" class="chat-chip" (click)="sendMessage(chip)">{{ chip }}</button>
+            </div>
         </div>
     </div>
 

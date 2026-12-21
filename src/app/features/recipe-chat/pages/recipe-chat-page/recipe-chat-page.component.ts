@@ -46,13 +46,8 @@ export class RecipeChatPageComponent implements OnInit, OnDestroy, AfterViewChec
         'Abeni Foodie', 'Kwame Kitchen', 'Nia Nutritionist', 'Tunde Taste'
     ];
 
-    suggestedPrompts = [
-        'Jollof rice',
-        'Egusi soup',
-        'Doro wat',
-        'Thieboudienne'
-    ];
-
+    /** Quick replies for an empty chat. */
+    readonly starterChips = ['High-protein dinner', 'Cook with what I have', 'Quick breakfast', 'Under 500 kcal'];
 
     constructor(
         public chatService: RecipeChatService,
@@ -160,6 +155,24 @@ export class RecipeChatPageComponent implements OnInit, OnDestroy, AfterViewChec
     /** Recipe and action cards appear once the reply text has finished typing. */
     cardsVisible(message: RecipeChatMessage): boolean {
         return this.reveal.isSettled(this.messageKey(message));
+    }
+
+    /** A reply's recipe cards; older saved messages hold a single `recipe`. */
+    recipesOf(message: RecipeChatMessage): Recipe[] | null {
+        const recipes = message.recipes ?? (message.recipe ? [message.recipe] : []);
+        return recipes.length ? recipes : null;
+    }
+
+    /** Starters on an empty chat; otherwise the latest turn's quick replies, once its reply has shown. */
+    chips(): string[] {
+        const all = this.chatService.messages();
+        if (!all.length) {
+            return this.starterChips;
+        }
+
+        const last = all[all.length - 1];
+        const ready = !this.chatService.isTyping() && last.sender !== this.userName() && this.cardsVisible(last);
+        return ready ? this.chatService.suggestions() : [];
     }
 
     onReplyTyped(message: RecipeChatMessage): void {
