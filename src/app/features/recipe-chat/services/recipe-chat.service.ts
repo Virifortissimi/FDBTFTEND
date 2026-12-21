@@ -54,6 +54,8 @@ export type RecipeChatMessage = {
     /** Server message id while an agent reply is streaming. */
     streamId?: string;
     streaming?: boolean;
+    /** The turn ended without a finished reply (error, time-out, cut-off): show what came and a retry. */
+    stopped?: boolean;
     action?: AgentActionCard;
 };
 
@@ -102,25 +104,27 @@ export class RecipeChatService {
         if (isPlatformBrowser(this.platformId)) {
             this.restoreMessages();
 
-            this.hubConnection = new signalR.HubConnectionBuilder()
-                .withUrl(`${this.apiUrl}/hubs/recipe-chat`, {
-                    accessTokenFactory: async () => await this.authService.ensureValidToken() || ''
-                })
-                .withAutomaticReconnect()
-                .build();
+            this.hubConnection = this.createConnection(`${this.apiUrl}/hubs/recipe-chat`);
 
             this.hubConnection.on('ReceiveMessage', (sender: string, content: string) => {
-                const streamingIndex = this.messages().findIndex(message => message.streaming);
-                if (streamingIndex >= 0) {
-                    // The final text replaces the streamed one (it can carry a server-added allergy warning).
+                const index = this.replyInProgressIndex();
+                if (index >= 0) {
+                    // The final text replaces the streamed one: it can carry a server-added allergy
+                    // warning, or drop a tool call the model leaked into the stream.
                     this.isTyping.set(false);
                     this.toolStatus.set(null);
-                    this.updateMessage(streamingIndex, { sender, content, streaming: false });
+                    this.updateMessage(index, { sender, content, streaming: false, stopped: false });
                     return;
                 }
 
                 void this.queueAssistantRender(() => {
                     this.toolStatus.set(null);
+                    const last = this.messages().length - 1;
+                    if (last >= 0 && this.messages()[last].stopped && !this.messages()[last].content) {
+                        // A late reply fills the empty "stopped" bubble instead of adding another.
+                        this.updateMessage(last, { sender, content, stopped: false });
+                        return;
+                    }
                     this.appendMessage({ sender, content });
                 });
             });
@@ -252,6 +256,28 @@ export class RecipeChatService {
                 this.toolStatus.set(null);
             }
         }
+    }
+
+    /** Builds the hub connection; tests replace it with a fake. */
+    protected createConnection(url: string): signalR.HubConnection {
+        return new signalR.HubConnectionBuilder()
+            .withUrl(url, {
+                accessTokenFactory: async () => await this.authService.ensureValidToken() || ''
+            })
+            .withAutomaticReconnect()
+            .build();
+    }
+
+    /** The reply the final ReceiveMessage belongs to: the one streaming, or one that was stopped mid-stream. */
+    private replyInProgressIndex(): number {
+        const streaming = this.messages().findIndex(message => message.streaming);
+        if (streaming >= 0) {
+            return streaming;
+        }
+
+        const last = this.messages().length - 1;
+        const message = this.messages()[last];
+        return message?.stopped && message.streamId ? last : -1;
     }
 
     /** Runs a write the agent proposed (save to plan, shopping list, log meal). */
