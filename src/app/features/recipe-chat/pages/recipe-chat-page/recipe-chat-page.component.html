@@ -73,6 +73,11 @@
                                     [streaming]="!!msg.streaming" [hold]="isHeld(msg)" [markdown]="true"
                                     (progress)="onTypingProgress()" (done)="onReplyTyped(msg)"></fb-typewriter>
                             </div>
+                            <!-- The turn ended early (error, time-out, cut-off): keep the text so far and offer a retry -->
+                            <div *ngIf="msg.stopped && cardsVisible(msg)" class="chat-stopped" [class.chat-stopped--alone]="!msg.content" role="status">
+                                <span>Chef Kora stopped — try again.</span>
+                                <button *ngIf="canRetry(msg)" type="button" class="btn-outline btn-sm" (click)="retry()">Send again</button>
+                            </div>
                         </ng-template>
 
                         <!-- Agent action card: writes only happen after the user confirms -->

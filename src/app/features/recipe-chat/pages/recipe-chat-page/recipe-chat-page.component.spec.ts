@@ -25,10 +25,12 @@ function message(content: string, sender: string, at: string, extra: Partial<Rec
 describe('RecipeChatPageComponent typing', () => {
     let messages: ReturnType<typeof signal<RecipeChatMessage[]>>;
     let isTyping: ReturnType<typeof signal<boolean>>;
+    let retryLastMessage: jasmine.Spy;
 
     function setup(history: RecipeChatMessage[]): ComponentFixture<RecipeChatPageComponent> {
         messages = signal(history);
         isTyping = signal(false);
+        retryLastMessage = jasmine.createSpy('retryLastMessage').and.resolveTo();
         TestBed.configureTestingModule({
             imports: [RecipeChatPageComponent],
             providers: [
@@ -40,7 +42,7 @@ describe('RecipeChatPageComponent typing', () => {
                         isConnected: signal(true), mode: signal('agent'), toolStatus: signal(null),
                         writeToolsEnabled: signal(false),
                         startConnection: () => Promise.resolve(), stopConnection: () => Promise.resolve(),
-                        sendMessage: () => Promise.resolve()
+                        sendMessage: () => Promise.resolve(), retryLastMessage
                     }
                 },
                 { provide: AuthService, useValue: { user: () => ({ id: 'u1', fullName: USER }) } },
@@ -148,6 +150,26 @@ describe('RecipeChatPageComponent typing', () => {
         expect(reply.querySelector('.fb-md-table td')?.textContent).toBe('Jollof');
         expect(shownText(reply)).not.toContain('recipe_ids');
         expect(shownText(reply)).not.toContain('**');
+    });
+
+    it('shows the text so far and a retry under a reply that stopped', () => {
+        const fixture = setup([
+            message('Jollof please', USER, '2026-12-01T10:00:00.000Z'),
+            message('Jollof rice is a', 'Chef Ada', '2026-12-01T10:00:01.000Z', { streamId: 'm1', stopped: true })
+        ]);
+
+        const note = root(fixture).querySelector('.chat-stopped') as HTMLElement;
+        expect(note.textContent).toContain('Chef Kora stopped — try again');
+        expect(shownText(typewriters(fixture)[0])).toBe('Jollof rice is a');
+        expect(root(fixture).querySelector('.typing-dots')).toBeNull();
+
+        (note.querySelector('button') as HTMLButtonElement).click();
+        expect(retryLastMessage).toHaveBeenCalledWith(USER);
+
+        // Once a newer message follows, the old note keeps its text but loses the button.
+        messages.set([...messages(), message('Jollof please', USER, '2026-12-01T10:01:00.000Z')]);
+        fixture.detectChanges();
+        expect(root(fixture).querySelector('.chat-stopped button')).toBeNull();
     });
 
     it('shows a three-dot typing indicator while waiting for a reply', () => {

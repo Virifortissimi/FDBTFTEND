@@ -85,6 +85,12 @@ export class RecipeChatService {
     private stopRequested = false;
     private thinkingReadyAt = 0;
     private assistantRenderQueue = Promise.resolve();
+    /** A turn stops itself when nothing arrives from the server for this long. */
+    static TURN_IDLE_TIMEOUT_MS = 60_000;
+    /** Counts turns, so a late reply to an older turn does not end the current one. */
+    private turnId = 0;
+    private turnActive = false;
+    private turnWatchdog: ReturnType<typeof setTimeout> | null = null;
 
     messages = signal<RecipeChatMessage[]>([]);
     isConnected = signal(false);
@@ -131,16 +137,18 @@ export class RecipeChatService {
 
             this.hubConnection.on('ReceiveDelta', (_sessionId: string, messageId: string, chunk: string) => {
                 this.isTyping.set(false);
+                this.touchTurn();
                 const index = this.messages().findIndex(message => message.streamId === messageId);
                 if (index >= 0) {
                     const current = this.messages()[index];
-                    this.updateMessage(index, { content: current.content + chunk, streaming: true }, false);
+                    this.updateMessage(index, { content: current.content + chunk, streaming: true, stopped: false }, false);
                 } else {
                     this.appendMessage({ sender: 'Chef Ada', content: chunk, streamId: messageId, streaming: true }, false);
                 }
             });
 
             this.hubConnection.on('ToolStatus', (_messageId: string, tool: string, state: string) => {
+                this.touchTurn();
                 this.toolStatus.set(state === 'running' ? (TOOL_LABELS[tool] ?? 'Working…') : null);
             });
 
@@ -230,6 +238,8 @@ export class RecipeChatService {
         }
         this.isConnected.set(false);
         this.isTyping.set(false);
+        this.clearWatchdog();
+        this.turnActive = false;
     }
 
     async sendMessage(user: string, message: string) {
@@ -237,6 +247,7 @@ export class RecipeChatService {
             this.appendMessage({ sender: user, content: message });
             this.thinkingReadyAt = Date.now() + this.minimumThinkingMs;
             this.isTyping.set(true);
+            const turn = this.beginTurn();
 
             try {
                 if (this.mode() === 'agent') {
@@ -245,16 +256,25 @@ export class RecipeChatService {
                 } else {
                     await this.hubConnection.invoke('SendMessage', user, message);
                 }
+                await this.endTurn(turn);
             } catch (error) {
-                this.isTyping.set(false);
-                this.toolStatus.set(null);
-                this.finishStreaming();
                 const messageText = this.extractErrorMessage(error);
+                const limitReached = messageText.includes('plan limit');
+                // A plan limit is not a hiccup: the toast explains it and "try again" would not help.
+                this.stopTurn(turn, !limitReached);
                 this.toastService.error(messageText || 'Could not send your message. Please try again.');
                 throw error;
             } finally {
                 this.toolStatus.set(null);
             }
+        }
+    }
+
+    /** Sends the user's last message again, after a turn stopped. */
+    async retryLastMessage(user: string): Promise<void> {
+        const last = [...this.messages()].reverse().find(item => item.sender === user);
+        if (last && !this.isTyping()) {
+            await this.sendMessage(user, last.content);
         }
     }
 
@@ -266,6 +286,75 @@ export class RecipeChatService {
             })
             .withAutomaticReconnect()
             .build();
+    }
+
+    private beginTurn(): number {
+        this.turnId++;
+        this.turnActive = true;
+        this.armWatchdog(this.turnId);
+        return this.turnId;
+    }
+
+    /** Any sign of life from the server restarts the idle timer. */
+    private touchTurn(): void {
+        if (!this.turnActive) {
+            // A reply resumed after the timer had stopped the turn: watch it again.
+            this.turnActive = true;
+        }
+        this.armWatchdog(this.turnId);
+    }
+
+    private armWatchdog(turn: number): void {
+        this.clearWatchdog();
+        this.turnWatchdog = setTimeout(() => this.stopTurn(turn, true), RecipeChatService.TURN_IDLE_TIMEOUT_MS);
+    }
+
+    private clearWatchdog(): void {
+        if (this.turnWatchdog !== null) {
+            clearTimeout(this.turnWatchdog);
+            this.turnWatchdog = null;
+        }
+    }
+
+    /**
+     * The server finished the call. A normal turn has sent its final ReceiveMessage by now, so a
+     * reply still streaming, or no reply at all, means it was cut off.
+     */
+    private async endTurn(turn: number): Promise<void> {
+        // Rule-based replies wait in the render queue for the "thinking" pause.
+        await this.assistantRenderQueue;
+        if (turn !== this.turnId || !this.turnActive) {
+            return;
+        }
+
+        const cutOff = this.messages().some(message => message.streaming) || this.isTyping();
+        if (cutOff) {
+            this.stopTurn(turn, true);
+            return;
+        }
+
+        this.turnActive = false;
+        this.clearWatchdog();
+    }
+
+    /** Stops the typing indicator and keeps the text so far, marked as stopped. */
+    private stopTurn(turn: number, markStopped: boolean): void {
+        if (turn !== this.turnId) {
+            return;
+        }
+
+        this.turnActive = false;
+        this.clearWatchdog();
+        const waitingForReply = this.isTyping();
+        this.isTyping.set(false);
+        this.toolStatus.set(null);
+
+        const index = this.messages().findIndex(message => message.streaming);
+        if (index >= 0) {
+            this.updateMessage(index, { streaming: false, stopped: markStopped || undefined });
+        } else if (markStopped && waitingForReply) {
+            this.appendMessage({ sender: 'Chef Kora', content: '', stopped: true });
+        }
     }
 
     /** The reply the final ReceiveMessage belongs to: the one streaming, or one that was stopped mid-stream. */
@@ -318,13 +407,6 @@ export class RecipeChatService {
         } catch {
             // Older servers have no GetChatMode: keep the rule-based SendMessage path.
             this.mode.set('basic');
-        }
-    }
-
-    private finishStreaming(): void {
-        const index = this.messages().findIndex(message => message.streaming);
-        if (index >= 0) {
-            this.updateMessage(index, { streaming: false });
         }
     }
 
@@ -408,7 +490,7 @@ export class RecipeChatService {
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed)) {
                 this.messages.set(this.trimMessages(parsed
-                    .filter(item => item?.sender && item?.content)
+                    .filter(item => item?.sender && (item?.content || item?.stopped))
                     .map(item => ({
                         ...item,
                         streaming: false,

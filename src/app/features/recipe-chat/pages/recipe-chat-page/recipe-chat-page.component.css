@@ -115,3 +115,22 @@
 .chat-scroll-area {
     position: relative;
 }
+
+/* Shown under a reply that stopped before it finished. */
+.chat-stopped {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin-top: 0.75rem;
+    padding-top: 0.625rem;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 0.8125rem;
+    color: var(--ink-secondary);
+}
+
+.chat-stopped--alone {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}

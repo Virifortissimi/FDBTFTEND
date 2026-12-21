@@ -290,6 +290,18 @@ export class RecipeChatPageComponent implements OnInit, OnDestroy, AfterViewChec
         });
     }
 
+    /** Only the latest stopped reply offers "Send again", and not while a reply is on its way. */
+    canRetry(message: RecipeChatMessage): boolean {
+        const all = this.chatService.messages();
+        return all[all.length - 1] === message && !this.chatService.isTyping();
+    }
+
+    retry(): void {
+        this.shouldStickToBottom = true;
+        this.pendingAutoScroll = true;
+        void this.chatService.retryLastMessage(this.userName()).catch(() => undefined);
+    }
+
     confirmAction(actionId: string): void {
         void this.chatService.confirmAction(actionId);
     }

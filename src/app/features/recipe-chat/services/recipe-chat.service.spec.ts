@@ -1,5 +1,5 @@
 import { PLATFORM_ID } from '@angular/core';
-import { TestBed, fakeAsync, flush } from '@angular/core/testing';
+import { TestBed, discardPeriodicTasks, fakeAsync, flush, flushMicrotasks, tick } from '@angular/core/testing';
 import * as signalR from '@microsoft/signalr';
 import { RecipeChatService } from './recipe-chat.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -46,6 +46,7 @@ class TestRecipeChatService extends RecipeChatService {
 
 describe('RecipeChatService turns', () => {
     const USER = 'Ada Test';
+    const TIMEOUT = RecipeChatService.TURN_IDLE_TIMEOUT_MS;
     let service: RecipeChatService;
     let toast: jasmine.SpyObj<ToastService>;
 
@@ -83,5 +84,106 @@ describe('RecipeChatService turns', () => {
         expect(bot()[0].stopped).toBeFalsy();
         expect(service.isTyping()).toBeFalse();
 
+    }));
+
+    it('stops a reply when nothing arrives for the idle time-out after the last delta', fakeAsync(() => {
+        void service.sendMessage(USER, 'Jollof?');
+        tick(TIMEOUT - 1000);
+        hub.emit('ReceiveDelta', 's1', 'm1', 'Jollof rice is');
+        tick(TIMEOUT - 1000);
+        // Each delta restarts the timer.
+        expect(bot()[0].streaming).toBeTrue();
+
+        tick(1001);
+        expect(bot()[0].streaming).toBeFalse();
+        expect(bot()[0].stopped).toBeTrue();
+        expect(bot()[0].content).toBe('Jollof rice is');
+        expect(service.isTyping()).toBeFalse();
+        expect(service.toolStatus()).toBeNull();
+        discardPeriodicTasks();
+    }));
+
+    it('stops the typing dots when no reply comes at all', fakeAsync(() => {
+        void service.sendMessage(USER, 'Hello?');
+        expect(service.isTyping()).toBeTrue();
+        hub.emit('ToolStatus', 'm1', 'search_recipes', 'running');
+        expect(service.toolStatus()).toBe('Searching recipes…');
+
+        tick(TIMEOUT + 1);
+        expect(service.isTyping()).toBeFalse();
+        expect(service.toolStatus()).toBeNull();
+        expect(bot().length).toBe(1);
+        expect(bot()[0]).toEqual(jasmine.objectContaining({ content: '', stopped: true }));
+    }));
+
+    it('marks a reply cut off when the call ends without the final message', fakeAsync(() => {
+        void service.sendMessage(USER, 'Suya?');
+        hub.emit('ReceiveDelta', 's1', 'm1', 'Suya is a');
+        hub.last.resolve('session-1');
+        flush();
+
+        expect(bot()[0].streaming).toBeFalse();
+        expect(bot()[0].stopped).toBeTrue();
+        expect(service.isTyping()).toBeFalse();
+    }));
+
+    it('keeps the text so far and stops when the call fails', fakeAsync(() => {
+        let failed = false;
+        service.sendMessage(USER, 'Moi moi?').catch(() => failed = true);
+        hub.emit('ReceiveDelta', 's1', 'm1', 'Moi moi is');
+        hub.last.reject(new Error('Connection lost'));
+        flush();
+
+        expect(failed).toBeTrue();
+        expect(bot()[0]).toEqual(jasmine.objectContaining({ content: 'Moi moi is', streaming: false, stopped: true }));
+        expect(service.isTyping()).toBeFalse();
+        expect(toast.error).toHaveBeenCalled();
+    }));
+
+    it('does not offer a retry when the plan limit is reached', fakeAsync(() => {
+        service.sendMessage(USER, 'Again?').catch(() => undefined);
+        hub.last.reject(new Error('HubException: You have reached your current plan limit for this feature.'));
+        flush();
+
+        expect(service.isTyping()).toBeFalse();
+        expect(bot().length).toBe(0);
+    }));
+
+    it('lets a late final message replace a reply the timer stopped', fakeAsync(() => {
+        void service.sendMessage(USER, 'Okra soup?');
+        hub.emit('ReceiveDelta', 's1', 'm1', 'Okra soup');
+        tick(TIMEOUT + 1);
+        expect(bot()[0].stopped).toBeTrue();
+
+        hub.emit('ReceiveMessage', 'Chef Kora', 'Okra soup is quick to make.');
+        hub.last.resolve('session-1');
+        flush();
+        expect(bot().length).toBe(1);
+        expect(bot()[0]).toEqual(jasmine.objectContaining({ content: 'Okra soup is quick to make.', stopped: false, streaming: false }));
+    }));
+
+    it('ends a normal turn without marking anything stopped', fakeAsync(() => {
+        void service.sendMessage(USER, 'Plantain?');
+        hub.emit('ReceiveMessage', 'Chef Kora', 'Fry it.');
+        hub.last.resolve('session-1');
+        flush();
+        tick(TIMEOUT * 2);
+
+        expect(bot().length).toBe(1);
+        expect(bot()[0].stopped).toBeFalsy();
+        expect(service.isTyping()).toBeFalse();
+    }));
+
+    it('sends the last message again on retry', fakeAsync(() => {
+        void service.sendMessage(USER, 'Fufu?');
+        tick(TIMEOUT + 1);
+        void service.retryLastMessage(USER);
+        expect(hub.invocations.length).toBe(2);
+        expect(hub.last.args[1]).toBe('Fufu?');
+        expect(service.isTyping()).toBeTrue();
+        hub.last.resolve('s');
+        hub.invocations[0].resolve('s');
+        tick(TIMEOUT + 1);
+        flush();
     }));
 });
