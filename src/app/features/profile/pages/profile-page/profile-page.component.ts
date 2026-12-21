@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../../../core/services/auth.service';
 import { BadgeProgress, BadgeService } from '../../../../core/services/badge.service';
@@ -110,7 +110,6 @@ export class ProfilePageComponent implements OnInit {
     constructor(
         private userService: UserService,
         private authService: AuthService,
-        private router: Router,
         private subscriptionService: SubscriptionService,
         private toastService: ToastService,
         public badgeService: BadgeService
@@ -307,9 +306,8 @@ export class ProfilePageComponent implements OnInit {
                 }
 
                 this.showDeleteProfileModal = false;
-                this.toastService.success('Your account has been marked for deletion.');
-                await this.authService.signOut(false);
-                this.router.navigate(['/auth/login']);
+                // Sign-out reloads the page, so the login page shows the confirmation.
+                await this.authService.signOut({ returnTo: '/auth/login?accountDeleted=1' });
             },
             error: () => this.toastService.error('Unable to delete your profile right now.')
         });

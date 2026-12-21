@@ -47,11 +47,34 @@ export function reportEmbedHeight(): void {
     return;
   }
 
+  const targetOrigin = embeddingPageOrigin();
   const send = () => window.parent.postMessage(
     { type: 'foodbot:resize', height: Math.ceil(host.getBoundingClientRect().height) },
-    '*'
+    targetOrigin
   );
   const observer = new ResizeObserver(send);
   observer.observe(host);
   destroyRef.onDestroy(() => observer.disconnect());
+}
+
+/**
+ * The origin of the page that frames the embed, so the height message goes only there. Chrome and
+ * Safari report it in location.ancestorOrigins; otherwise the referrer is used. When neither is
+ * known (a partner page sent no referrer) it falls back to '*': the message only holds a height.
+ */
+export function embeddingPageOrigin(
+  ancestorOrigins: ArrayLike<string> | null | undefined = (window.location as Location & { ancestorOrigins?: DOMStringList }).ancestorOrigins,
+  referrer: string = document.referrer
+): string {
+  const fromAncestors = ancestorOrigins && ancestorOrigins.length > 0 ? ancestorOrigins[0] : '';
+  if (fromAncestors && fromAncestors !== 'null') {
+    return fromAncestors;
+  }
+
+  try {
+    const origin = referrer ? new URL(referrer).origin : '';
+    return origin && origin !== 'null' ? origin : '*';
+  } catch {
+    return '*';
+  }
 }

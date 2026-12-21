@@ -1,6 +1,6 @@
 import { ErrorHandler, EnvironmentProviders, Injectable, Injector, PLATFORM_ID, Provider, inject, provideAppInitializer } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import type { Breadcrumb } from '@sentry/angular';
+import type { Breadcrumb, Event as SentryEvent } from '@sentry/angular';
 import { environment } from '../../../environments/environment';
 
 /**
@@ -37,7 +37,9 @@ export function initErrorReporting(): Promise<SentryModule | null> {
         // Only the FoodBot API receives traceparent/baggage, so browser and API traces link up
         // without sending trace headers to third parties.
         tracePropagationTargets: apiOrigin ? [new RegExp('^' + escapeRegExp(apiOrigin))] : [],
-        beforeBreadcrumb: scrubBreadcrumb
+        beforeBreadcrumb: scrubBreadcrumb,
+        beforeSend: scrubEvent,
+        beforeSendTransaction: scrubEvent
       });
       sentry = module;
       return module;
@@ -105,6 +107,35 @@ export function scrubBreadcrumb(breadcrumb: Breadcrumb): Breadcrumb | null {
   delete data['request_headers'];
   delete data['response_headers'];
   return { ...breadcrumb, data };
+}
+
+/**
+ * Events keep the page path only. The URL's query and fragment can carry tokens (an old email
+ * link's #access_token, a reset code), and cookies, headers and the user's email or IP address
+ * are never sent.
+ */
+export function scrubEvent<T extends SentryEvent>(event: T): T {
+  if (event.request) {
+    const request = { ...event.request };
+    if (typeof request.url === 'string') {
+      request.url = stripQuery(request.url);
+    }
+    delete request.query_string;
+    delete request.cookies;
+    delete request.headers;
+    delete request.data;
+    event.request = request;
+  }
+
+  if (typeof event.transaction === 'string') {
+    event.transaction = stripQuery(event.transaction);
+  }
+
+  if (event.user) {
+    event.user = event.user.id ? { id: event.user.id } : {};
+  }
+
+  return event;
 }
 
 function extractError(error: unknown): unknown {

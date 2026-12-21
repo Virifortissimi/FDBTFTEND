@@ -4,6 +4,26 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ToastService } from '../../../../core/services/toast.service';
+import { safeInternalRedirect } from '../../../../core/navigation/safe-redirect';
+
+/** Values the retired Supabase email links added to the login URL. */
+export const LEGACY_CALLBACK_KEYS = [
+  'access_token',
+  'refresh_token',
+  'expires_in',
+  'expires_at',
+  'token_type',
+  'provider_token',
+  'code',
+  'token',
+  'type',
+  'error',
+  'error_code',
+  'error_description',
+  'sb'
+];
+
+const LEGACY_SESSION_KEYS = ['access_token', 'refresh_token', 'provider_token', 'code', 'token'];
 
 @Component({
     selector: 'app-login',
@@ -41,9 +61,11 @@ export class LoginComponent implements OnInit {
       this.toastService.info('Check your email to verify your FoodBot account.', 9000);
     } else if (this.route.snapshot.queryParamMap.get('passwordReset') === '1') {
       this.toastService.success('Password updated. Please sign in with your new password.');
+    } else if (this.route.snapshot.queryParamMap.get('accountDeleted') === '1') {
+      this.toastService.success('Your account has been marked for deletion.');
     }
 
-    this.handleSupabaseCallback();
+    void this.discardLegacyCallbackParams();
   }
 
   async onSubmit() {
@@ -81,7 +103,8 @@ export class LoginComponent implements OnInit {
 
     try {
       await this.authService.requestPasswordReset(email);
-      this.toastService.info('If that email exists, a password reset link has been sent.', 9000);
+      // The API answers the same way whether or not the email has an account.
+      this.toastService.info('If an account uses that email, we have sent it a password reset link.', 9000);
     } catch (error: any) {
       this.toastService.error(error?.message || 'Unable to send password reset email.');
     }
@@ -103,126 +126,28 @@ export class LoginComponent implements OnInit {
     }
   }
 
-  private async handleSupabaseCallback() {
+  /**
+   * Old Supabase email links put an access_token (or a code) in the login URL. Such a token is
+   * never turned into a session here: whoever crafted the link could otherwise sign this browser
+   * in to their own account (login CSRF). Firebase verification and reset links come back as
+   * ?verified=1 or ?passwordReset=1 instead. Leftover callback values are removed from the
+   * address bar so they do not stay in history, referrers or error reports.
+   */
+  private async discardLegacyCallbackParams() {
     if (!isPlatformBrowser(this.platformId)) {
       return;
     }
 
-    const hashParams = new URLSearchParams(window.location.hash.startsWith('#')
-      ? window.location.hash.substring(1)
-      : window.location.hash);
+    const hash = window.location.hash.startsWith('#') ? window.location.hash.substring(1) : window.location.hash;
+    const hashParams = new URLSearchParams(hash);
     const queryParams = this.route.snapshot.queryParamMap;
-
-    const accessToken = hashParams.get('access_token') || queryParams.get('access_token');
-    const authCode = hashParams.get('code') || queryParams.get('code');
-    const verificationToken = hashParams.get('token') || queryParams.get('token');
-    const callbackType = hashParams.get('type') || queryParams.get('type');
-    const callbackError = this.normalizeMessage(hashParams.get('error') || queryParams.get('error'));
-    const errorDescription = this.normalizeMessage(hashParams.get('error_description') || queryParams.get('error_description'));
-    const errorCode = this.normalizeMessage(hashParams.get('error_code') || queryParams.get('error_code'));
-    const hasSbMarker = hashParams.has('sb') || queryParams.has('sb');
-
-    const hasCallbackPayload = Boolean(
-      accessToken
-      || authCode
-      || verificationToken
-      || callbackType
-      || callbackError
-      || errorDescription
-      || errorCode
-      || hashParams.get('refresh_token')
-      || hashParams.get('expires_in')
-      || hasSbMarker
-    );
-
-    if (!hasCallbackPayload) {
+    const present = LEGACY_CALLBACK_KEYS.filter(key => hashParams.has(key) || queryParams.has(key));
+    if (present.length === 0) {
       return;
     }
 
-    await this.clearCallbackParamsFromUrl();
-
-    if (errorDescription || callbackError) {
-      const normalizedDescription = (errorDescription || '').toLowerCase();
-      const isSignupVerificationReplay = (
-        callbackType === 'signup'
-        || hasSbMarker
-        || Boolean(verificationToken)
-      ) && (
-        errorCode === 'otp_expired'
-        || callbackError === 'access_denied'
-        || normalizedDescription.includes('email link is invalid')
-        || normalizedDescription.includes('has expired')
-      );
-
-      if (isSignupVerificationReplay) {
-        this.toastService.success('Email already verified. Please sign in to continue.');
-      } else if (errorCode === 'otp_expired') {
-        this.toastService.error('This confirmation link has expired. Please request a new verification email.');
-      } else {
-        this.toastService.error(errorDescription || 'Authentication callback failed. Please request a new verification email.');
-      }
-      return;
-    }
-
-    if (!accessToken) {
-      if (callbackType === 'signup') {
-        if (verificationToken || authCode || hasSbMarker) {
-          this.toastService.success('Email verified successfully. Please sign in to continue.');
-        } else {
-          this.toastService.success('Email already verified. Please sign in to continue.');
-        }
-      }
-      return;
-    }
-
-    if (!this.looksLikeJwt(accessToken)) {
-      if (callbackType === 'signup') {
-        this.toastService.success('Email confirmed. Please sign in to continue.');
-      } else {
-        this.toastService.info('Authentication callback received. Please sign in to continue.');
-      }
-      return;
-    }
-
-    this.loading = true;
-    try {
-      await this.authService.completeSessionFromAccessToken(accessToken);
-      this.toastService.success(callbackType === 'signup'
-        ? 'Email verified successfully. You are now signed in.'
-        : 'Signed in successfully.');
-
-      this.router.navigateByUrl(this.resolvePostAuthRedirect());
-    } catch (error: any) {
-      if (callbackType === 'signup') {
-        this.toastService.success('Email confirmation completed. Please sign in.');
-        return;
-      }
-
-      this.toastService.error(
-        error?.message || 'Email was verified, but automatic sign-in failed. Please sign in manually.'
-      );
-    } finally {
-      this.loading = false;
-    }
-  }
-
-  private async clearCallbackParamsFromUrl() {
-    const nextQueryParams: Record<string, any> = { ...this.route.snapshot.queryParams };
-    const callbackQueryKeys = [
-      'access_token',
-      'refresh_token',
-      'expires_in',
-      'token_type',
-      'code',
-      'token',
-      'type',
-      'error',
-      'error_code',
-      'error_description',
-      'sb'
-    ];
-
-    for (const key of callbackQueryKeys) {
+    const nextQueryParams: Record<string, unknown> = { ...this.route.snapshot.queryParams };
+    for (const key of LEGACY_CALLBACK_KEYS) {
       delete nextQueryParams[key];
     }
 
@@ -232,34 +157,13 @@ export class LoginComponent implements OnInit {
       replaceUrl: true,
       fragment: undefined
     });
-  }
 
-  private normalizeMessage(value: string | null): string | null {
-    if (!value) {
-      return null;
+    if (present.some(key => LEGACY_SESSION_KEYS.includes(key))) {
+      this.toastService.info('That sign-in link is no longer used. Please sign in with your email and password.', 9000);
     }
-
-    const normalized = value.replace(/\+/g, ' ').trim();
-    return normalized || null;
-  }
-
-  private looksLikeJwt(value: string): boolean {
-    const trimmed = (value || '').trim();
-    if (!trimmed) {
-      return false;
-    }
-
-    const parts = trimmed.split('.');
-    return parts.length === 3 && parts.every(part => part.length > 0);
   }
 
   private resolvePostAuthRedirect(): string {
-    const redirect = (this.route.snapshot.queryParamMap.get('redirect') || '').trim();
-
-    if (!redirect || redirect === '/' || redirect === '/home') {
-      return '/dashboard';
-    }
-
-    return redirect;
+    return safeInternalRedirect(this.route.snapshot.queryParamMap.get('redirect'));
   }
 }

@@ -4,7 +4,9 @@
   "scripts": {
     "ng": "ng",
     "start": "node tools/write-runtime-config.js --local && ng serve",
-    "build": "node tools/write-runtime-config.js --empty && ng build && node tools/assert-no-localhost-in-dist.js",
+    "build": "node tools/security-headers.mjs --check && node tools/write-runtime-config.js --empty && ng build && node tools/assert-no-localhost-in-dist.js",
+    "headers:check": "node tools/security-headers.mjs --check",
+    "headers:write": "node tools/security-headers.mjs --write",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "api:sync": "node tools/api-sync.mjs && npm run api:generate",

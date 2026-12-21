@@ -4,6 +4,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ToastService } from '../../../../core/services/toast.service';
+import { safeInternalRedirect } from '../../../../core/navigation/safe-redirect';
 
 @Component({
     selector: 'app-register',
@@ -78,13 +79,7 @@ export class RegisterComponent {
   }
 
   private resolvePostAuthRedirect(): string {
-    const redirect = (this.route.snapshot.queryParamMap.get('redirect') || '').trim();
-
-    if (!redirect || redirect === '/' || redirect === '/home') {
-      return '/dashboard';
-    }
-
-    return redirect;
+    return safeInternalRedirect(this.route.snapshot.queryParamMap.get('redirect'));
   }
 
 }

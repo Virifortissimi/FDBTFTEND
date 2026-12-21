@@ -1,11 +1,37 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, signal, Inject, PLATFORM_ID } from '@angular/core';
+import { Injectable, InjectionToken, signal, Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { Router, RouterPreloader } from '@angular/router';
+import { RouterPreloader } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthPreloadStateService } from './auth-preload-state.service';
 import type { AuthPayloadEncryption } from './auth-payload-encryption';
+
+/** The page navigation sign-out uses. A token so tests can replace the full page load. */
+export const PAGE_LOCATION = new InjectionToken<Pick<Location, 'assign'>>('PAGE_LOCATION', {
+  providedIn: 'root',
+  factory: () => typeof window === 'undefined'
+    ? { assign: () => undefined }
+    : { assign: (url: string | URL) => window.location.assign(url) }
+});
+
+/**
+ * Browser storage that belongs to the signed-in user. Sign-out removes every entry under these
+ * prefixes, whichever user wrote them. Device settings (display mode, the auth public key cache,
+ * the browser reset marker) are kept.
+ */
+export const USER_STORAGE_PREFIXES = [
+  'foodbot.recipe-chat.',
+  'foodbot.cache.v1.',
+  'foodbot.photo-log.'
+];
+
+/**
+ * Sent on the cookie-authenticated calls (refresh, logout). A custom header makes the browser send
+ * a CORS preflight, so another site cannot fire these with a plain form post, and it lets the API
+ * reject requests without it.
+ */
+export const COOKIE_AUTH_HEADERS = { 'X-FoodBot-Client': 'web' } as const;
 
 export interface User {
   id: string;
@@ -35,6 +61,8 @@ export class AuthService {
   private apiUrl = `${environment.apiUrl}/auth`;
   private refreshPromise: Promise<string | null> | null = null;
   private encryptionPromise: Promise<AuthPayloadEncryption> | null = null;
+  /** Set once a full page load away from here has started, so it only happens once. */
+  private leaving = false;
 
   user = signal<User | null>(null);
   token = signal<string | null>(null);
@@ -43,10 +71,10 @@ export class AuthService {
 
   constructor(
     private http: HttpClient,
-    private router: Router,
     private routerPreloader: RouterPreloader,
     private authPreloadState: AuthPreloadStateService,
-    @Inject(PLATFORM_ID) private platformId: object
+    @Inject(PLATFORM_ID) private platformId: object,
+    @Inject(PAGE_LOCATION) private pageLocation: Pick<Location, 'assign'>
   ) {
     this.clearLegacyStoredSession();
     this.sessionHint.set(this.readSessionHint());
@@ -168,37 +196,16 @@ export class AuthService {
     }
   }
 
-  async completeSessionFromAccessToken(accessToken: string) {
-    const trimmedToken = (accessToken || '').trim();
-    if (!trimmedToken) {
-      throw new Error('Missing access token from verification link.');
-    }
-
-    if (this.isTokenExpired(trimmedToken)) {
-      throw new Error('This verification session has expired. Please sign in again.');
-    }
-
-    try {
-      const exchange = await firstValueFrom(this.http.post<any>(
-        `${this.apiUrl}/exchange`,
-        { accessToken: trimmedToken },
-        { withCredentials: true }
-      ));
-
-      if (!exchange?.success || !exchange?.data) {
-        throw new Error('Email was verified, but we could not start your session. Please sign in.');
-      }
-
-      return this.handleAuth(exchange.data as AuthResponse);
-    } catch (error) {
-      throw new Error(this.extractErrorMessage(error));
-    }
-  }
-
   async ensureValidToken(): Promise<string | null> {
     const currentToken = this.token();
     if (currentToken && !this.isTokenExpired(currentToken)) {
       return currentToken;
+    }
+
+    // Signed out (in this tab and, through the shared hint, in every other): no refresh call
+    // in front of each anonymous request.
+    if (!currentToken && !this.readSessionHint()) {
+      return null;
     }
 
     return this.refreshSession(true);
@@ -216,10 +223,10 @@ export class AuthService {
     this.refreshPromise = firstValueFrom(this.http.post<any>(
       `${this.apiUrl}/refresh`,
       {},
-      { withCredentials: true }
+      { withCredentials: true, headers: COOKIE_AUTH_HEADERS }
     )).then(res => {
       if (!res?.success || !res?.data) {
-        this.clearSessionState();
+        this.handleSessionLoss();
         return null;
       }
 
@@ -230,7 +237,7 @@ export class AuthService {
         console.error('Session refresh failed', err);
       }
 
-      this.clearSessionState();
+      this.handleSessionLoss();
       return null;
     }).finally(() => {
       this.refreshPromise = null;
@@ -239,13 +246,19 @@ export class AuthService {
     return this.refreshPromise;
   }
 
-  async signOut(redirect = true) {
+  /**
+   * Ends the session on the server, removes everything this browser keeps for the user, then
+   * loads the sign-in page in full. The full page load is what resets in-memory state: root
+   * services (recipe chat, profile, nutrition, pantry, entitlements) and the chat hub all start
+   * again empty, so the next person to sign in in this tab sees none of it.
+   */
+  async signOut(options: { returnTo?: string } = {}) {
     try {
       if (isPlatformBrowser(this.platformId)) {
         await firstValueFrom(this.http.post<any>(
           `${this.apiUrl}/logout`,
           {},
-          { withCredentials: true }
+          { withCredentials: true, headers: COOKIE_AUTH_HEADERS }
         ));
       }
     } catch {
@@ -253,9 +266,54 @@ export class AuthService {
     }
 
     this.clearSessionState();
+    await this.leaveWithFullReload(options.returnTo ?? '/auth/login');
+  }
 
-    if (redirect) {
-      this.router.navigate(['/auth/login']);
+  /**
+   * The refresh cookie no longer works. If someone was signed in on this page, their data is
+   * still in memory, so it is cleared the same way as on sign-out and the sign-in page is loaded
+   * (coming back to the current page afterwards).
+   */
+  private handleSessionLoss() {
+    const hadUser = !!this.user();
+    this.clearSessionState();
+    if (hadUser && isPlatformBrowser(this.platformId)) {
+      const here = `${window.location.pathname}${window.location.search}`;
+      void this.leaveWithFullReload(`/auth/login?redirect=${encodeURIComponent(here)}`);
+    }
+  }
+
+  private async leaveWithFullReload(url: string) {
+    if (!isPlatformBrowser(this.platformId) || this.leaving) {
+      return;
+    }
+
+    this.leaving = true;
+    await this.clearUserBrowserData();
+    this.pageLocation.assign(url);
+  }
+
+  /** Removes user storage, the per-tab session storage and the service worker's API response caches. */
+  private async clearUserBrowserData() {
+    this.clearStoragePrefixes('localStorage', USER_STORAGE_PREFIXES);
+    try {
+      sessionStorage.clear();
+    } catch {
+      // Storage can be unavailable (privacy modes); nothing to clear then.
+    }
+
+    if (typeof caches === 'undefined') {
+      return;
+    }
+
+    try {
+      // Angular's service worker keeps API responses in "ngsw:<scope>:<...>:data:<group>:..." caches.
+      const names = await caches.keys();
+      await Promise.all(names
+        .filter(name => name.startsWith('ngsw:') && name.includes(':data:'))
+        .map(name => caches.delete(name)));
+    } catch {
+      // Cache Storage can be unavailable; the page reload still resets memory.
     }
   }
 
@@ -283,23 +341,25 @@ export class AuthService {
     this.persistSessionHint(false);
     this.clearLegacyStoredSession();
     if (isPlatformBrowser(this.platformId)) {
-      localStorage.removeItem('foodbot.recipe-chat.messages.v1');
-      this.clearLocalStoragePrefix(`foodbot.recipe-chat.messages.v1.${currentUserId || 'anonymous'}`);
-      this.clearCachedUserData(currentUserId);
+      this.clearStoragePrefixes('sessionStorage', [
+        `foodbot.recipe-chat.messages.v1.${currentUserId || 'anonymous'}`,
+        `foodbot.recipe-chat.session.v1.${currentUserId || 'anonymous'}`,
+        `foodbot.cache.v1.${currentUserId || 'anonymous'}`
+      ]);
     }
   }
 
-  private clearCachedUserData(userId?: string) {
-    const cachePrefix = `foodbot.cache.v1.${userId || 'anonymous'}`;
-    this.clearLocalStoragePrefix(cachePrefix);
-  }
-
-  private clearLocalStoragePrefix(prefix: string) {
-    for (let index = localStorage.length - 1; index >= 0; index--) {
-      const key = localStorage.key(index);
-      if (key?.startsWith(prefix)) {
-        localStorage.removeItem(key);
+  private clearStoragePrefixes(area: 'localStorage' | 'sessionStorage', prefixes: string[]) {
+    try {
+      const storage = window[area];
+      for (let index = storage.length - 1; index >= 0; index--) {
+        const key = storage.key(index);
+        if (key && prefixes.some(prefix => key.startsWith(prefix))) {
+          storage.removeItem(key);
+        }
       }
+    } catch {
+      // Storage can be unavailable (privacy modes); nothing to clear then.
     }
   }
 
@@ -427,6 +487,9 @@ export class AuthService {
 
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    // Chat history and the client cache used to live in localStorage; they are per-tab
+    // (sessionStorage) now, so copies an older version left behind are removed.
+    this.clearStoragePrefixes('localStorage', ['foodbot.recipe-chat.messages.v1', 'foodbot.cache.v1.']);
   }
 
   private readSessionHint(): boolean {

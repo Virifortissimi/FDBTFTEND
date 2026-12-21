@@ -10,6 +10,10 @@ export interface CachedValue<T> {
     version: number;
 }
 
+/**
+ * Short-lived cache of API responses for the signed-in user. It lives in sessionStorage, so it is
+ * per tab and gone when the tab closes; sign-out clears it as well.
+ */
 @Injectable({
     providedIn: 'root'
 })
@@ -25,7 +29,7 @@ export class ClientCacheService {
     get<T>(key: string): CachedValue<T> | null {
         if (!this.canUseStorage()) return null;
 
-        const raw = localStorage.getItem(this.storageKey(key));
+        const raw = sessionStorage.getItem(this.storageKey(key));
         if (!raw) return null;
 
         try {
@@ -60,7 +64,7 @@ export class ClientCacheService {
         };
 
         try {
-            localStorage.setItem(this.storageKey(key), JSON.stringify(entry));
+            sessionStorage.setItem(this.storageKey(key), JSON.stringify(entry));
         } catch {
             // Storage can be full or unavailable; cache failure should never block the app.
         }
@@ -68,17 +72,17 @@ export class ClientCacheService {
 
     remove(key: string): void {
         if (!this.canUseStorage()) return;
-        localStorage.removeItem(this.storageKey(key));
+        sessionStorage.removeItem(this.storageKey(key));
     }
 
     clearUser(userId = this.userScope()): void {
         if (!this.canUseStorage()) return;
 
         const scope = this.scopePrefix(userId);
-        for (let index = localStorage.length - 1; index >= 0; index--) {
-            const key = localStorage.key(index);
+        for (let index = sessionStorage.length - 1; index >= 0; index--) {
+            const key = sessionStorage.key(index);
             if (key?.startsWith(scope)) {
-                localStorage.removeItem(key);
+                sessionStorage.removeItem(key);
             }
         }
     }
