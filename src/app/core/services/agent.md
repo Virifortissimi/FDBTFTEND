@@ -24,3 +24,5 @@ Use `Feature Builder` for app-state work and `Service Integrator` for auth/token
 
 - Access-token refresh and authenticated navigation are tightly coupled; changing one usually affects the other.
 - Browser-only APIs such as clipboard and share need graceful failure handling.
+- Sign-out (and losing a signed-in session) ends with a full page load (`PAGE_LOCATION.assign`), not router navigation. That reload is what resets every root service's signals and the chat hub, so do not add a "soft" sign-out path. Per-user browser data must use a prefix in `USER_STORAGE_PREFIXES` or sessionStorage so sign-out removes it; chat history and the client cache live in sessionStorage.
+- The auth interceptor only touches requests to `environment.apiUrl`. Requests it signs carry `ngsw-bypass`, so the service worker never caches per-user responses. Post-auth redirects go through `safeInternalRedirect`.

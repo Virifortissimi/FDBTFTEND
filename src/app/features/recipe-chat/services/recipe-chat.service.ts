@@ -374,7 +374,7 @@ export class RecipeChatService {
 
     private restoreMessages(): void {
         try {
-            const raw = localStorage.getItem(this.storageKey());
+            const raw = sessionStorage.getItem(this.storageKey());
             if (!raw) {
                 return;
             }
@@ -390,16 +390,24 @@ export class RecipeChatService {
                     }))));
             }
         } catch {
-            localStorage.removeItem(this.storageKey());
+            sessionStorage.removeItem(this.storageKey());
         }
     }
 
+    /**
+     * Chat history is kept per tab (sessionStorage): it can hold diet and allergy details, so it
+     * goes away when the tab closes instead of staying on the device. Sign-out also clears it.
+     */
     private persistMessages(): void {
         if (!isPlatformBrowser(this.platformId)) {
             return;
         }
 
-        localStorage.setItem(this.storageKey(), JSON.stringify(this.messages()));
+        try {
+            sessionStorage.setItem(this.storageKey(), JSON.stringify(this.messages()));
+        } catch {
+            // Storage can be full or unavailable; the chat still works without it.
+        }
     }
 
     private trimMessages(messages: RecipeChatMessage[]): RecipeChatMessage[] {
