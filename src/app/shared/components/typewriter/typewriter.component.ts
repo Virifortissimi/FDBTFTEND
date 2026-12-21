@@ -12,9 +12,11 @@ import {
     Output,
     PLATFORM_ID,
     ViewChild,
+    ViewEncapsulation,
     inject
 } from '@angular/core';
 import { DEFAULT_TYPEWRITER_PACING, TypewriterPacing, TypewriterState } from './typewriter';
+import { chatMarkdownToText, parseChatMarkdown, renderChatMarkdown } from './chat-markdown';
 
 /** True when the user asked for less motion; replies then appear at once. */
 export const TYPEWRITER_REDUCED_MOTION = new InjectionToken<() => boolean>('TYPEWRITER_REDUCED_MOTION', {
@@ -41,11 +43,18 @@ const FRAME_MS = 40;
  *
  * Screen readers do not hear each word: the typed text is hidden from them and the final
  * reply is put once into a polite live region.
+ *
+ * With `markdown` set the text is parsed (`chat-markdown.ts`) and built as DOM nodes, never
+ * as HTML. While a reply is still typing it is parsed in partial mode, so half-typed markup is
+ * held back instead of flashing; the finished reply is parsed in full.
  */
 @Component({
     selector: 'fb-typewriter',
     template: `<span #visible class="fb-typewriter__text"></span><span #live class="sr-only"></span>`,
-    host: { class: 'fb-typewriter' }
+    styleUrl: './chat-markdown.css',
+    // The Markdown nodes are built in code and carry no Angular attributes, so the styles must not be scoped.
+    encapsulation: ViewEncapsulation.None,
+    host: { class: 'fb-typewriter', '[class.fb-typewriter--md]': 'markdown' }
 })
 export class TypewriterComponent implements OnChanges, AfterViewInit, OnDestroy {
     @Input() text = '';
@@ -53,6 +62,8 @@ export class TypewriterComponent implements OnChanges, AfterViewInit, OnDestroy 
     @Input() streaming = false;
     /** Holds a reply back (shown empty) until earlier replies finish typing. */
     @Input() hold = false;
+    /** Render the reply's Markdown (bold, lists, tables...) instead of plain text. */
+    @Input() markdown = false;
     @Output() done = new EventEmitter<void>();
     @Output() progress = new EventEmitter<void>();
 
@@ -72,6 +83,8 @@ export class TypewriterComponent implements OnChanges, AfterViewInit, OnDestroy 
     private lastTick = 0;
     private finished = false;
     private viewReady = false;
+    /** What the visible element shows now, so unchanged frames skip re-rendering. */
+    private renderedKey: string | null = null;
 
     ngOnChanges(): void {
         if (this.isNew === null) {
@@ -173,25 +186,47 @@ export class TypewriterComponent implements OnChanges, AfterViewInit, OnDestroy 
             return;
         }
 
+        // The last frame may have been parsed as partial text; show the finished reply in full.
+        this.render(this.state.visibleText);
+
         if (this.finished) {
             // A later correction to a finished reply (rare): keep the spoken copy accurate.
-            this.liveRef.nativeElement.textContent = this.text;
+            this.liveRef.nativeElement.textContent = this.spokenText();
             return;
         }
 
         this.finished = true;
         // Deferred so the live region exists before it changes and Angular is not mid-check.
         this.zone.runOutsideAngular(() => setTimeout(() => {
-            this.liveRef.nativeElement.textContent = this.text;
+            this.liveRef.nativeElement.textContent = this.spokenText();
             this.zone.run(() => this.done.emit());
         }, this.instant ? 60 : 0));
     }
 
     private render(text: string): void {
         const element = this.visibleRef.nativeElement;
-        if (element.textContent !== text) {
-            element.textContent = text;
+        if (!this.markdown) {
+            if (element.textContent !== text) {
+                element.textContent = text;
+            }
+            return;
         }
+
+        // Still typing (or still streaming): parse as partial so unclosed markup waits.
+        const partial = !!this.isNew && (this.streaming || !this.state.caughtUp);
+        const key = (partial ? 'partial:' : 'final:') + text;
+        if (this.renderedKey === key) {
+            return;
+        }
+
+        this.renderedKey = key;
+        element.classList.add('fb-md');
+        element.replaceChildren(renderChatMarkdown(parseChatMarkdown(text, { partial }), element.ownerDocument));
+    }
+
+    /** The reply for screen readers: plain words, without Markdown markers. */
+    private spokenText(): string {
+        return this.markdown ? chatMarkdownToText(parseChatMarkdown(this.text)) : this.text;
     }
 
     private setTyping(typing: boolean): void {
