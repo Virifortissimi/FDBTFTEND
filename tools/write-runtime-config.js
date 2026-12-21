@@ -5,8 +5,11 @@ const root = path.resolve(__dirname, '..');
 const outputPath = path.join(root, 'src', 'runtime-config.js');
 const mode = process.argv.includes('--empty') ? 'empty' : 'local';
 
+// The production build (--empty) takes nothing from .env files. It only reads the auth signing
+// public key from the build environment (a Netlify environment variable): it is public, and with it
+// the app refuses an auth encryption key the API did not sign.
 const env = mode === 'empty'
-  ? {}
+  ? pick(process.env, ['FOODBOT_AUTH_SIGNING_PUBLIC_KEY_SPKI_BASE64'])
   : {
       ...readEnvFile(path.join(root, '.env')),
       ...readEnvFile(path.join(root, '.env.local')),
@@ -66,6 +69,10 @@ function readEnvFile(filePath) {
   }
 
   return result;
+}
+
+function pick(source, keys) {
+  return Object.fromEntries(keys.filter(key => source[key]).map(key => [key, source[key]]));
 }
 
 function unquote(value) {

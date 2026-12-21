@@ -72,3 +72,14 @@ if (offenders.length > 0) {
 }
 
 console.log('Production safety check passed: no localhost URLs found in build output.');
+
+// App-link verification files must carry the real signing fingerprints and Team ID before a mobile
+// release, or Android App Links and iOS Universal Links fail to verify (security review W-10).
+// A warning, not a failure: the web app works without them.
+const wellKnown = path.join(distRoot, 'browser', '.well-known');
+const placeholderFiles = fs.existsSync(wellKnown)
+  ? fs.readdirSync(wellKnown).filter((name) => fs.readFileSync(path.join(wellKnown, name), 'utf8').includes('REPLACE_WITH_'))
+  : [];
+if (placeholderFiles.length > 0) {
+  console.warn(`Warning: .well-known/${placeholderFiles.join(', .well-known/')} still has REPLACE_WITH_ placeholders; app links will not verify. See foodbot_mobile/docs/release/app-links.md.`);
+}
