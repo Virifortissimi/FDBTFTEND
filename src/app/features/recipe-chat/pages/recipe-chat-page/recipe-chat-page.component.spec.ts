@@ -403,4 +403,46 @@ describe('RecipeChatPageComponent typing', () => {
             expect(card.textContent).toContain('Where the calories come from');
         });
     });
+
+    describe('coach button on this page', () => {
+        let added: HTMLElement[] = [];
+        afterEach(() => added.forEach(element => element.remove()));
+
+        function fab(withChatPage: boolean): HTMLElement {
+            const button = document.createElement('button');
+            button.className = 'coach-fab';
+            button.textContent = 'Ask the AI coach';
+            added = [button];
+            if (withChatPage) {
+                added.push(document.createElement('app-recipe-chat-page'));
+            }
+            added.forEach(element => document.body.appendChild(element));
+            return button;
+        }
+
+        it('sits above the composer, or is hidden on phones', () => {
+            const button = fab(true);
+            const style = getComputedStyle(button);
+            if (window.innerWidth < 600) {
+                expect(style.display).toBe('none');
+            } else {
+                // 8rem clears the composer (input plus its note) on every width.
+                expect(parseFloat(style.bottom)).toBe(8 * parseFloat(getComputedStyle(document.documentElement).fontSize));
+            }
+
+            // Whatever this browser's width, the phone rule is there: hidden below 600px.
+            const phoneRule = Array.from(document.styleSheets)
+                .flatMap(sheet => { try { return Array.from(sheet.cssRules); } catch { return []; } })
+                .filter((rule): rule is CSSMediaRule => rule instanceof CSSMediaRule && rule.conditionText.includes('599.98'))
+                .flatMap(rule => Array.from(rule.cssRules) as CSSStyleRule[])
+                .find(rule => rule.selectorText?.includes('app-recipe-chat-page') && rule.selectorText.includes('.coach-fab'));
+            expect(phoneRule?.style.display).toBe('none');
+        });
+
+        it('keeps its usual place on other pages', () => {
+            const style = getComputedStyle(fab(false));
+            expect(style.display).not.toBe('none');
+            expect(parseFloat(style.bottom)).toBeLessThanOrEqual(24);
+        });
+    });
 });

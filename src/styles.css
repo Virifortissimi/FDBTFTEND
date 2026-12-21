@@ -1002,6 +1002,17 @@
     }
 }
 
+/* Recipe chat: sit above the composer, and give phones the whole composer. */
+body:has(app-recipe-chat-page) .coach-fab {
+    bottom: 8rem;
+}
+
+@media (max-width: 599.98px) {
+    body:has(app-recipe-chat-page) .coach-fab {
+        display: none;
+    }
+}
+
 .dashboard-shell {
     min-height: 100vh;
     background: var(--surface-base);
