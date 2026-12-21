@@ -186,4 +186,50 @@ describe('TypewriterComponent', () => {
         flush();
         expect(visible(fixture).textContent).toBe('Second reply');
     }));
+
+    describe('with markdown', () => {
+        it('renders history as formatted nodes at once', () => {
+            const fixture = create({ text: '### Plan\n- **Jollof** rice\n- beans', animate: false, markdown: true });
+            const shown = visible(fixture);
+            expect(shown.querySelector('.fb-md-heading')?.textContent).toBe('Plan');
+            expect(shown.querySelectorAll('li').length).toBe(2);
+            expect(shown.querySelector('li strong')?.textContent).toBe('Jollof');
+            expect(shown.textContent).not.toContain('**');
+        });
+
+        it('never turns reply text into elements', () => {
+            const fixture = create({ text: '<img src=x onerror="window.__xss=1"><script>window.__xss=2</script>', animate: false, markdown: true });
+            expect(visible(fixture).querySelector('img, script')).toBeNull();
+            expect(visible(fixture).textContent).toContain('<script>');
+            expect((window as unknown as { __xss?: number }).__xss).toBeUndefined();
+        });
+
+        it('holds back unclosed markup while typing and announces plain text once', fakeAsync(() => {
+            const fixture = create({ text: 'Try **smoky', animate: true, streaming: true, markdown: true });
+            tick(1200);
+            expect(visible(fixture).querySelector('strong')).toBeNull();
+            expect(visible(fixture).textContent).toBe('Try smoky');
+
+            fixture.componentRef.setInput('text', 'Try **smoky jollof** tonight.\n\n```json\n{"recipe_ids": ["r1"]}\n```');
+            fixture.componentRef.setInput('streaming', false);
+            fixture.detectChanges();
+            tick(3000);
+            flush();
+            expect(visible(fixture).querySelector('strong')?.textContent).toBe('smoky jollof');
+            expect(visible(fixture).textContent).toBe('Try smoky jollof tonight.');
+            expect(live(fixture).textContent).toBe('Try smoky jollof tonight.');
+        }));
+
+        it('shows the final text when it differs from the stream', fakeAsync(() => {
+            const fixture = create({ text: 'Egusi soup with **crayfish**', animate: true, streaming: true, markdown: true });
+            tick(1500);
+            fixture.componentRef.setInput('text', 'Egusi soup.\n\n**Contains peanuts.**');
+            fixture.componentRef.setInput('streaming', false);
+            fixture.detectChanges();
+            tick(3000);
+            flush();
+            expect(visible(fixture).textContent).toBe('Egusi soup.Contains peanuts.');
+            expect(visible(fixture).querySelector('strong')?.textContent).toBe('Contains peanuts.');
+        }));
+    });
 });

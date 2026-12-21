@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { firstValueFrom } from 'rxjs';
+import { TimeoutError, firstValueFrom, timeout } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
 export interface AiCoachMessage {
@@ -17,6 +17,9 @@ interface AiCoachResponse {
 
 /** How many earlier turns are sent for context. The server keeps the most recent 8. */
 const HISTORY_TURNS = 8;
+
+/** A reply that takes longer than this is abandoned, so the typing indicator never spins forever. */
+export const AI_COACH_TIMEOUT_MS = 60_000;
 
 @Injectable({
     providedIn: 'root'
@@ -44,7 +47,7 @@ export class AiCoachService {
                 this.http.post<AiCoachResponse>(`${this.apiUrl}/messages`, {
                     message: latestUserMessage,
                     history
-                })
+                }).pipe(timeout(AI_COACH_TIMEOUT_MS))
             );
 
             if (!response?.success || !response.data?.reply) {
@@ -53,6 +56,10 @@ export class AiCoachService {
 
             return response.data.reply;
         } catch (error) {
+            if (error instanceof TimeoutError) {
+                throw new Error('The AI coach stopped. Please try again.');
+            }
+
             if (error instanceof HttpErrorResponse) {
                 const serverMessage = error.error?.errors?.[0] ?? error.error?.message;
                 throw new Error(serverMessage || 'Unable to reach the AI Coach right now.');

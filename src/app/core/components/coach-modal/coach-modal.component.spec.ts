@@ -77,4 +77,26 @@ describe('CoachModalComponent typing', () => {
         expect(replies(fixture).every(element => !element.classList.contains('is-typing'))).toBeTrue();
         expect(shown(replies(fixture)[1])).toBe('Swap white rice for ofada rice to add fibre.');
     }));
+
+    it('renders coach replies as Markdown', fakeAsync(() => {
+        const fixture = setup();
+        ask.and.resolveTo('### Swaps\n- **Ofada** rice\n- Beans <script>x</script>');
+        setOpen(fixture, true);
+        tick(3000);
+        flush();
+
+        const app = coach(fixture);
+        app.draft = 'Swaps?';
+        void app.send();
+        tick();
+        fixture.detectChanges();
+        tick(3000);
+        flush();
+
+        const reply = replies(fixture)[1];
+        expect(reply.querySelector('.fb-md-heading')?.textContent).toBe('Swaps');
+        expect(reply.querySelectorAll('li').length).toBe(2);
+        expect(reply.querySelector('li strong')?.textContent).toBe('Ofada');
+        expect(reply.querySelector('script')).toBeNull();
+    }));
 });

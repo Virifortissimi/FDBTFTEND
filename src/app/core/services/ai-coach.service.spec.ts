@@ -1,7 +1,7 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, flushMicrotasks, tick } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { AiCoachMessage, AiCoachService } from './ai-coach.service';
+import { AI_COACH_TIMEOUT_MS, AiCoachMessage, AiCoachService } from './ai-coach.service';
 import { environment } from '../../../environments/environment';
 
 describe('AiCoachService', () => {
@@ -41,4 +41,15 @@ describe('AiCoachService', () => {
 
     await expectAsync(reply).toBeRejectedWithError('AI Coach is available on paid plans.');
   });
+
+  it('gives up after the time-out so the typing indicator stops', fakeAsync(() => {
+    let failure: Error | undefined;
+    service.ask([message('user', 'Hi')], 'Hi').catch(error => failure = error);
+    const request = http.expectOne(url);
+
+    tick(AI_COACH_TIMEOUT_MS + 1);
+    flushMicrotasks();
+    expect(request.cancelled).toBeTrue();
+    expect(failure?.message).toBe('The AI coach stopped. Please try again.');
+  }));
 });

@@ -60,7 +60,7 @@
                 </div>
 
                 <!-- Message Bubble -->
-                <div class="flex flex-col gap-2" [class.items-end]="msg.sender === userName()" style="max-width: 85%;">
+                <div class="flex flex-col gap-2" [class.items-end]="msg.sender === userName()" style="max-width: 85%; min-width: 0;">
                     <div class="card" style="padding: 1rem 1.25rem;"
                         [style.background]="msg.sender === userName() ? 'var(--surface-subtle)' : 'var(--surface-base)'"
                         [style.borderColor]="msg.sender === userName() ? 'var(--border-subtle)' : 'var(--border-default)'">
@@ -68,11 +68,16 @@
                         <p *ngIf="msg.sender === userName(); else botText" style="white-space: pre-wrap; font-size: 0.9375rem;">{{ msg.content }}</p>
                         <!-- Replies type out; history and reduced motion show at once -->
                         <ng-template #botText>
-                            <p style="font-size: 0.9375rem;">
+                            <div style="font-size: 0.9375rem;">
                                 <fb-typewriter [text]="msg.content" [animate]="!reveal.isSettled(messageKey(msg))"
-                                    [streaming]="!!msg.streaming" [hold]="isHeld(msg)"
+                                    [streaming]="!!msg.streaming" [hold]="isHeld(msg)" [markdown]="true"
                                     (progress)="onTypingProgress()" (done)="onReplyTyped(msg)"></fb-typewriter>
-                            </p>
+                            </div>
+                            <!-- The turn ended early (error, time-out, cut-off): keep the text so far and offer a retry -->
+                            <div *ngIf="msg.stopped && cardsVisible(msg)" class="chat-stopped" [class.chat-stopped--alone]="!msg.content" role="status">
+                                <span>Chef Kora stopped — try again.</span>
+                                <button *ngIf="canRetry(msg)" type="button" class="btn-outline btn-sm" (click)="retry()">Send again</button>
+                            </div>
                         </ng-template>
 
                         <!-- Agent action card: writes only happen after the user confirms -->

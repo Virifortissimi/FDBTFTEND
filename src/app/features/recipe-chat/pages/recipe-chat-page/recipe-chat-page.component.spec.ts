@@ -25,10 +25,12 @@ function message(content: string, sender: string, at: string, extra: Partial<Rec
 describe('RecipeChatPageComponent typing', () => {
     let messages: ReturnType<typeof signal<RecipeChatMessage[]>>;
     let isTyping: ReturnType<typeof signal<boolean>>;
+    let retryLastMessage: jasmine.Spy;
 
     function setup(history: RecipeChatMessage[]): ComponentFixture<RecipeChatPageComponent> {
         messages = signal(history);
         isTyping = signal(false);
+        retryLastMessage = jasmine.createSpy('retryLastMessage').and.resolveTo();
         TestBed.configureTestingModule({
             imports: [RecipeChatPageComponent],
             providers: [
@@ -40,7 +42,7 @@ describe('RecipeChatPageComponent typing', () => {
                         isConnected: signal(true), mode: signal('agent'), toolStatus: signal(null),
                         writeToolsEnabled: signal(false),
                         startConnection: () => Promise.resolve(), stopConnection: () => Promise.resolve(),
-                        sendMessage: () => Promise.resolve()
+                        sendMessage: () => Promise.resolve(), retryLastMessage
                     }
                 },
                 { provide: AuthService, useValue: { user: () => ({ id: 'u1', fullName: USER }) } },
@@ -119,23 +121,56 @@ describe('RecipeChatPageComponent typing', () => {
     it('keeps typing the same row as a streamed reply grows', fakeAsync(() => {
         const fixture = setup([]);
         const at = '2026-12-19T10:00:00.000Z';
-        messages.set([message('Doro wat is', 'Chef Ada', at, { streamId: 'm1', streaming: true })]);
+        messages.set([message('Doro wat is', 'Chef Kora', at, { streamId: 'm1', streaming: true })]);
         fixture.detectChanges();
         const first = typewriters(fixture)[0];
 
         tick(1200);
-        messages.set([message('Doro wat is a spicy Ethiopian stew.', 'Chef Ada', at, { streamId: 'm1', streaming: true })]);
+        messages.set([message('Doro wat is a spicy Ethiopian stew.', 'Chef Kora', at, { streamId: 'm1', streaming: true })]);
         fixture.detectChanges();
         expect(typewriters(fixture)[0]).toBe(first);
 
         tick(1200);
-        messages.set([message('Doro wat is a spicy Ethiopian stew.', 'Chef Ada', at, { streamId: 'm1', streaming: false })]);
+        messages.set([message('Doro wat is a spicy Ethiopian stew.', 'Chef Kora', at, { streamId: 'm1', streaming: false })]);
         fixture.detectChanges();
         tick(3000);
         flush();
         expect(shownText(first)).toBe('Doro wat is a spicy Ethiopian stew.');
         expect(first.classList).not.toContain('is-typing');
     }));
+
+    it('renders reply Markdown as formatted text and hides leaked tool JSON', () => {
+        const fixture = setup([
+            message('**Jollof** plan:\n\n| Meal | kcal |\n|---|---|\n| Jollof | 520 |\n\n```json\n{"reason": "x", "recipe_ids": ["r1"]}\n```',
+                'Chef Kora', '2026-12-01T10:00:01.000Z')
+        ]);
+
+        const [reply] = typewriters(fixture);
+        expect(reply.querySelector('strong')?.textContent).toBe('Jollof');
+        expect(reply.querySelector('.fb-md-table td')?.textContent).toBe('Jollof');
+        expect(shownText(reply)).not.toContain('recipe_ids');
+        expect(shownText(reply)).not.toContain('**');
+    });
+
+    it('shows the text so far and a retry under a reply that stopped', () => {
+        const fixture = setup([
+            message('Jollof please', USER, '2026-12-01T10:00:00.000Z'),
+            message('Jollof rice is a', 'Chef Kora', '2026-12-01T10:00:01.000Z', { streamId: 'm1', stopped: true })
+        ]);
+
+        const note = root(fixture).querySelector('.chat-stopped') as HTMLElement;
+        expect(note.textContent).toContain('Chef Kora stopped — try again');
+        expect(shownText(typewriters(fixture)[0])).toBe('Jollof rice is a');
+        expect(root(fixture).querySelector('.typing-dots')).toBeNull();
+
+        (note.querySelector('button') as HTMLButtonElement).click();
+        expect(retryLastMessage).toHaveBeenCalledWith(USER);
+
+        // Once a newer message follows, the old note keeps its text but loses the button.
+        messages.set([...messages(), message('Jollof please', USER, '2026-12-01T10:01:00.000Z')]);
+        fixture.detectChanges();
+        expect(root(fixture).querySelector('.chat-stopped button')).toBeNull();
+    });
 
     it('shows a three-dot typing indicator while waiting for a reply', () => {
         const fixture = setup([]);
