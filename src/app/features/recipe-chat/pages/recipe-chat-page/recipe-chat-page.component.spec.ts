@@ -26,11 +26,17 @@ describe('RecipeChatPageComponent typing', () => {
     let messages: ReturnType<typeof signal<RecipeChatMessage[]>>;
     let isTyping: ReturnType<typeof signal<boolean>>;
     let retryLastMessage: jasmine.Spy;
+    let sendMessage: jasmine.Spy;
+    let suggestions: ReturnType<typeof signal<string[]>>;
+    let mode: ReturnType<typeof signal<string>>;
 
     function setup(history: RecipeChatMessage[]): ComponentFixture<RecipeChatPageComponent> {
         messages = signal(history);
         isTyping = signal(false);
         retryLastMessage = jasmine.createSpy('retryLastMessage').and.resolveTo();
+        sendMessage = jasmine.createSpy('sendMessage').and.resolveTo();
+        suggestions = signal<string[]>([]);
+        mode = signal('agent');
         TestBed.configureTestingModule({
             imports: [RecipeChatPageComponent],
             providers: [
@@ -39,10 +45,10 @@ describe('RecipeChatPageComponent typing', () => {
                 {
                     provide: RecipeChatService, useValue: {
                         messages, isTyping,
-                        isConnected: signal(true), mode: signal('agent'), toolStatus: signal(null),
+                        isConnected: signal(true), mode, toolStatus: signal('Searching recipes…'), suggestions,
                         writeToolsEnabled: signal(false),
                         startConnection: () => Promise.resolve(), stopConnection: () => Promise.resolve(),
-                        sendMessage: () => Promise.resolve(), retryLastMessage
+                        sendMessage, retryLastMessage
                     }
                 },
                 { provide: AuthService, useValue: { user: () => ({ id: 'u1', fullName: USER }) } },
@@ -259,4 +265,184 @@ describe('RecipeChatPageComponent typing', () => {
             expect(area.contains(region.offsetParent)).toBeTrue();
         }
     }));
+
+    describe('database chat', () => {
+        const chipTexts = (fixture: ComponentFixture<RecipeChatPageComponent>) =>
+            Array.from(root(fixture).querySelectorAll('.chat-chip')).map(chip => chip.textContent!.trim());
+
+        it('shows starter chips on an empty chat and sends one as a message', () => {
+            const fixture = setup([]);
+            expect(chipTexts(fixture)).toEqual(['High-protein dinner', 'Cook with what I have', 'Quick breakfast', 'Under 500 kcal']);
+
+            const chip = root(fixture).querySelector('.chat-chip') as HTMLButtonElement;
+            expect(chip.tagName).toBe('BUTTON');
+            expect(chip.type).toBe('button');
+            chip.click();
+            expect(sendMessage).toHaveBeenCalledWith(USER, 'High-protein dinner');
+        });
+
+        it('shows quick replies under the latest reply only, and drops them when a new turn starts', () => {
+            const fixture = setup([
+                message('Breakfast', USER, '2026-12-01T10:00:00.000Z'),
+                message('Try **akara**.', 'Chef Kora', '2026-12-01T10:00:01.000Z')
+            ]);
+            suggestions.set(['Quicker ones', 'Vegetarian']);
+            fixture.detectChanges();
+            expect(chipTexts(fixture)).toEqual(['Quicker ones', 'Vegetarian']);
+            // The chips follow the last reply in the list.
+            const reply = typewriters(fixture)[0];
+            const chips = root(fixture).querySelector('.chat-chips')!;
+            expect(reply.compareDocumentPosition(chips) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+            (root(fixture).querySelectorAll('.chat-chip')[1] as HTMLButtonElement).click();
+            expect(sendMessage).toHaveBeenCalledWith(USER, 'Vegetarian');
+
+            // The user's new message starts a turn: old chips go, even before the service clears them.
+            messages.set([...messages(), message('Vegetarian', USER, '2026-12-01T10:01:00.000Z')]);
+            isTyping.set(true);
+            fixture.detectChanges();
+            expect(chipTexts(fixture)).toEqual([]);
+        });
+
+        it('shows replies as plain text, with no bubble, while the user keeps theirs', () => {
+            const fixture = setup([
+                message('Jollof please', USER, '2026-12-01T10:00:00.000Z'),
+                message('Here is **one** match.', 'Chef Kora', '2026-12-01T10:00:01.000Z')
+            ]);
+
+            const reply = typewriters(fixture)[0].closest('.chat-reply') as HTMLElement;
+            expect(reply).not.toBeNull();
+            expect(reply.closest('.card, .chat-bubble')).toBeNull();
+            const style = getComputedStyle(reply);
+            expect(style.borderTopWidth).toBe('0px');
+            expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+
+            const bubble = root(fixture).querySelector('.chat-bubble') as HTMLElement;
+            expect(bubble.textContent).toContain('Jollof please');
+            expect(getComputedStyle(bubble).borderTopWidth).toBe('1px');
+        });
+
+        it('renders every recipe card of a reply together', () => {
+            const fixture = setup([
+                message('Three matches:', 'Chef Kora', '2026-12-01T10:00:01.000Z', {
+                    recipes: [recipe, { ...recipe, id: 'r2', name: 'Egusi Soup' }, { ...recipe, id: 'r3', name: 'Moi Moi' }]
+                })
+            ]);
+
+            const group = root(fixture).querySelector('.chat-recipes') as HTMLElement;
+            expect(group.classList).toContain('chat-recipes--grid');
+            const titles = Array.from(group.querySelectorAll(':scope > .card h3')).map(title => title.textContent!.trim());
+            expect(titles).toEqual(['Jollof Rice', 'Egusi Soup', 'Moi Moi']);
+            expect(group.querySelectorAll('.chat-recipe-toggle').length).toBe(3);
+        });
+
+        it('hides tool status and action cards in basic mode', () => {
+            const fixture = setup([
+                message('Save Jollof to Monday?', 'Chef Kora', '2026-12-01T10:00:01.000Z', {
+                    action: { actionId: 'a1', tool: 'save', summary: 'Save', expiresAt: '2099-01-01T00:00:00Z', state: 'pending' }
+                })
+            ]);
+            expect(root(fixture).querySelector('.chat-tool-status')).not.toBeNull();
+            expect(root(fixture).querySelector('.chat-action-card')).not.toBeNull();
+
+            mode.set('basic');
+            fixture.detectChanges();
+            expect(root(fixture).querySelector('.chat-tool-status')).toBeNull();
+            expect(root(fixture).querySelector('.chat-action-card')).toBeNull();
+            expect(root(fixture).textContent).not.toMatch(/\bAI\b/);
+        });
+
+        it('shows compact cards with a "Show recipe" toggle when a reply has several recipes', () => {
+            const fixture = setup([
+                message('Two matches:', 'Chef Kora', '2026-12-01T10:00:01.000Z', {
+                    recipes: [recipe, { ...recipe, id: 'r2', name: 'Egusi Soup' }]
+                })
+            ]);
+
+            const cards = Array.from(root(fixture).querySelectorAll('.chat-recipes > .card')) as HTMLElement[];
+            expect(cards.length).toBe(2);
+            for (const card of cards) {
+                expect(card.classList).toContain('chat-recipe--compact');
+                expect(card.textContent).toContain('Calories');
+                expect(card.textContent).toContain('Save to meal plan');
+                expect(card.textContent).not.toContain('Ingredients');
+            }
+
+            const toggle = cards[0].querySelector('.chat-recipe-toggle') as HTMLButtonElement;
+            expect(toggle.tagName).toBe('BUTTON');
+            expect(toggle.getAttribute('aria-expanded')).toBe('false');
+            expect(toggle.textContent!.trim()).toBe('Show recipe');
+
+            toggle.click();
+            fixture.detectChanges();
+            expect(toggle.getAttribute('aria-expanded')).toBe('true');
+            expect(toggle.textContent!.trim()).toBe('Hide recipe');
+            const details = root(fixture).querySelector(`#${toggle.getAttribute('aria-controls')}`) as HTMLElement;
+            expect(cards[0].contains(details)).toBeTrue();
+            expect(details.textContent).toContain('Ingredients');
+            expect(details.textContent).toContain('Method');
+            expect(details.textContent).toContain('Where the calories come from');
+            expect(cards[1].textContent).not.toContain('Ingredients');
+
+            toggle.click();
+            fixture.detectChanges();
+            expect(toggle.getAttribute('aria-expanded')).toBe('false');
+            expect(cards[0].textContent).not.toContain('Ingredients');
+        });
+
+        it('keeps the full card when a reply has one recipe', () => {
+            const fixture = setup([
+                message('One match:', 'Chef Kora', '2026-12-01T10:00:01.000Z', { recipes: [recipe] })
+            ]);
+
+            const card = root(fixture).querySelector('.chat-recipes > .card') as HTMLElement;
+            expect(card.classList).not.toContain('chat-recipe--compact');
+            expect(card.querySelector('.chat-recipe-toggle')).toBeNull();
+            expect(card.textContent).toContain('Smoky party rice.');
+            expect(card.textContent).toContain('Ingredients');
+            expect(card.textContent).toContain('Where the calories come from');
+        });
+    });
+
+    describe('coach button on this page', () => {
+        let added: HTMLElement[] = [];
+        afterEach(() => added.forEach(element => element.remove()));
+
+        function fab(withChatPage: boolean): HTMLElement {
+            const button = document.createElement('button');
+            button.className = 'coach-fab';
+            button.textContent = 'Ask the AI coach';
+            added = [button];
+            if (withChatPage) {
+                added.push(document.createElement('app-recipe-chat-page'));
+            }
+            added.forEach(element => document.body.appendChild(element));
+            return button;
+        }
+
+        it('sits above the composer, or is hidden on phones', () => {
+            const button = fab(true);
+            const style = getComputedStyle(button);
+            if (window.innerWidth < 600) {
+                expect(style.display).toBe('none');
+            } else {
+                // 8rem clears the composer (input plus its note) on every width.
+                expect(parseFloat(style.bottom)).toBe(8 * parseFloat(getComputedStyle(document.documentElement).fontSize));
+            }
+
+            // Whatever this browser's width, the phone rule is there: hidden below 600px.
+            const phoneRule = Array.from(document.styleSheets)
+                .flatMap(sheet => { try { return Array.from(sheet.cssRules); } catch { return []; } })
+                .filter((rule): rule is CSSMediaRule => rule instanceof CSSMediaRule && rule.conditionText.includes('599.98'))
+                .flatMap(rule => Array.from(rule.cssRules) as CSSStyleRule[])
+                .find(rule => rule.selectorText?.includes('app-recipe-chat-page') && rule.selectorText.includes('.coach-fab'));
+            expect(phoneRule?.style.display).toBe('none');
+        });
+
+        it('keeps its usual place on other pages', () => {
+            const style = getComputedStyle(fab(false));
+            expect(style.display).not.toBe('none');
+            expect(parseFloat(style.bottom)).toBeLessThanOrEqual(24);
+        });
+    });
 });

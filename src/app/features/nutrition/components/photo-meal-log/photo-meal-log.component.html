@@ -60,7 +60,7 @@
                     <input class="form-input" [(ngModel)]="item.name" (ngModelChange)="touch()" aria-label="Food name">
                     <button type="button" class="photo-log-remove" (click)="removeItem(i)" [attr.aria-label]="'Remove ' + item.name">×</button>
                 </div>
-                <small class="type-body-s">{{ item.portionDescription }}<span *ngIf="item.flags.includes('macro_mismatch')"> · figures don't add up</span></small>
+                <small class="type-body-s">{{ item.portionDescription }}<span *ngIf="item.flags.includes('catalogue')"> · from FoodBot recipes</span><span *ngIf="item.flags.includes('calories_adjusted')"> · calories recalculated</span><span *ngIf="item.flags.includes('macro_mismatch') && !item.flags.includes('calories_adjusted')"> · figures don't add up</span><span *ngIf="item.flags.includes('calories_capped') || item.flags.includes('macros_capped') || item.flags.includes('portion_capped')"> · large figures capped</span></small>
                 <div class="photo-log-grid">
                     <label>g<input type="number" min="0" class="form-input" [(ngModel)]="item.estimatedGrams" (ngModelChange)="touch()"></label>
                     <label>kcal<input type="number" min="0" class="form-input" [(ngModel)]="item.calories" (ngModelChange)="touch()"></label>
