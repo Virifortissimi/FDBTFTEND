@@ -11,5 +11,6 @@
   <url><loc>https://foodbot.ng/auth/register</loc><priority>0.5</priority></url>
   <url><loc>https://foodbot.ng/api-docs</loc><priority>0.3</priority></url>
   <url><loc>https://foodbot.ng/privacy-policy</loc><priority>0.2</priority></url>
+  <url><loc>https://foodbot.ng/delete-account</loc><priority>0.2</priority></url>
   <url><loc>https://foodbot.ng/terms-of-service</loc><priority>0.2</priority></url>
 </urlset>

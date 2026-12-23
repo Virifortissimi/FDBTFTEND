@@ -36,7 +36,8 @@ export const COMPANY_LINKS: NavLink[] = [
 export const LEGAL_LINKS: NavLink[] = [
   { label: 'Privacy policy', link: '/privacy-policy' },
   { label: 'Terms of service', link: '/terms-of-service' },
-  { label: 'Help center', link: '/help' }
+  { label: 'Help center', link: '/help' },
+  { label: 'Delete your account', link: '/delete-account' }
 ];
 
 /** The signed-in sidebar: the dashboard, every product page, courses and pricing. */
