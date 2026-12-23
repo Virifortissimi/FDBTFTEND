@@ -9,9 +9,26 @@ import { RequestBuilder } from '../../request-builder';
 
 
 export interface RecipesGetRecipes$Params {
+
+/**
+ * Only recipes with any of these dietary tags.
+ */
   tags?: Array<string>;
+
+/**
+ * The 1-based page.
+ */
   page?: number;
+
+/**
+ * Recipes per page (1 to 50).
+ */
   pageSize?: number;
+
+/**
+ * Only recipes labelled with this meal type: breakfast, lunch, dinner, snack, dessert or drink.
+ */
+  mealType?: string;
 }
 
 export function recipesGetRecipes(http: HttpClient, rootUrl: string, params?: RecipesGetRecipes$Params, context?: HttpContext): Observable<StrictHttpResponse<any>> {
@@ -20,6 +37,7 @@ export function recipesGetRecipes(http: HttpClient, rootUrl: string, params?: Re
     rb.query('tags', params.tags, {});
     rb.query('page', params.page, {});
     rb.query('pageSize', params.pageSize, {});
+    rb.query('mealType', params.mealType, {});
   }
 
   return http.request(

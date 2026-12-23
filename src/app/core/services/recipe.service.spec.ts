@@ -58,6 +58,33 @@ describe('normalizeRecipe', () => {
   });
 });
 
+describe('meal types', () => {
+  it('keeps the known meal-type labels and drops the rest', () => {
+    const recipe = normalizeRecipe({ name: 'Akara', mealTypes: ['breakfast', 'brunch', 7, 'snack'] });
+
+    expect(recipe.mealTypes).toEqual(['breakfast', 'snack']);
+    expect(normalizeRecipe({ name: 'Old recipe' }).mealTypes).toEqual([]);
+  });
+
+  it('sends the meal type filter only when one is chosen', () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const service = TestBed.inject(RecipeService);
+    const http = TestBed.inject(HttpTestingController);
+    const base = `${environment.apiUrl}/recipes`;
+
+    service.getRecipes(1, 12, [], 'breakfast').subscribe();
+    const filtered = http.expectOne(request => request.url === base);
+    expect(filtered.request.params.get('mealType')).toBe('breakfast');
+    filtered.flush({ success: true, data: [], meta: { page: 1, pageSize: 12, total: 0 } });
+
+    service.getRecipes(1, 12).subscribe();
+    const all = http.expectOne(request => request.url === base);
+    expect(all.request.params.has('mealType')).toBeFalse();
+    all.flush({ success: true, data: [], meta: { page: 1, pageSize: 12, total: 0 } });
+    http.verify();
+  });
+});
+
 describe('RecipeService favourites', () => {
   let service: RecipeService;
   let http: HttpTestingController;

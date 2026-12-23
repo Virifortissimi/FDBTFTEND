@@ -33,6 +33,8 @@ export interface Recipe {
   prepTimeMinutes: number;
   cookTimeMinutes: number;
   dietaryTags: string[];
+  /** When the dish is eaten: breakfast, lunch, dinner, snack, dessert or drink. Empty when not labelled. */
+  mealTypes: MealType[];
   allergens: string[];
   ingredients: RecipeIngredient[];
   steps: RecipeStep[];
@@ -45,6 +47,20 @@ export interface Recipe {
   /** True when servings and nutrition are estimates, not measured values. */
   nutritionEstimated: boolean;
 }
+
+export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'dessert' | 'drink';
+
+/** The meal-type filters, in the order the recipe library shows them. */
+export const MEAL_TYPES: ReadonlyArray<{ value: MealType; label: string }> = [
+  { value: 'breakfast', label: 'Breakfast' },
+  { value: 'lunch', label: 'Lunch' },
+  { value: 'dinner', label: 'Dinner' },
+  { value: 'snack', label: 'Snacks' },
+  { value: 'dessert', label: 'Desserts' },
+  { value: 'drink', label: 'Drinks' }
+];
+
+const MEAL_TYPE_VALUES = new Set<string>(MEAL_TYPES.map(type => type.value));
 
 export interface PaginatedResponse<T> {
   success: boolean;
@@ -77,10 +93,14 @@ export class RecipeService {
   readonly favoriteIds = signal<ReadonlySet<string>>(new Set());
   readonly favoritesMeta = signal<FavoritesMeta | null>(null);
 
-  getRecipes(page = 1, pageSize = 12, tags: string[] = []): Observable<PaginatedResponse<Recipe>> {
+  getRecipes(page = 1, pageSize = 12, tags: string[] = [], mealType: MealType | null = null): Observable<PaginatedResponse<Recipe>> {
     let params = new HttpParams()
       .set('page', page.toString())
       .set('pageSize', pageSize.toString());
+
+    if (mealType) {
+      params = params.set('mealType', mealType);
+    }
 
     tags.forEach(tag => {
       params = params.append('tags', tag);
@@ -180,6 +200,9 @@ export function normalizeRecipe(api: ApiRecord): Recipe {
     prepTimeMinutes: toNumber(api?.['prepTimeMin'] ?? api?.['prepTimeMinutes']),
     cookTimeMinutes: toNumber(api?.['cookTimeMin'] ?? api?.['cookTimeMinutes']),
     dietaryTags: Array.isArray(api?.['dietaryTags']) ? api['dietaryTags'] : [],
+    mealTypes: Array.isArray(api?.['mealTypes'])
+      ? api['mealTypes'].filter((type: unknown): type is MealType => typeof type === 'string' && MEAL_TYPE_VALUES.has(type))
+      : [],
     allergens: Array.isArray(api?.['allergens']) ? api['allergens'] : [],
     ingredients: (Array.isArray(api?.['ingredients']) ? api['ingredients'] : []).map((ingredient: ApiRecord) => ({
       group: ingredient?.['group'] ?? null,

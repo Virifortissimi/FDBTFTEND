@@ -14,6 +14,7 @@ export interface CreateRecipeDto {
   imageUrl: string | null;
   ingredients: Array<CreateRecipeIngredientDto> | null;
   isPublic: boolean;
+  mealTypes?: Array<string> | null;
   name: string;
   nutrition: CreateNutritionInfoDto | null;
   prepTimeMin: number;
