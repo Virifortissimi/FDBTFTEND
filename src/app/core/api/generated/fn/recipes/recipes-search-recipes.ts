@@ -9,8 +9,21 @@ import { RequestBuilder } from '../../request-builder';
 
 
 export interface RecipesSearchRecipes$Params {
+
+/**
+ * The search text.
+ */
   q?: string;
+
+/**
+ * The most results to return (1 to 100).
+ */
   limit?: number;
+
+/**
+ * Only recipes labelled with this meal type: breakfast, lunch, dinner, snack, dessert or drink.
+ */
+  mealType?: string;
 }
 
 export function recipesSearchRecipes(http: HttpClient, rootUrl: string, params?: RecipesSearchRecipes$Params, context?: HttpContext): Observable<StrictHttpResponse<any>> {
@@ -18,6 +31,7 @@ export function recipesSearchRecipes(http: HttpClient, rootUrl: string, params?:
   if (params) {
     rb.query('q', params.q, {});
     rb.query('limit', params.limit, {});
+    rb.query('mealType', params.mealType, {});
   }
 
   return http.request(

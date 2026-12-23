@@ -109,6 +109,14 @@ export type { MealPlansSkipMeal$Params as MealPlansSkipMeal$Params } from './fn/
 export { mealPlansSkipMeal as mealPlansSkipMeal } from './fn/meal-plans/meal-plans-skip-meal';
 export type { MealPlansUnskipMeal$Params as MealPlansUnskipMeal$Params } from './fn/meal-plans/meal-plans-unskip-meal';
 export { mealPlansUnskipMeal as mealPlansUnskipMeal } from './fn/meal-plans/meal-plans-unskip-meal';
+export type { NotificationsGetPreferences$Params as NotificationsGetPreferences$Params } from './fn/notifications/notifications-get-preferences';
+export { notificationsGetPreferences as notificationsGetPreferences } from './fn/notifications/notifications-get-preferences';
+export type { NotificationsUpdatePreferences$Params as NotificationsUpdatePreferences$Params } from './fn/notifications/notifications-update-preferences';
+export { notificationsUpdatePreferences as notificationsUpdatePreferences } from './fn/notifications/notifications-update-preferences';
+export type { NotificationsRegisterDevice$Params as NotificationsRegisterDevice$Params } from './fn/notifications/notifications-register-device';
+export { notificationsRegisterDevice as notificationsRegisterDevice } from './fn/notifications/notifications-register-device';
+export type { NotificationsDeactivateDevice$Params as NotificationsDeactivateDevice$Params } from './fn/notifications/notifications-deactivate-device';
+export { notificationsDeactivateDevice as notificationsDeactivateDevice } from './fn/notifications/notifications-deactivate-device';
 export type { NutritionGetToday$Params as NutritionGetToday$Params } from './fn/nutrition/nutrition-get-today';
 export { nutritionGetToday as nutritionGetToday } from './fn/nutrition/nutrition-get-today';
 export type { NutritionLogMeal$Params as NutritionLogMeal$Params } from './fn/nutrition/nutrition-log-meal';

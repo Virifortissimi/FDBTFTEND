@@ -337,7 +337,7 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Rotates the refresh token cookie and issues a new short-lived access token.",
+        "summary": "Rotates the refresh token cookie and issues a new short-lived access token.\r\nBrowsers must send the `X-FoodBot-Client` header (CSRF guard); native clients without `Origin` need not.",
         "operationId": "Auth_Refresh",
         "responses": {
           "200": {
@@ -352,7 +352,7 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Revokes the current refresh token and clears the browser cookie.",
+        "summary": "Revokes the current refresh token and clears the browser cookie.\r\nBrowsers must send the `X-FoodBot-Client` header (CSRF guard); native clients without `Origin` need not.",
         "operationId": "Auth_Logout",
         "responses": {
           "200": {
@@ -3615,6 +3615,282 @@
         "x-foodbot-audience": "app"
       }
     },
+    "/api/v1/Notifications/preferences": {
+      "get": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "The user's notification settings (defaults when never saved: push off, product news and promotions off).\r\n`pushAvailable` is false while the server has no push provider configured.",
+        "operationId": "Notifications_GetPreferences",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPreferencesDtoEnvelope"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPreferencesDtoEnvelope"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPreferencesDtoEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ],
+        "x-foodbot-audience": "app"
+      },
+      "put": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Saves notification settings. Only the fields sent change. `pushEnabled` records the user's consent;\r\ntimes are local `HH:mm` (empty clears them) and `timeZone` is an IANA zone.",
+        "operationId": "Notifications_UpdatePreferences",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateNotificationPreferencesRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateNotificationPreferencesRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateNotificationPreferencesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPreferencesDtoEnvelope"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPreferencesDtoEnvelope"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPreferencesDtoEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ],
+        "x-foodbot-audience": "app"
+      }
+    },
+    "/api/v1/Notifications/devices": {
+      "post": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Registers this installation's OneSignal push subscription id for the signed-in user, after sign-in, session\r\nrestore, or when the subscription id changes. Safe to repeat. A device used by another account before moves\r\nto this one.",
+        "operationId": "Notifications_RegisterDevice",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterNotificationDeviceRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterNotificationDeviceRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterNotificationDeviceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationDeviceDtoEnvelope"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationDeviceDtoEnvelope"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationDeviceDtoEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ],
+        "x-foodbot-audience": "app"
+      }
+    },
+    "/api/v1/Notifications/devices/{installationId}": {
+      "delete": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Stops pushes to this installation (call before clearing the session on logout). Safe to repeat; `data`\r\nis null when the installation is not registered to the caller.",
+        "operationId": "Notifications_DeactivateDevice",
+        "parameters": [
+          {
+            "name": "installationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationDeviceDtoEnvelope"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationDeviceDtoEnvelope"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationDeviceDtoEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ],
+        "x-foodbot-audience": "app"
+      }
+    },
     "/api/v1/Nutrition/today": {
       "get": {
         "tags": [
@@ -4207,6 +4483,59 @@
           }
         ],
         "x-foodbot-audience": "app"
+      }
+    },
+    "/api/v1/Nutrition/strava/webhook": {
+      "get": {
+        "tags": [
+          "Nutrition"
+        ],
+        "summary": "Strava webhook subscription validation: echoes `hub.challenge` as `{\"hub.challenge\": \"…\"}` when\r\n`hub.verify_token` matches `Strava:WebhookVerifyToken`. 404 while Strava webhooks are not enabled.",
+        "operationId": "Nutrition_VerifyStravaWebhook",
+        "parameters": [
+          {
+            "name": "hub.mode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hub.verify_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hub.challenge",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-foodbot-audience": "public",
+        "x-foodbot-codegen": "skip"
+      },
+      "post": {
+        "tags": [
+          "Nutrition"
+        ],
+        "summary": "Receives a Strava webhook event (activity create/update/delete, athlete deauthorization) and answers at once;\r\nthe background sync fetches the activity from Strava. Delete and deauthorization events take effect only after\r\nStrava confirms them. 404 while Strava webhooks are not enabled (verify token, subscription id and auto-sync).",
+        "operationId": "Nutrition_ReceiveStravaWebhook",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-foodbot-audience": "public",
+        "x-foodbot-codegen": "skip"
       }
     },
     "/api/v1/nutrition/photo-estimate": {
@@ -5671,11 +6000,13 @@
         "tags": [
           "Recipes"
         ],
+        "summary": "Public recipes, newest first.",
         "operationId": "Recipes_GetRecipes",
         "parameters": [
           {
             "name": "tags",
             "in": "query",
+            "description": "Only recipes with any of these dietary tags.",
             "schema": {
               "type": "array",
               "items": {
@@ -5686,6 +6017,7 @@
           {
             "name": "page",
             "in": "query",
+            "description": "The 1-based page.",
             "schema": {
               "pattern": "^-?(?:0|[1-9]\\d*)$",
               "anyOf": [
@@ -5703,6 +6035,7 @@
           {
             "name": "pageSize",
             "in": "query",
+            "description": "Recipes per page (1 to 50).",
             "schema": {
               "pattern": "^-?(?:0|[1-9]\\d*)$",
               "anyOf": [
@@ -5715,6 +6048,14 @@
               ],
               "format": "int32",
               "default": 10
+            }
+          },
+          {
+            "name": "mealType",
+            "in": "query",
+            "description": "Only recipes labelled with this meal type: breakfast, lunch, dinner, snack, dessert or drink.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -5930,11 +6271,13 @@
         "tags": [
           "Recipes"
         ],
+        "summary": "Searches public recipes by name, description, cuisine and ingredients.",
         "operationId": "Recipes_SearchRecipes",
         "parameters": [
           {
             "name": "q",
             "in": "query",
+            "description": "The search text.",
             "schema": {
               "type": "string"
             }
@@ -5942,6 +6285,7 @@
           {
             "name": "limit",
             "in": "query",
+            "description": "The most results to return (1 to 100).",
             "schema": {
               "pattern": "^-?(?:0|[1-9]\\d*)$",
               "anyOf": [
@@ -5954,6 +6298,14 @@
               ],
               "format": "int32",
               "default": 20
+            }
+          },
+          {
+            "name": "mealType",
+            "in": "query",
+            "description": "Only recipes labelled with this meal type: breakfast, lunch, dinner, snack, dessert or drink.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -6261,7 +6613,7 @@
         "tags": [
           "Subscriptions"
         ],
-        "summary": "Initializes a Paystack subscription checkout session for the authenticated user.",
+        "summary": "Initializes a subscription checkout session for the authenticated user (Paystack, or Flutterwave outside\r\nNigeria when it is enabled; `provider` in the response says which).",
         "operationId": "Subscriptions_Initialize",
         "requestBody": {
           "content": {
@@ -6358,7 +6710,7 @@
         "tags": [
           "Subscriptions"
         ],
-        "summary": "Verifies a Paystack payment reference and updates the user's subscription status.",
+        "summary": "Verifies a payment reference and updates the user's subscription status. Pass the `provider` query value\r\nfrom the checkout redirect (`paystack` or `flutterwave`).",
         "operationId": "Subscriptions_Verify",
         "parameters": [
           {
@@ -6531,6 +6883,22 @@
         ],
         "summary": "Processes Paystack webhooks for subscription lifecycle events.",
         "operationId": "Subscriptions_Webhook",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-foodbot-audience": "public",
+        "x-foodbot-codegen": "skip"
+      }
+    },
+    "/api/v1/Subscriptions/flutterwave/webhook": {
+      "post": {
+        "tags": [
+          "Subscriptions"
+        ],
+        "summary": "Processes Flutterwave (v3) webhooks: `charge.completed` (re-verified with Flutterwave before it is applied)\r\nand `subscription.cancelled`. Authenticated by the `verif-hash` header. Answers 404 while\r\nFlutterwave is not enabled.",
+        "operationId": "Subscriptions_FlutterwaveWebhook",
         "responses": {
           "200": {
             "description": "OK"
@@ -9296,6 +9664,13 @@
                 "$ref": "#/components/schemas/CreateNutritionInfoDto"
               }
             ]
+          },
+          "mealTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
           }
         }
       },
@@ -10466,6 +10841,157 @@
           },
           "data": {
             "$ref": "#/components/schemas/NewsletterSubscriptionDto"
+          },
+          "meta": {
+            "description": "Paging and other response details; `null` when there are none."
+          }
+        },
+        "description": "The success envelope every enveloped endpoint returns: `{ success, data, meta }`.\r\nProperty order and names are part of the wire contract; do not reorder."
+      },
+      "NotificationDeviceDto": {
+        "required": [
+          "id",
+          "installationId",
+          "platform",
+          "isActive",
+          "lastSeenAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "installationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "lastSeenAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "NotificationDeviceDtoEnvelope": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Always `true`."
+          },
+          "data": {
+            "$ref": "#/components/schemas/NotificationDeviceDto"
+          },
+          "meta": {
+            "description": "Paging and other response details; `null` when there are none."
+          }
+        },
+        "description": "The success envelope every enveloped endpoint returns: `{ success, data, meta }`.\r\nProperty order and names are part of the wire contract; do not reorder."
+      },
+      "NotificationPreferencesDto": {
+        "required": [
+          "pushEnabled",
+          "consentUpdatedAt",
+          "activityEnabled",
+          "coachWeeklyEnabled",
+          "pantryAlertsEnabled",
+          "mealRemindersEnabled",
+          "mealReminderTime",
+          "waterRemindersEnabled",
+          "waterReminderTime",
+          "learningRemindersEnabled",
+          "learningReminderTime",
+          "productNewsEnabled",
+          "promotionsEnabled",
+          "quietHoursStart",
+          "quietHoursEnd",
+          "timeZone",
+          "pushAvailable"
+        ],
+        "type": "object",
+        "properties": {
+          "pushEnabled": {
+            "type": "boolean"
+          },
+          "consentUpdatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "activityEnabled": {
+            "type": "boolean"
+          },
+          "coachWeeklyEnabled": {
+            "type": "boolean"
+          },
+          "pantryAlertsEnabled": {
+            "type": "boolean"
+          },
+          "mealRemindersEnabled": {
+            "type": "boolean"
+          },
+          "mealReminderTime": {
+            "type": "string",
+            "nullable": true
+          },
+          "waterRemindersEnabled": {
+            "type": "boolean"
+          },
+          "waterReminderTime": {
+            "type": "string",
+            "nullable": true
+          },
+          "learningRemindersEnabled": {
+            "type": "boolean"
+          },
+          "learningReminderTime": {
+            "type": "string",
+            "nullable": true
+          },
+          "productNewsEnabled": {
+            "type": "boolean"
+          },
+          "promotionsEnabled": {
+            "type": "boolean"
+          },
+          "quietHoursStart": {
+            "type": "string",
+            "nullable": true
+          },
+          "quietHoursEnd": {
+            "type": "string",
+            "nullable": true
+          },
+          "timeZone": {
+            "type": "string",
+            "nullable": true
+          },
+          "pushAvailable": {
+            "type": "boolean"
+          }
+        }
+      },
+      "NotificationPreferencesDtoEnvelope": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Always `true`."
+          },
+          "data": {
+            "$ref": "#/components/schemas/NotificationPreferencesDto"
           },
           "meta": {
             "description": "Paging and other response details; `null` when there are none."
@@ -11878,6 +12404,51 @@
         },
         "description": "The success envelope every enveloped endpoint returns: `{ success, data, meta }`.\r\nProperty order and names are part of the wire contract; do not reorder."
       },
+      "RegisterNotificationDeviceRequest": {
+        "required": [
+          "installationId",
+          "subscriptionId",
+          "platform"
+        ],
+        "type": "object",
+        "properties": {
+          "installationId": {
+            "maxLength": 100,
+            "minLength": 8,
+            "type": "string",
+            "format": "uuid"
+          },
+          "subscriptionId": {
+            "maxLength": 100,
+            "minLength": 8,
+            "type": "string",
+            "format": "uuid"
+          },
+          "platform": {
+            "maxLength": 16,
+            "minLength": 0,
+            "type": "string"
+          },
+          "appVersion": {
+            "maxLength": 32,
+            "minLength": 0,
+            "type": "string",
+            "nullable": true
+          },
+          "locale": {
+            "maxLength": 35,
+            "minLength": 0,
+            "type": "string",
+            "nullable": true
+          },
+          "timeZone": {
+            "maxLength": 64,
+            "minLength": 0,
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
       "ShoppingItemSourceDto": {
         "required": [
           "mealPlanId",
@@ -12728,6 +13299,83 @@
           }
         }
       },
+      "UpdateNotificationPreferencesRequest": {
+        "type": "object",
+        "properties": {
+          "pushEnabled": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "activityEnabled": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "coachWeeklyEnabled": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "pantryAlertsEnabled": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "mealRemindersEnabled": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "mealReminderTime": {
+            "maxLength": 5,
+            "minLength": 0,
+            "type": "string",
+            "nullable": true
+          },
+          "waterRemindersEnabled": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "waterReminderTime": {
+            "maxLength": 5,
+            "minLength": 0,
+            "type": "string",
+            "nullable": true
+          },
+          "learningRemindersEnabled": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "learningReminderTime": {
+            "maxLength": 5,
+            "minLength": 0,
+            "type": "string",
+            "nullable": true
+          },
+          "productNewsEnabled": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "promotionsEnabled": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "quietHoursStart": {
+            "maxLength": 5,
+            "minLength": 0,
+            "type": "string",
+            "nullable": true
+          },
+          "quietHoursEnd": {
+            "maxLength": 5,
+            "minLength": 0,
+            "type": "string",
+            "nullable": true
+          },
+          "timeZone": {
+            "maxLength": 64,
+            "minLength": 0,
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
       "UpdateNutritionLogDto": {
         "required": [
           "name",
@@ -13381,6 +14029,9 @@
     },
     {
       "name": "MealPlans"
+    },
+    {
+      "name": "Notifications"
     },
     {
       "name": "Nutrition"
