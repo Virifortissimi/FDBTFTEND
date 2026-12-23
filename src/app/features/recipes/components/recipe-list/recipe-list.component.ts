@@ -1,6 +1,6 @@
 import { Component, OnInit, signal, inject, computed } from '@angular/core';
 import { CommonModule, NgOptimizedImage, ViewportScroller } from '@angular/common';
-import { RecipeService, Recipe } from '../../../../core/services/recipe.service';
+import { RecipeService, Recipe, MEAL_TYPES, MealType } from '../../../../core/services/recipe.service';
 import { Router, RouterModule } from '@angular/router';
 import { ToastService } from '../../../../core/services/toast.service';
 import { SeoService } from '../../../../core/services/seo.service';
@@ -49,6 +49,17 @@ type RecipeViewMode = 'cards' | 'list';
           </div>
         </div>
 
+        @if (!savedOnly()) {
+          <div class="meal-filter" role="group" aria-label="Meal">
+            <button type="button" class="view-mode-button" [class.view-mode-button-active]="!mealType()"
+              [attr.aria-pressed]="!mealType()" (click)="setMealType(null)">All</button>
+            @for (type of mealTypes; track type.value) {
+              <button type="button" class="view-mode-button" [class.view-mode-button-active]="mealType() === type.value"
+                [attr.aria-pressed]="mealType() === type.value" (click)="setMealType(type.value)">{{ type.label }}</button>
+            }
+          </div>
+        }
+
         @if (loading()) {
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             @for (i of skeletonItems; track i) {
@@ -57,7 +68,7 @@ type RecipeViewMode = 'cards' | 'list';
           </div>
         } @else if (recipes().length === 0) {
           <div class="card flex flex-col items-center justify-center text-center" style="padding: 4rem 2rem;">
-            <h2 class="type-heading" style="margin-bottom: 0.5rem;">{{ savedOnly() ? 'No saved recipes yet' : 'No recipes yet' }}</h2>
+            <h2 class="type-heading" style="margin-bottom: 0.5rem;">{{ savedOnly() ? 'No saved recipes yet' : mealType() ? 'No ' + mealTypeLabel() + ' recipes yet' : 'No recipes yet' }}</h2>
             <p class="type-body" style="margin-bottom: 2rem;">{{ savedOnly() ? 'Tap the heart on any recipe to keep it here.' : 'Recipes will appear here as they are added. Chef Kora can suggest one now.' }}</p>
             <a routerLink="/recipe-chat" class="btn-green">Ask Chef Kora</a>
           </div>
@@ -190,7 +201,19 @@ type RecipeViewMode = 'cards' | 'list';
       </div>
     </div>
   `,
-    styles: [`:host { display: block; }`]
+    styles: [`
+      :host { display: block; }
+      /* One row; scrolls sideways on narrow screens instead of wrapping. */
+      .meal-filter {
+        display: flex;
+        gap: 0.375rem;
+        margin: -0.5rem 0 1.5rem;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .meal-filter::-webkit-scrollbar { display: none; }
+      .meal-filter .view-mode-button { flex: none; }
+    `]
 })
 export class RecipeListComponent implements OnInit {
   private recipeService = inject(RecipeService);
@@ -228,6 +251,21 @@ export class RecipeListComponent implements OnInit {
 
   readonly savingRecipeId = signal<string | null>(null);
   readonly savedOnly = signal(false);
+  readonly mealTypes = MEAL_TYPES;
+  /** The meal-type filter, or null for every recipe. */
+  readonly mealType = signal<MealType | null>(null);
+  readonly mealTypeLabel = computed(() => MEAL_TYPES.find(type => type.value === this.mealType())?.label.toLowerCase() ?? '');
+
+  /** Shows only recipes labelled with [type] (null for all) and goes back to the first page. */
+  setMealType(type: MealType | null): void {
+    if (this.mealType() === type) {
+      return;
+    }
+
+    this.mealType.set(type);
+    this.page.set(1);
+    this.loadRecipes();
+  }
 
   /** First line under a recipe: calories when we have them, otherwise the cooking time. */
   primaryStat(recipe: Recipe): string {
@@ -360,7 +398,7 @@ export class RecipeListComponent implements OnInit {
     }
 
     this.loading.set(true);
-    this.recipeService.getRecipes(this.page(), this.pageSize()).subscribe({
+    this.recipeService.getRecipes(this.page(), this.pageSize(), [], this.mealType()).subscribe({
       next: (res) => {
         this.recipes.set(res.data);
         this.total.set(res.meta.total);

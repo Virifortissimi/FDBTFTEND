@@ -713,7 +713,8 @@
     color: var(--ink-primary);
 }
 
-.view-mode-button-active {
+.view-mode-button-active,
+.view-mode-button-active:hover {
     background: var(--ink-primary);
     border-color: var(--ink-primary);
     color: var(--ink-inverse);
