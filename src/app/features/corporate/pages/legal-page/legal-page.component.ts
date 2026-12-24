@@ -52,7 +52,7 @@ export class LegalPageComponent {
       id: 'privacy',
       overline: 'Privacy Policy',
       title: 'Privacy Policy',
-      updated: 'July 8, 2026',
+      updated: 'December 24, 2026',
       summary: 'We collect only what we need to operate, secure, personalize, and improve FoodBot. We do not sell personal information.',
       groups: [
         {
@@ -106,8 +106,8 @@ export class LegalPageComponent {
           ]
         },
         {
-          heading: 'Children',
-          body: 'FoodBot is not intended for children under 13. If you believe a child has provided personal information without appropriate consent, contact support@foodbot.ng so we can review and remove it where required.'
+          heading: 'Age Requirement',
+          body: 'FoodBot is for adults aged 18 and over. We do not knowingly collect personal information from anyone under 18. If you believe someone under 18 has created an account or provided personal information, contact support@foodbot.ng and we will delete it.'
         },
         {
           heading: 'International Users',
@@ -123,7 +123,7 @@ export class LegalPageComponent {
       id: 'terms',
       overline: 'Terms of Service',
       title: 'Terms of Service',
-      updated: 'July 8, 2026',
+      updated: 'December 24, 2026',
       summary: 'These terms govern use of FoodBot. By using FoodBot, you agree to use it lawfully and responsibly.',
       groups: [
         {
@@ -133,6 +133,7 @@ export class LegalPageComponent {
         {
           heading: 'Accounts and Security',
           items: [
+            'You must be at least 18 years old to create an account or use FoodBot.',
             'You are responsible for providing accurate account information and keeping your login credentials secure.',
             'You are responsible for activity under your account unless caused by FoodBot security failures.',
             'You must notify us promptly if you suspect unauthorized account access.',
